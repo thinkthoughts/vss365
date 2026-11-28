@@ -2,3 +2,5 @@
 .archive-poem{white-space:pre-wrap;font:inherit;line-height:1.65}.date{font-size:.85rem;color:var(--muted)}
 
 .daily-word{color:#111;font-weight:750;text-decoration:none;letter-spacing:-.035em;display:inline-block}html[data-theme=dark] .daily-word{color:#fff}.daily-word:hover{text-decoration:underline}
+
+.short-usage,.short-heading,.short-alt{display:flex;align-items:center;justify-content:space-between;gap:12px}.short-usage{margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:12px}.short-alt{margin-top:20px;justify-content:flex-start;flex-wrap:wrap}.short-alt input{flex:1;min-width:140px}.short-work hr{border:0;border-top:1px solid var(--line);margin:22px 0}.short-tags a{color:#0066ff;text-decoration:none}html[data-theme=dark] .short-tags a{color:#78adff}.short-work .archive-poem{margin:16px 0}.short-heading h2{margin:0 0 16px}.short-work .grid .date{margin:0 0 4px}
