@@ -2,11 +2,176 @@
   {
     "id": "RLT-VSS-001",
     "title": "Dissipate",
+    "word": "dissipate",
     "subject": "Language",
     "date": "2026-11-27",
-    "status": "Initial specification",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Draft reading points",
     "url": "https://vss365.now/research/2026-11-27-dissipate/",
-    "description": "From Latin dissipāre: scatter or disperse. Distinguish dispersal from disappearance."
+    "description": "From Latin dissipāre: to scatter or disperse.",
+    "etymology": "From Latin dissipāre: to scatter or disperse.",
+    "sources": [
+      "https://www.etymonline.com/word/dissipate"
+    ],
+    "pairs": [
+      [
+        "The mist forgets its shape.",
+        "Water droplets in mist can evaporate."
+      ],
+      [
+        "The wind erases the smoke.",
+        "Moving air can disperse smoke particles."
+      ],
+      [
+        "The road drinks the bicycle’s momentum.",
+        "Friction in bicycle brakes can convert kinetic energy into thermal energy."
+      ]
+    ]
+  },
+  {
+    "id": "RLT-VSS-L-2026-11-26",
+    "title": "Uncanny",
+    "word": "uncanny",
+    "subject": "Language",
+    "date": "2026-11-26",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Draft reading points",
+    "url": "https://vss365.now/research/2026-11-26-uncanny/",
+    "description": "From un- and canny, related to knowing or skill.",
+    "etymology": "From un- and canny, related to knowing or skill.",
+    "sources": [
+      "https://www.etymonline.com/word/uncanny"
+    ],
+    "pairs": [
+      [
+        "The mirror knew my name.",
+        "A mirror reflects light from objects in front of it."
+      ],
+      [
+        "The house remembered my footsteps.",
+        "Floorboards can vibrate under a person's weight."
+      ],
+      [
+        "The shadows followed me home.",
+        "A shadow changes position as an object or light source moves."
+      ]
+    ]
+  },
+  {
+    "id": "RLT-VSS-L-2026-11-25",
+    "title": "Sorcery",
+    "word": "sorcery",
+    "subject": "Language",
+    "date": "2026-11-25",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Draft reading points",
+    "url": "https://vss365.now/research/2026-11-25-sorcery/",
+    "description": "Through Old French sorcerie, related to Latin sors, a lot or fate.",
+    "etymology": "Through Old French sorcerie, related to Latin sors, a lot or fate.",
+    "sources": [
+      "https://www.etymonline.com/word/sorcery"
+    ],
+    "pairs": [
+      [
+        "The sorcerer summoned a storm.",
+        "Condensation in rising moist air can form clouds."
+      ],
+      [
+        "Her spell lit the room.",
+        "An electric lamp emits light when powered."
+      ],
+      [
+        "The potion turned night into day.",
+        "A fluorescent substance can emit visible light after absorbing radiation."
+      ]
+    ]
+  },
+  {
+    "id": "RLT-VSS-L-2026-11-24",
+    "title": "Diminish",
+    "word": "diminish",
+    "subject": "Language",
+    "date": "2026-11-24",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Draft reading points",
+    "url": "https://vss365.now/research/2026-11-24-diminish/",
+    "description": "Through Old French forms related to Latin minuere, to lessen.",
+    "etymology": "Through Old French forms related to Latin minuere, to lessen.",
+    "sources": [
+      "https://www.etymonline.com/word/diminish"
+    ],
+    "pairs": [
+      [
+        "The mountain diminished beneath my courage.",
+        "The apparent angular size of an object decreases with distance."
+      ],
+      [
+        "The candle diminished the night.",
+        "A lit candle increases illumination nearby."
+      ],
+      [
+        "His sorrow diminished into a whisper.",
+        "A sound level can decrease as its source becomes quieter."
+      ]
+    ]
+  },
+  {
+    "id": "RLT-VSS-L-2026-11-23",
+    "title": "Sinister",
+    "word": "sinister",
+    "subject": "Language",
+    "date": "2026-11-23",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Draft reading points",
+    "url": "https://vss365.now/research/2026-11-23-sinister/",
+    "description": "From Latin sinister, left or on the left; later associated with ill omen.",
+    "etymology": "From Latin sinister, left or on the left; later associated with ill omen.",
+    "sources": [
+      "https://www.etymonline.com/word/sinister"
+    ],
+    "pairs": [
+      [
+        "A sinister shadow plotted against me.",
+        "A shadow forms where an object blocks light."
+      ],
+      [
+        "The sinister wind whispered warnings.",
+        "Air moving past branches can produce sound."
+      ],
+      [
+        "The sinister moon watched the road.",
+        "Moonlight is reflected sunlight."
+      ]
+    ]
+  },
+  {
+    "id": "RLT-VSS-L-2026-11-22",
+    "title": "Impulse",
+    "word": "impulse",
+    "subject": "Language",
+    "date": "2026-11-22",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Draft reading points",
+    "url": "https://vss365.now/research/2026-11-22-impulse/",
+    "description": "From Latin impulsus, a pushing or driving, from impellere.",
+    "etymology": "From Latin impulsus, a pushing or driving, from impellere.",
+    "sources": [
+      "https://www.etymonline.com/word/impulse"
+    ],
+    "pairs": [
+      [
+        "An impulse carried my heart across the sea.",
+        "A force acting over time changes an object's momentum."
+      ],
+      [
+        "The door obeyed a sudden impulse.",
+        "A push can change a door's rotational motion."
+      ],
+      [
+        "The drum awakened the sleeping sky.",
+        "A drum membrane vibrates when struck."
+      ]
+    ]
   },
   {
     "id": "RLT-VSS-002",
