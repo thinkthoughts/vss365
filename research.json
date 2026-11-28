@@ -1,0 +1,29 @@
+[
+  {
+    "id": "RLT-VSS-001",
+    "title": "Dissipate",
+    "subject": "Language",
+    "date": "2026-11-27",
+    "status": "Initial specification",
+    "url": "https://vss365.now/research/2026-11-27-dissipate/",
+    "description": "From Latin dissipāre: scatter or disperse. Distinguish dispersal from disappearance."
+  },
+  {
+    "id": "RLT-VSS-002",
+    "title": "Literary correspondence",
+    "subject": "Literacy",
+    "date": null,
+    "status": "Proposed",
+    "url": "https://vss365.now/research/literacy/",
+    "description": "Distinguish fiction, figurative language and nonfiction."
+  },
+  {
+    "id": "RLT-VSS-003",
+    "title": "Claim correspondence",
+    "subject": "Verification",
+    "date": null,
+    "status": "Proposed",
+    "url": "https://vss365.now/research/verification/",
+    "description": "Register claims, conditions and supporting records."
+  }
+]
