@@ -1,5 +1,12 @@
 # vss365.now
 
-Static RLT-FRO pilot 005. Deploy the contents at the web root. Light and dark themes and client-side research filtering.
+Static RLT-FRO pilot 005. Deploy at the web root. Light/dark themes, research filters, zodiac/alphabetical library and collections.
 
-November 27 dissipate is an initial research entry; examples are editorial, not Dan’s published poem or physical measurements. November archive import and Patreon URL remain pending. Update index.html cards, research.json and feed.xml together when publishing daily entries.
+## Daily publishing
+`research.json` is the source record collection. Copy an existing Language record into a new JSON file outside the public web root; change date, word, title, unique id, URL, zodiac, etymology, sources, status and three pairs. Run:
+
+    python3 scripts/publish.py /path/to/new-record.json --check
+    python3 scripts/publish.py /path/to/new-record.json
+    python3 scripts/publish.py --check
+
+Review git diff, commit and deploy. Latest word and four most recent entries are selected by date in the browser. Older words are searchable under Language – previous. Literacy and Verification records are retained. Word pages use the same record source; JavaScript is required. Zodiac labels are explicit editorial conventions. Six initial word dates are author-supplied; etymologies and example pairs are editorial drafts pending independent review. Linked dictionary pages are suggested review sources, not verified citations. No poems were invented. Collection membership and future contributor records are separate from word publication. Keep private contributor records outside the public repository and web root.
