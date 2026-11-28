@@ -1,5 +1,68 @@
 [
   {
+    "id": "RLT-VSS-L-2026-11-28",
+    "title": "Twig",
+    "word": "twig",
+    "subject": "Language",
+    "date": "2026-11-28",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/2026-11-28-twig/",
+    "description": "A small branch; also, informally, to understand. The noun has historical roots associated with two and forking.",
+    "etymology": "The noun comes from Old English twig, with Germanic roots associated with forking and the Indo-European root for two. The informal verb meaning to understand has an uncertain, possibly Irish origin (tuigim, I understand).",
+    "sources": [
+      "https://www.etymonline.com/word/twig",
+      "https://www.ahdictionary.com/word/search.html?q=twig"
+    ],
+    "pairs": [
+      [
+        "Every twig remembers its roots.",
+        "A living twig is connected to the plant's vascular system."
+      ],
+      [
+        "The tree writes its history in twigs.",
+        "Bud-scale scars can help identify annual shoot growth."
+      ],
+      [
+        "A twig divides the sky in two.",
+        "A forked twig presents two diverging shoots."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A small, slender branch of a tree or shrub."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "Informally, to recognize or come to understand something."
+      }
+    ],
+    "shortIdeas": [
+      "Twig, twin, twain, two.",
+      "Twig, dig, fig, big, wig.",
+      "Branching, forking, understanding.",
+      "Family trees, Git branches, research branches.",
+      "The difference between a twig and a stick.",
+      "A little twig encouraging a big imagination."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Investigate the distinction between a physical fork, a count of two and a formal branching relationship."
+      }
+    ],
+    "observationSources": [
+      {
+        "label": "Basic botany — Washington State University Extension",
+        "url": "https://extension.wsu.edu/pnw-gardeners-handbook/basic-botany/"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-001",
     "title": "Dissipate",
     "word": "dissipate",
