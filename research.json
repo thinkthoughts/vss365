@@ -1,5 +1,73 @@
 [
   {
+    "id": "RLT-VSS-L-2026-11-29",
+    "title": "Figure",
+    "word": "figure",
+    "subject": "Language",
+    "date": "2026-11-29",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/2026-11-29-figure/",
+    "description": "Shape, likeness, numerical symbol or illustration; also, to calculate or consider.",
+    "etymology": "From Old French figure and Latin figūra (shape, form, likeness), related to fingere (to shape or fashion). Figure and fiction share this Latin root.",
+    "sources": [
+      "https://www.etymonline.com/word/figure",
+      "https://www.etymonline.com/word/fiction"
+    ],
+    "pairs": [
+      [
+        "A figure emerges from the imagination.",
+        "A pencil leaves graphite marks on paper."
+      ],
+      [
+        "The figure five contains five things.",
+        "The written symbol 5 can represent the count of five specified objects."
+      ],
+      [
+        "The figures tell the whole story.",
+        "A plotted figure represents selected data according to specified conventions."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A shape, person, numerical symbol or illustration."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To calculate, consider, understand or conclude."
+      }
+    ],
+    "shortIdeas": [
+      "Figure, figurative, figurine, configuration.",
+      "Figure of speech.",
+      "Figure eight, figure skating.",
+      "Figure it out. Go figure.",
+      "A familiar figure.",
+      "Fiction, figment, figure.",
+      "Configure, disfigure, transfigure."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish the written figure 5 from a proved arithmetic relationship and a physical count."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "The equation 1 + 1 + 1 + 1 + 1 = 5 can be verified independently of any particular physical observation."
+      },
+      {
+        "label": "Literate correspondence",
+        "url": "/research/literacy/",
+        "text": "Investigate the correspondence between figure, fiction and figurative expressions."
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-11-28",
     "title": "Twig",
     "word": "twig",
