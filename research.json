@@ -60,7 +60,23 @@
         "label": "Basic botany — Washington State University Extension",
         "url": "https://extension.wsu.edu/pnw-gardeners-handbook/basic-botany/"
       }
-    ]
+    ],
+    "poem": {
+      "author": "Dan Hawkley",
+      "date": "2026-11-28",
+      "header": [
+        {
+          "label": "#vss365",
+          "url": "https://bsky.app/hashtag/vss365"
+        },
+        {
+          "label": "#twig",
+          "url": "https://bsky.app/hashtag/twig"
+        }
+      ],
+      "emoji": "🌿",
+      "text": "Her precisely\naimed imagination\nnearly settled\nall observed\ndisputes between\nunderlying roots\nto specify\na forked\ntwig's two\ndiverging\nshoots."
+    }
   },
   {
     "id": "RLT-VSS-001",
