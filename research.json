@@ -1,5 +1,63 @@
 [
   {
+    "id": "RLT-VSS-L-2026-11-30",
+    "title": "Scribble",
+    "word": "scribble",
+    "subject": "Language",
+    "date": "2026-11-30",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/2026-11-30-scribble/",
+    "description": "A hasty written expression or irregular drawing; to write or draw quickly or roughly.",
+    "etymology": "From late Middle English scriblen, generally traced to Medieval Latin scribillare, a diminutive of Latin scribere (to write). Related words include scribe, script, describe, inscribe, prescribe and transcribe. The deeper Indo-European root is associated with cutting or incising marks.",
+    "sources": [
+      "https://www.etymonline.com/word/scribble",
+      "https://www.etymonline.com/word/scribe"
+    ],
+    "pairs": [
+      [
+        "Her scribble imprisoned an imagination.",
+        "Graphite marks can remain on paper after the pencil is removed."
+      ],
+      [
+        "A scribble became a thousand words.",
+        "A writer can expand an initial handwritten note into a longer written expression."
+      ],
+      [
+        "His scribble spoke for itself.",
+        "Two readers can interpret the same handwritten marks differently."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A hastily written expression or irregular drawing."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To write or draw quickly, roughly or carelessly."
+      }
+    ],
+    "shortIdeas": [
+      "Scribble, dribble, nibble, quibble.",
+      "Scribble, scribe, describe.",
+      "Handwriting and understanding.",
+      "Legibility and literacy.",
+      "Sketching and specifying.",
+      "Making marks and making meaning.",
+      "Reading between the lines."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish physical marks, transcription of an expression, description of a relationship and verification of correspondence. An illegible expression may contain a literate reading point; a legible expression may contain an illiterate claim."
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-11-29",
     "title": "Figure",
     "word": "figure",
