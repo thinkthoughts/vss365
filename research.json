@@ -1,5 +1,62 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-01",
+    "title": "Moth",
+    "word": "moth",
+    "subject": "Language",
+    "date": "2026-12-01",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/2026-12-01-moth/",
+    "description": "An insect of the order Lepidoptera. Investigate attraction, light and flight orientation.",
+    "etymology": "From Middle English motthe and Old English moððe, of Germanic origin. Related words include Dutch mot and German Motte. The deeper origin is uncertain; a relationship with words for worms or maggots has been proposed.",
+    "sources": [
+      "https://www.etymonline.com/word/moth"
+    ],
+    "pairs": [
+      [
+        "The moth fell in love with the flame.",
+        "Artificial light can disrupt a moth's flight orientation."
+      ],
+      [
+        "The moth wears a coat of dust.",
+        "Moth wings are covered with tiny scales."
+      ],
+      [
+        "The moth swallowed my sweater.",
+        "The larvae of certain moth species feed on wool."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "An insect belonging to the order Lepidoptera, which also includes butterflies."
+      }
+    ],
+    "shortIdeas": [
+      "Moth, cloth, sloth, froth.",
+      "Moth, mother, smother — sound and spelling relationships.",
+      "Metamorphosis.",
+      "Artificial light and natural darkness.",
+      "Attraction and disorientation.",
+      "Like a moth to a flame.",
+      "Orientation rather than destination."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Attraction or disorientation? Distinguish a figurative expression from a model of physical flight orientation, and distinguish the model from observed flight records."
+      },
+      {
+        "label": "Why flying insects gather at artificial light — Nature Communications (2024)",
+        "url": "https://doi.org/10.1038/s41467-024-44785-3",
+        "text": "Three-dimensional flight tracking supports a model in which insects orient their backs toward light, potentially disrupting flight near artificial light sources. This is a reported scientific result, not an independent RLT verification or a universal explanation of every moth's behavior."
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-11-30",
     "title": "Scribble",
     "word": "scribble",
