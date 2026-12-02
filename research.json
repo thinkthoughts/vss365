@@ -1,5 +1,69 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-02",
+    "title": "Mirror",
+    "word": "mirror",
+    "subject": "Language",
+    "date": "2026-12-02",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/2026-12-02-mirror/",
+    "description": "A reflecting surface; also, to reflect or closely correspond to something.",
+    "etymology": "From Middle English mirour, through Old French mireoir and mirer (to look at), ultimately from Latin mirari (to wonder at or admire). Mirror, miracle and admire share an etymological relationship.",
+    "sources": [
+      "https://www.etymonline.com/word/mirror",
+      "https://www.etymonline.com/word/miracle"
+    ],
+    "pairs": [
+      [
+        "The mirror remembers my childhood.",
+        "A mirror reflects light from objects in front of it."
+      ],
+      [
+        "Another world exists behind the mirror.",
+        "A plane mirror produces a virtual image that appears behind its reflecting surface."
+      ],
+      [
+        "The mirror tells me who I am.",
+        "A reflected image provides visual information about my physical appearance."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A surface that reflects light to produce an image."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To reflect, reproduce or closely correspond to something."
+      }
+    ],
+    "shortIdeas": [
+      "Mirror, miracle, admire.",
+      "Reflection and recollection.",
+      "Looking and observing.",
+      "Mirror image.",
+      "Through the looking-glass.",
+      "Mirror, mirror on the wall.",
+      "A reflection of oneself.",
+      "Correspondence rather than identity."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Reflection is a relationship rather than identity. A mirrored repository may preserve written expressions without independently establishing their validity."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "In an ideal plane-mirror model, the virtual image appears as far behind the mirror as the object is in front. Physical measurements can investigate correspondence with that model."
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-01",
     "title": "Moth",
     "word": "moth",
@@ -243,23 +307,7 @@
         "label": "Basic botany — Washington State University Extension",
         "url": "https://extension.wsu.edu/pnw-gardeners-handbook/basic-botany/"
       }
-    ],
-    "poem": {
-      "author": "Dan Hawkley",
-      "date": "2026-11-28",
-      "header": [
-        {
-          "label": "#vss365",
-          "url": "https://bsky.app/hashtag/vss365"
-        },
-        {
-          "label": "#twig",
-          "url": "https://bsky.app/hashtag/twig"
-        }
-      ],
-      "emoji": "🌿",
-      "text": "Her precisely\naimed imagination\nnearly settled\nall observed\ndisputes between\nunderlying roots\nto specify\na forked\ntwig's two\ndiverging\nshoots."
-    }
+    ]
   },
   {
     "id": "RLT-VSS-001",
