@@ -1,5 +1,72 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-03",
+    "title": "Ribbon",
+    "word": "ribbon",
+    "subject": "Language",
+    "date": "2026-12-03",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/2026-12-03-ribbon/",
+    "description": "A narrow strip of material; investigate continuity, boundaries and orientation.",
+    "etymology": "From Middle English riban and ribane, through Old French riban and ruban. The deeper origin is uncertain; a Germanic relationship with band has been proposed. Modern French retains ruban.",
+    "sources": [
+      "https://www.etymonline.com/word/ribbon"
+    ],
+    "pairs": [
+      [
+        "A ribbon of sunlight tied the morning together.",
+        "Sunlight passing through a narrow opening can illuminate an elongated region of a surface."
+      ],
+      [
+        "Her ribbon remembered every celebration.",
+        "A fabric ribbon can retain creases from previous folds."
+      ],
+      [
+        "The river unrolled its silver ribbon.",
+        "A river follows a channel with measurable boundaries."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A narrow strip of fabric or other material, often used for decoration, fastening or identification."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To decorate with ribbons or divide into narrow strips."
+      }
+    ],
+    "shortIdeas": [
+      "Ribbon, band, strip, thread.",
+      "A ribbon of light.",
+      "A ribbon of water.",
+      "Tying and untying.",
+      "Length, width and continuity.",
+      "A ribbon of memories.",
+      "Cutting a ribbon to mark a beginning."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "A geometric ribbon can be modeled locally by a regular curve and a transverse vector field. A line traces a path; a ribbon extends that path into a surface, subject to regularity and width conditions."
+      },
+      {
+        "label": "RLT-GEO-001",
+        "url": "https://rlt-fro.now/RLT-GEO-001/",
+        "text": "Investigate connections to curves, intersections and singularities. A geometric model of a ribbon need not be globally embedded."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Distinguish a written specification of length, width and orientation, mathematical properties derived from that specification, and measurements of a physical ribbon."
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-02",
     "title": "Mirror",
     "word": "mirror",
