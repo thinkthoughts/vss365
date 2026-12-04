@@ -1,5 +1,79 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-04",
+    "title": "Velvet",
+    "word": "velvet",
+    "subject": "Language",
+    "date": "2026-12-04",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/2026-12-04-velvet/",
+    "description": "A fabric with a dense raised pile; investigate surface structure, light and touch.",
+    "etymology": "From Middle English veluet, through medieval French forms, ultimately related to Latin villus (shaggy hair, a tuft of hair or the nap of cloth). Velvet and velour share an etymological root. The historical association with a hairy surface has developed into a modern association with softness.",
+    "sources": [
+      "https://www.etymonline.com/word/velvet",
+      "https://www.etymonline.com/word/velour"
+    ],
+    "pairs": [
+      [
+        "Night wrapped the earth in velvet.",
+        "Velvet has a dense surface of raised fibers."
+      ],
+      [
+        "Her velvet voice softened the silence.",
+        "A voice produces sound waves with measurable acoustic properties."
+      ],
+      [
+        "The velvet changed its mind about color.",
+        "Changing the orientation of velvet's pile can change its apparent brightness under illumination."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A fabric with a dense, soft pile of raised fibers."
+      },
+      {
+        "label": "Adjective",
+        "url": "https://www.merriam-webster.com/dictionary/velvet",
+        "text": "Made of velvet or resembling its softness."
+      }
+    ],
+    "shortIdeas": [
+      "Velvet, velour, velveteen.",
+      "A velvet voice.",
+      "The velvet night.",
+      "An iron fist in a velvet glove.",
+      "Softness and resistance.",
+      "Texture and orientation.",
+      "Appearance and physical structure.",
+      "The Velvet Revolution."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Investigate the relationship between pile orientation, illumination and appearance. Brush a piece of velvet in opposite directions while keeping illumination and viewing position fixed. This is a proposed experiment, not a completed measurement."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Distinguish a written specification of fiber orientation and illumination, consequences of a specified geometric or optical model, and photographs or measurements under controlled conditions."
+      },
+      {
+        "label": "#mirror",
+        "url": "/research/2026-12-02-mirror/",
+        "text": "Reflection and correspondence."
+      },
+      {
+        "label": "#ribbon",
+        "url": "/research/2026-12-03-ribbon/",
+        "text": "Geometry and orientation."
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-03",
     "title": "Ribbon",
     "word": "ribbon",
