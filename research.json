@@ -1,5 +1,73 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-05",
+    "title": "Hollow",
+    "word": "hollow",
+    "subject": "Language",
+    "date": "2026-12-05",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/2026-12-05-hollow/",
+    "description": "A cavity, depression or enclosed interior space; investigate boundaries, volume and resonance.",
+    "etymology": "From Old English holh, meaning a cavity or hole, through Middle English forms such as holow. Hollow and hole share an etymological relationship.",
+    "sources": [
+      "https://www.etymonline.com/word/hollow"
+    ],
+    "pairs": [
+      [
+        "The hollow tree sheltered a forgotten imagination.",
+        "A cavity in a tree can provide shelter for animals."
+      ],
+      [
+        "His hollow words echoed through the room.",
+        "An air column inside a hollow tube can resonate at particular frequencies."
+      ],
+      [
+        "The hollow moon collected the night's dreams.",
+        "A hollow sphere has an interior volume bounded by a material shell."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A cavity, depression or recessed space."
+      },
+      {
+        "label": "Adjective",
+        "url": "https://www.merriam-webster.com/dictionary/hollow",
+        "text": "Having an empty or unfilled interior."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To make a cavity by removing material."
+      }
+    ],
+    "shortIdeas": [
+      "Hollow, follow, swallow.",
+      "Hollow and hallow.",
+      "A hollow promise.",
+      "A hollow victory.",
+      "A hollow sound.",
+      "Empty space and enclosed space.",
+      "Resonance and silence.",
+      "Substance and absence."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "A hollow space admits additional physical relationships. Hollow and empty describe different relationships."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Differentiate specifications of interior and exterior boundaries, mathematical relationships between radii and volumes, and measurements of physical cavities."
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-04",
     "title": "Velvet",
     "word": "velvet",
