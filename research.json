@@ -1,5 +1,70 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-06",
+    "title": "Omen",
+    "word": "omen",
+    "subject": "Language",
+    "date": "2026-12-06",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/2026-12-06-omen/",
+    "description": "An event interpreted as a sign of something to come; investigate observation and prediction.",
+    "etymology": "From Latin ōmen, meaning a prophetic sign or foreboding. Its deeper origin remains uncertain. Omen, ominous and abomination are etymologically related. An omen may be favorable or unfavorable, while ominous generally suggests something unfavorable.",
+    "sources": [
+      "https://www.etymonline.com/word/omen",
+      "https://www.etymonline.com/word/ominous",
+      "https://www.etymonline.com/word/abomination"
+    ],
+    "pairs": [
+      [
+        "The crow carried an omen beneath its wings.",
+        "A crow's flight can be recorded at a specified location and time."
+      ],
+      [
+        "The clouds whispered tomorrow's troubles.",
+        "Cloud formation can indicate atmospheric conditions relevant to weather forecasting."
+      ],
+      [
+        "The earth sent an omen through the animals.",
+        "Animal behavior can be recorded before and after a seismic event."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "An event or phenomenon interpreted as a sign of something to come."
+      }
+    ],
+    "shortIdeas": [
+      "Omen, ominous, abomination.",
+      "A good omen.",
+      "Signs and symbols.",
+      "Foreshadowing and forecasting.",
+      "Prophecy and prediction.",
+      "Coincidence and correspondence.",
+      "Anticipation and observation.",
+      "Imagining tomorrow while observing today."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "An observation can precede an event without predicting it. Specify a predictive sign, register predictions prospectively, derive consequences of a specified model, and compare predictions with subsequent observations, including unsuccessful predictions."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Distinguish an observed event, a written prediction, a proved consequence of a model, and physical evidence of predictive performance. Literary foreshadowing need not establish scientific prediction."
+      },
+      {
+        "label": "USGS — Animals and earthquake prediction",
+        "url": "https://www.usgs.gov/programs/earthquake-hazards/animals-earthquake-prediction",
+        "text": "Historical reports describe unusual animal behavior before earthquakes, but a reliable, reproducible predictive relationship remains unestablished."
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-05",
     "title": "Hollow",
     "word": "hollow",
