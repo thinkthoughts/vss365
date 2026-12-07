@@ -10,3 +10,6 @@ Static RLT-FRO pilot 005. Deploy at the web root. Light/dark themes, research fi
     python3 scripts/publish.py --check
 
 Review git diff, commit and deploy. Latest word and four most recent entries are selected by date in the browser. Older words are searchable under Language – previous. Literacy and Verification records are retained. Word pages use the same record source; JavaScript is required. Zodiac labels are explicit editorial conventions. Six initial word dates are author-supplied; etymologies and example pairs are editorial drafts pending independent review. Linked dictionary pages are suggested review sources, not verified citations. No poems were invented. Collection membership and future contributor records are separate from word publication. Keep private contributor records outside the public repository and web root.
+
+## Word addresses
+Canonical daily word URLs use `https://vss365.now/research/<word>/`. Dated URLs remain HTML redirects and RSS GUIDs remain stable. Publishing creates missing pages and dated aliases, updates the homepage fallback, and preserves existing page files. Repeated words and reserved organizational slugs are rejected until multi-date word pages are implemented. Dates and IDs remain in the records.
