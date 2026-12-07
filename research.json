@@ -1,5 +1,88 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-07",
+    "title": "Glimmer",
+    "word": "glimmer",
+    "subject": "Language",
+    "date": "2026-12-07",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/2026-12-07-glimmer/",
+    "description": "A faint or intermittent light; investigate weak signals, noise and detection.",
+    "etymology": "From Middle English glimeren (to shine or glitter), with related Germanic forms including German glimmern, Swedish glimra and Danish glimre. Glimmer and gleam belong to a related historical family of words associated with shining.",
+    "sources": [
+      "https://www.etymonline.com/word/glimmer",
+      "https://www.etymonline.com/word/gleam"
+    ],
+    "pairs": [
+      [
+        "A glimmer of hope escaped the darkness.",
+        "A small opening can admit light into a darkened room."
+      ],
+      [
+        "The stars glimmered with forgotten memories.",
+        "Atmospheric turbulence can cause fluctuations in a star's apparent brightness."
+      ],
+      [
+        "A glimmer of understanding illuminated her imagination.",
+        "A reader can demonstrate understanding by accurately translating a written expression."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A faint or intermittent light; a slight indication of something."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To shine faintly or intermittently."
+      }
+    ],
+    "shortIdeas": [
+      "Glimmer, shimmer, simmer.",
+      "Gleam, glimpse, glitter, glisten.",
+      "A glimmer of hope.",
+      "A glimmer of recognition.",
+      "Signal and noise.",
+      "Detection and interpretation.",
+      "Illumination and understanding.",
+      "A little light in an extensive darkness."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Specify signal, noise and detection criteria; derive consequences of a measurement model; collect physical records to investigate correspondence."
+      },
+      {
+        "label": "#hollow",
+        "url": "/research/2026-12-05-hollow/",
+        "text": "Resonance."
+      },
+      {
+        "label": "#omen",
+        "url": "/research/2026-12-06-omen/",
+        "text": "Prediction."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "A glimmer of understanding can encourage a more precise observation."
+      }
+    ],
+    "math": [
+      {
+        "title": "Detecting a glimmer",
+        "description": "For n independent measurements of a constant signal, each with finite equal noise variance, the standard deviation of their mean decreases as the inverse square root of n.",
+        "tex": "\\sigma_{\\bar{x}}=\\frac{\\sigma}{\\sqrt{n}}",
+        "note": "This is a mathematical relationship under specified assumptions, not a physical measurement. For a fixed nonzero signal and positive noise standard deviation, the signal-to-noise ratio of the mean improves by a factor of the square root of n.",
+        "model": "independent-mean"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-06",
     "title": "Omen",
     "word": "omen",
