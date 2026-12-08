@@ -1,5 +1,89 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-08",
+    "title": "Crooked",
+    "word": "crooked",
+    "subject": "Language",
+    "date": "2026-12-08",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/crooked/",
+    "description": "Bent, curved or not straight; investigate deviation from a specified reference.",
+    "etymology": "From Middle English forms associated with crook (a hook or bend), related to Old Norse krókr (hook or corner). The deeper origin is uncertain. Crooked also developed a figurative meaning associated with dishonesty. Crochet comes through French from a word for a hook, ultimately related to crook.",
+    "sources": [
+      "https://www.etymonline.com/word/crooked",
+      "https://www.etymonline.com/word/crook",
+      "https://www.etymonline.com/word/crochet"
+    ],
+    "pairs": [
+      [
+        "The crooked tree refused to obey the sky.",
+        "A tree trunk can grow in a direction that deviates from vertical."
+      ],
+      [
+        "The crooked road concealed tomorrow.",
+        "A rectifiable path that leaves the straight segment connecting its endpoints has greater length than that segment."
+      ],
+      [
+        "His crooked words bent the truth.",
+        "A written claim can be compared with an independently obtained physical record."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Adjective",
+        "url": "https://www.merriam-webster.com/dictionary/crooked",
+        "text": "Bent, curved, twisted or not straight; figuratively, dishonest."
+      },
+      {
+        "label": "Related verb — crook",
+        "url": "/research/verb/",
+        "text": "To bend or curve."
+      }
+    ],
+    "shortIdeas": [
+      "Crook, crooked, crochet.",
+      "Crooked and straight.",
+      "A crooked smile.",
+      "A crooked little house.",
+      "A straight answer.",
+      "Bending without breaking.",
+      "Deviation and direction.",
+      "Correctness without straightness."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT-GEO-001",
+        "url": "https://rlt-fro.now/RLT-GEO-001/",
+        "text": "Investigate geometric relationships involving paths and their specifications."
+      },
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Correctness is a relationship of correspondence, rather than straightness. A crooked path can satisfy its specification."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify a reference line and deviation criteria; register coordinates and path-length formulas; derive mathematical consequences; compare with physical path measurements."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "From detecting a signal to measuring a deviation."
+      }
+    ],
+    "math": [
+      {
+        "title": "Measuring crookedness",
+        "description": "Let A=(0,0) and B=(10,0). A two-segment path through P=(5,h) has length given by the Pythagorean theorem. Vary h from 0 to 6 units.",
+        "tex": "L(h)=2\\sqrt{25+h^2}\\geq 10",
+        "note": "Equality holds exactly when h=0. This is an illustrative mathematical model, not a measurement of a physical path.",
+        "model": "bent-path"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-07",
     "title": "Glimmer",
     "word": "glimmer",
