@@ -1,5 +1,98 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-09",
+    "title": "Veil",
+    "word": "veil",
+    "subject": "Language",
+    "date": "2026-12-09",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/veil/",
+    "description": "A covering that conceals or obscures; investigate attenuation and visibility.",
+    "etymology": "From Middle English veil, through Anglo-French, ultimately from Latin velum (sail, curtain or covering). Veil, reveal and revelation share a historical linguistic relationship: to reveal evokes removing a covering.",
+    "sources": [
+      "https://www.etymonline.com/word/veil",
+      "https://www.etymonline.com/word/reveal"
+    ],
+    "pairs": [
+      [
+        "The morning lifted its veil of silence.",
+        "Fog can reduce visibility by scattering light."
+      ],
+      [
+        "The veil concealed her memories.",
+        "A translucent fabric can transmit light while obscuring details."
+      ],
+      [
+        "The stars waited behind a veil of darkness.",
+        "Interstellar dust can attenuate visible light from distant stars."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A covering that conceals, obscures or partially obscures something."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To cover, conceal or obscure."
+      }
+    ],
+    "shortIdeas": [
+      "Veil, unveil, reveal, revelation.",
+      "Veil, sail, trail, frail.",
+      "A veil of tears.",
+      "A veil of secrecy.",
+      "Beyond the veil.",
+      "Transparency and opacity.",
+      "Concealment without disappearance.",
+      "Revelation without creation."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Removing a veil need not create what it reveals. Specify optical transmission, derive consequences of the model, and measure incident and transmitted light under specified conditions."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Distinguish a written attenuation model, its mathematical consequences, and independently collected optical measurements."
+      },
+      {
+        "label": "#velvet",
+        "url": "/research/velvet/",
+        "text": "Surface structure and reflection."
+      },
+      {
+        "label": "#ribbon",
+        "url": "/research/ribbon/",
+        "text": "Fabric, geometry and orientation."
+      },
+      {
+        "label": "#mirror",
+        "url": "/research/mirror/",
+        "text": "Reflected light and correspondence."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Weak signals and detection. Reducing measurement noise differs from increasing transmission."
+      }
+    ],
+    "math": [
+      {
+        "title": "Behind the veil",
+        "description": "In an idealized Beer–Lambert attenuation model, optical depth τ is nonnegative and dimensionless. For positive incident intensity, direct-beam transmission decreases exponentially with optical depth.",
+        "tex": "I=I_0 e^{-\\tau},\\qquad T=\\frac{I}{I_0}=e^{-\\tau}",
+        "note": "Light removed from the direct beam may be absorbed or scattered. This is an illustrative model, not a physical observation; diffuse light and emission are not represented.",
+        "model": "optical-depth"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-08",
     "title": "Crooked",
     "word": "crooked",
