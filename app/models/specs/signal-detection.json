@@ -1,0 +1,62 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "signal-detection",
+  "version": "1.0.0",
+  "title": "Detecting a glimmer",
+  "kernel": "signal-detection@1",
+  "renderer": "signal-noise",
+  "claimKind": "proved-relationship",
+  "expression": {
+    "tex": "\\sigma_{\\bar{x}}=\\frac{\\sigma}{\\sqrt{n}}",
+    "plain": "standard error = sigma / sqrt(n)"
+  },
+  "parameters": [
+    {
+      "id": "n",
+      "symbol": "n",
+      "label": "Independent measurements per estimate",
+      "unit": "measurements",
+      "integer": true,
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 16,
+      "interactive": true
+    },
+    {
+      "id": "sigma",
+      "symbol": "\\sigma",
+      "label": "Noise standard deviation of one measurement",
+      "unit": "signal units",
+      "integer": false,
+      "min": 0,
+      "max": 1000000,
+      "step": 0.01,
+      "default": 1,
+      "interactive": false
+    }
+  ],
+  "outputs": [
+    { "id": "relativeNoise", "label": "Relative noise", "unit": "%", "scale": 100, "digits": 1 },
+    { "id": "snrGain", "label": "SNR improvement", "unit": "×", "scale": 1, "digits": 2 },
+    { "id": "standardError", "label": "Standard error of the mean", "unit": "signal units", "scale": 1, "digits": 3 }
+  ],
+  "assumptions": [
+    "The signal is constant across the n measurements.",
+    "Measurement noise values are independent.",
+    "Each measurement has the same finite noise variance."
+  ],
+  "limitations": [
+    "Correlated noise, drift and systematic error are outside this model.",
+    "The model describes a mathematical consequence of its assumptions; physical detection requires measured records."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-07",
+      "word": "glimmer",
+      "path": "/research/glimmer/",
+      "mathTitle": "Detecting a glimmer",
+      "legacyModelKey": "independent-mean"
+    }
+  ]
+}

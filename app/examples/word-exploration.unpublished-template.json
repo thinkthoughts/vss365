@@ -1,0 +1,24 @@
+{
+  "contract": "vss.word-exploration/1",
+  "word": "lantern",
+  "language": "en",
+  "publication": { "state": "unpublished", "recordId": null, "url": null },
+  "generation": { "method": "human-authored", "generator": null, "generatedAt": null, "promptVersion": null },
+  "review": { "status": "draft", "reviewers": [], "reviewedAt": null, "notes": "Template only: every text field awaits research." },
+  "etymology": {
+    "text": "[Etymology to be researched.]",
+    "claimKind": "written-expression",
+    "references": [
+      { "title": "Online Etymology Dictionary — lantern (suggested review source)", "url": "https://www.etymonline.com/word/lantern", "reviewStatus": "suggested" }
+    ]
+  },
+  "definitions": [
+    { "partOfSpeech": "noun", "text": "[Definition to be written.]", "claimKind": "convention", "references": [] }
+  ],
+  "usage": [],
+  "readingPoints": [],
+  "mathematics": [],
+  "observations": [],
+  "assumptions": [],
+  "limitations": ["Draft template; a word may be published with an empty mathematics list."]
+}

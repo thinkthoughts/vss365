@@ -13,3 +13,6 @@ Review git diff, commit and deploy. Latest word and four most recent entries are
 
 ## Word addresses
 Canonical daily word URLs use `https://vss365.now/research/<word>/`. Dated URLs remain HTML redirects and RSS GUIDs remain stable. Publishing creates missing pages and dated aliases, updates the homepage fallback, and preserves existing page files. Repeated words and reserved organizational slugs are rejected until multi-date word pages are implemented. Dates and IDs remain in the records.
+
+## App (RLT-VSS-APP-001)
+An installable Progressive Web App lives at `/app/` (Today, Explore, Library, Saved). It reads `research.json` directly, so daily publishing needs no app rebuild. Its service worker is scoped to `/app/` and leaves the website's pages uncontrolled. Interactive models are declared in `app/models/specs/` and computed by trusted kernels. Run all checks with `sh scripts/test_all.sh`. Assessment, verification, deployment and native-readiness notes: `research/app-001/ASSESSMENT.md`.

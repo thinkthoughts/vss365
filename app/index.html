@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="vss365.now — foundational language research. Daily words, reading points and mathematical models.">
+<meta name="theme-color" content="#7131b6">
+<title>vss365 — Language research app</title>
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="icon" href="/app/icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="vss365">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('vss-theme')||'light'}catch(e){}</script>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/app/app.css">
+<script type="module" src="/app/app.js"></script>
+</head>
+<body class="app">
+<a class="skip" href="#view">Skip to content</a>
+<header class="app-header">
+  <div class="app-bar">
+    <a class="brand" href="/app/#/today">vss365<span class="pink">.now</span></a>
+    <div class="app-actions">
+      <button id="refresh" type="button" aria-label="Refresh published research">↻</button>
+      <button id="theme" type="button">◐ Dark</button>
+    </div>
+  </div>
+  <p id="status" class="app-status" role="status" aria-live="polite">Loading published research…</p>
+</header>
+<main id="view" class="app-main" tabindex="-1">
+  <noscript><p>The vss365 app requires JavaScript. <a href="/">Read the research website</a>.</p></noscript>
+</main>
+<nav class="tabs" aria-label="App sections">
+  <a href="#/today" data-tab="today"><span aria-hidden="true">✦</span>Today</a>
+  <a href="#/explore" data-tab="explore"><span aria-hidden="true">⌕</span>Explore</a>
+  <a href="#/library" data-tab="library"><span aria-hidden="true">≡</span>Library</a>
+  <a href="#/saved" data-tab="saved"><span aria-hidden="true">♡</span>Saved</a>
+</nav>
+<footer class="app-footer"><p><span class="pink">PiπΠ</span> · <a href="/">vss365.now website</a> · <a href="/feed.xml">RSS</a></p></footer>
+</body>
+</html>

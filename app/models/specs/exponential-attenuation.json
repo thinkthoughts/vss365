@@ -1,0 +1,62 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "exponential-attenuation",
+  "version": "1.0.0",
+  "title": "Behind the veil",
+  "kernel": "exponential-attenuation@1",
+  "renderer": "attenuation",
+  "claimKind": "proved-relationship",
+  "expression": {
+    "tex": "I=I_0 e^{-\\tau},\\qquad T=\\frac{I}{I_0}=e^{-\\tau}",
+    "plain": "T = exp(-tau)"
+  },
+  "parameters": [
+    {
+      "id": "tau",
+      "symbol": "\\tau",
+      "label": "Optical depth",
+      "unit": null,
+      "integer": false,
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "default": 1,
+      "interactive": true
+    },
+    {
+      "id": "incident",
+      "symbol": "I_0",
+      "label": "Incident intensity",
+      "unit": "relative intensity",
+      "integer": false,
+      "min": 0,
+      "max": 1000000,
+      "step": 0.01,
+      "default": 1,
+      "interactive": false
+    }
+  ],
+  "outputs": [
+    { "id": "transmission", "label": "Transmitted light", "unit": "%", "scale": 100, "digits": 2 },
+    { "id": "removed", "label": "Removed from direct beam", "unit": "%", "scale": 100, "digits": 2 },
+    { "id": "transmitted", "label": "Transmitted intensity", "unit": "relative intensity", "scale": 1, "digits": 4 }
+  ],
+  "assumptions": [
+    "Optical depth is nonnegative and dimensionless.",
+    "Direct-beam transmission follows the idealized Beer–Lambert relationship."
+  ],
+  "limitations": [
+    "Diffuse (scattered-in) light and emission lie outside the model.",
+    "Light removed from the direct beam may be absorbed or scattered; the model leaves the two undistinguished.",
+    "Illustrative model; optical measurements are separate physical records."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-09",
+      "word": "veil",
+      "path": "/research/veil/",
+      "mathTitle": "Behind the veil",
+      "legacyModelKey": "optical-depth"
+    }
+  ]
+}

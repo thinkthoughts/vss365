@@ -1,0 +1,62 @@
+{
+  "contract": "vss.word-exploration/1",
+  "word": "veil",
+  "language": "en",
+  "publication": {
+    "state": "published",
+    "recordId": "RLT-VSS-L-2026-12-09",
+    "url": "https://vss365.now/research/veil/"
+  },
+  "generation": {
+    "method": "human-authored",
+    "generator": null,
+    "generatedAt": null,
+    "promptVersion": null
+  },
+  "review": {
+    "status": "in-review",
+    "reviewers": [],
+    "reviewedAt": null,
+    "notes": "Mapped from the published research.json record. Etymology and reading points are editorial drafts pending independent review."
+  },
+  "etymology": {
+    "text": "From Middle English veil, through Anglo-French, ultimately from Latin velum (sail, curtain or covering). Veil, reveal and revelation share a historical linguistic relationship: to reveal evokes removing a covering.",
+    "claimKind": "written-expression",
+    "references": [
+      { "title": "Online Etymology Dictionary — veil", "url": "https://www.etymonline.com/word/veil", "reviewStatus": "suggested" },
+      { "title": "Online Etymology Dictionary — reveal", "url": "https://www.etymonline.com/word/reveal", "reviewStatus": "suggested" }
+    ]
+  },
+  "definitions": [
+    { "partOfSpeech": "noun", "text": "A covering that conceals, obscures or partially obscures something.", "claimKind": "convention", "references": [] },
+    { "partOfSpeech": "verb", "text": "To cover, conceal or obscure.", "claimKind": "convention", "references": [] }
+  ],
+  "usage": [
+    { "text": "A veil of secrecy.", "register": "figurative", "claimKind": "convention" }
+  ],
+  "readingPoints": [
+    { "fiction": "The morning lifted its veil of silence.", "nonfiction": "Fog can reduce visibility by scattering light." },
+    { "fiction": "The veil concealed her memories.", "nonfiction": "A translucent fabric can transmit light while obscuring details." },
+    { "fiction": "The stars waited behind a veil of darkness.", "nonfiction": "Interstellar dust can attenuate visible light from distant stars." }
+  ],
+  "mathematics": [
+    {
+      "title": "Behind the veil",
+      "tex": "I=I_0 e^{-\\tau},\\qquad T=\\frac{I}{I_0}=e^{-\\tau}",
+      "description": "In an idealized Beer–Lambert attenuation model, direct-beam transmission decreases exponentially with optical depth.",
+      "claimKind": "written-expression",
+      "verification": {
+        "status": "numerically-checked",
+        "evidence": [
+          { "kind": "numerical-test", "reference": "https://github.com/thinkthoughts/vss365/blob/rlt-vss-app-001/tests/app/models.test.mjs", "note": "Kernel outputs checked against e^{-tau} at fixed points and range boundaries." }
+        ]
+      },
+      "assumptions": ["Optical depth is nonnegative and dimensionless."],
+      "limitations": ["Diffuse light and emission lie outside the model."],
+      "model": { "id": "exponential-attenuation", "version": "1.0.0", "parameters": { "tau": 1 } }
+    }
+  ],
+  "observations": [],
+  "assumptions": ["Reading points are illustrative examples, separate from measurements or quotations."],
+  "limitations": ["Physical optical measurements are pending; the observations list is empty."]
+}

@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vss365.now/app/schemas/word-exploration.v1.schema.json",
+  "title": "vss365 word exploration — contract v1",
+  "description": "Versioned JSON contract for AI-assisted word exploration (RLT-VSS-APP-001E). Defined for a future phase; no generation service is deployed. Every claim carries a claimKind that distinguishes convention, written expression, proved relationship and physical record. Cross-field rules that JSON Schema expresses poorly are enforced by app/lib/contract.js and documented in research/app-001/WORD-EXPLORATION-CONTRACT.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["contract", "word", "language", "publication", "generation", "review", "etymology", "definitions", "usage", "readingPoints", "mathematics", "observations", "assumptions", "limitations"],
+  "properties": {
+    "contract": { "const": "vss.word-exploration/1" },
+    "word": { "type": "string", "pattern": "^[a-z][a-z-]*$", "maxLength": 40 },
+    "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$", "description": "BCP 47 language tag, e.g. en" },
+    "publication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["state", "recordId", "url"],
+      "properties": {
+        "state": { "enum": ["unpublished", "published"] },
+        "recordId": { "type": ["string", "null"] },
+        "url": { "type": ["string", "null"], "pattern": "^https://vss365\\.now/research/[a-z][a-z-]*/$" }
+      }
+    },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "generator", "generatedAt", "promptVersion"],
+      "properties": {
+        "method": { "enum": ["human-authored", "ai-assisted", "ai-generated"] },
+        "generator": { "type": ["string", "null"], "description": "Model or tool identifier; null for human-authored." },
+        "generatedAt": { "type": ["string", "null"], "format": "date-time" },
+        "promptVersion": { "type": ["string", "null"] }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reviewers", "reviewedAt", "notes"],
+      "properties": {
+        "status": { "enum": ["draft", "in-review", "approved", "rejected"] },
+        "reviewers": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "reviewedAt": { "type": ["string", "null"], "format": "date-time" },
+        "notes": { "type": ["string", "null"] }
+      }
+    },
+    "etymology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "claimKind", "references"],
+      "properties": {
+        "text": { "$ref": "#/$defs/text" },
+        "claimKind": { "const": "written-expression" },
+        "references": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reference" } }
+      }
+    },
+    "definitions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["partOfSpeech", "text", "claimKind", "references"],
+        "properties": {
+          "partOfSpeech": { "enum": ["noun", "verb", "adjective", "adverb", "pronoun", "preposition", "conjunction", "interjection", "determiner", "other"] },
+          "text": { "$ref": "#/$defs/text" },
+          "claimKind": { "const": "convention" },
+          "references": { "type": "array", "items": { "$ref": "#/$defs/reference" } }
+        }
+      }
+    },
+    "usage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "claimKind"],
+        "properties": {
+          "text": { "$ref": "#/$defs/text" },
+          "register": { "enum": ["literal", "figurative", "technical", "idiomatic"] },
+          "claimKind": { "const": "convention" }
+        }
+      }
+    },
+    "readingPoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fiction", "nonfiction"],
+        "properties": {
+          "fiction": { "$ref": "#/$defs/text", "description": "Good imagination: an illustrative fictional sentence (written expression)." },
+          "nonfiction": { "$ref": "#/$defs/text", "description": "Specific observation: a checkable statement about the world." }
+        }
+      }
+    },
+    "mathematics": {
+      "type": "array",
+      "description": "May be empty: a word needs no mathematical model.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "tex", "description", "claimKind", "verification", "assumptions", "limitations", "model"],
+        "properties": {
+          "title": { "$ref": "#/$defs/text" },
+          "tex": { "type": "string", "minLength": 1, "maxLength": 2000 },
+          "description": { "$ref": "#/$defs/text" },
+          "claimKind": { "enum": ["written-expression", "proved-relationship"] },
+          "verification": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["status", "evidence"],
+            "properties": {
+              "status": { "enum": ["unverified", "numerically-checked", "formally-verified"] },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["kind", "reference"],
+                  "properties": {
+                    "kind": { "enum": ["formal-proof", "numerical-test", "publication"] },
+                    "reference": { "type": "string", "pattern": "^https://" },
+                    "note": { "type": "string" }
+                  }
+                }
+              }
+            }
+          },
+          "assumptions": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+          "limitations": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+          "model": {
+            "description": "Reference to a registered model (data only). Rendering uses trusted app code; executable content is excluded.",
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "version", "parameters"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+                  "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+                  "parameters": { "type": "object", "additionalProperties": { "type": "number" } }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "claimKind", "evidence"],
+        "properties": {
+          "text": { "$ref": "#/$defs/text" },
+          "claimKind": { "const": "physical-record" },
+          "evidence": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/reference" } }
+        }
+      }
+    },
+    "assumptions": { "type": "array", "items": { "$ref": "#/$defs/text" } },
+    "limitations": { "type": "array", "items": { "$ref": "#/$defs/text" } }
+  },
+  "$defs": {
+    "text": { "type": "string", "minLength": 1, "maxLength": 4000 },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "url", "reviewStatus"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" },
+        "reviewStatus": { "enum": ["suggested", "checked"] },
+        "accessed": { "type": "string", "format": "date" }
+      }
+    }
+  }
+}

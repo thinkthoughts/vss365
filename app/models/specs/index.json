@@ -1,0 +1,4 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "specs": ["signal-detection.json", "geometric-deviation.json", "exponential-attenuation.json"]
+}
