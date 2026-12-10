@@ -7,7 +7,7 @@ import { KERNELS } from './kernels.js';
 import { parseFormula } from './chemistry.js';
 
 export const SPEC_VERSION = 'vss.model-spec/1';
-export const RENDERERS = Object.freeze(['signal-noise', 'bent-path', 'attenuation', 'plot', 'reflection', 'rotation', 'composition', 'conversion', 'generic']);
+export const RENDERERS = Object.freeze(['signal-noise', 'bent-path', 'attenuation', 'plot', 'reflection', 'rotation', 'composition', 'conversion', 'sinusoid', 'generic']);
 export const INPUT_KINDS = Object.freeze(['chemical-formula', 'label', 'text']);
 export const CLAIM_KINDS = Object.freeze(['convention', 'written-expression', 'proved-relationship', 'physical-record']);
 

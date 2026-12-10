@@ -233,6 +233,33 @@ const VISUALS = {
       },
     };
   },
+  // #flicker — static graph matching the published page (fixed axes, no animation).
+  sinusoid(spec, registry) {
+    const { svg, shape } = svgRoot('0 0 340 220', 'Static graph of relative light intensity over two seconds');
+    for (const y of [0, 0.5, 1, 1.5, 2]) {
+      shape('line', { x1: 36, x2: 326, y1: 180 - y * 80, y2: 180 - y * 80, stroke: 'currentColor', 'stroke-opacity': '.12' });
+      shape('text', { x: 29, y: 184 - y * 80, fill: 'currentColor', 'font-size': 10, 'text-anchor': 'end' }, y.toFixed(1));
+    }
+    for (const t of [0, 0.5, 1, 1.5, 2]) {
+      shape('line', { x1: 36 + t * 145, x2: 36 + t * 145, y1: 20, y2: 180, stroke: 'currentColor', 'stroke-opacity': '.1' });
+      shape('text', { x: 36 + t * 145, y: 195, fill: 'currentColor', 'font-size': 10, 'text-anchor': 'middle' }, String(t));
+    }
+    shape('path', { d: 'M36 100 H326', stroke: 'currentColor', 'stroke-opacity': '.6', 'stroke-dasharray': '5 4', fill: 'none' });
+    const curve = shape('path', { stroke: PURPLE, 'stroke-width': 2.5, fill: 'none', 'stroke-linejoin': 'round' });
+    shape('text', { x: 36, y: 12, fill: 'currentColor', 'font-size': 11 }, 'Relative intensity');
+    shape('text', { x: 181, y: 215, fill: 'currentColor', 'font-size': 11, 'text-anchor': 'middle' }, 'Time (seconds)');
+    const box = el('div');
+    const legend = el('p', 'Purple: instantaneous intensity · Dashed: mean intensity', 'muted');
+    const constant = el('p', null, 'muted');
+    box.append(svg, legend, constant);
+    return {
+      svg: box,
+      update(values) {
+        curve.setAttribute('d', registry.sample(spec.id, values).map(([t, y], i) => `${i ? 'L' : 'M'}${(36 + 145 * t).toFixed(1)} ${(180 - 80 * y).toFixed(1)}`).join(' '));
+        constant.textContent = values.depth === 0 ? 'At a = 0 the intensity is constant; the period describes the underlying sinusoid only.' : '';
+      },
+    };
+  },
   generic: () => null,
 };
 

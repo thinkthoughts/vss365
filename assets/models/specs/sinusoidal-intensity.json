@@ -1,0 +1,114 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "sinusoidal-intensity",
+  "version": "1.0.0",
+  "title": "Measuring a flicker",
+  "kernel": "sinusoidal-intensity@1",
+  "renderer": "sinusoid",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "I(t)=I_0[1+a\\sin(2\\pi ft)],\\qquad T=\\frac{1}{f}",
+    "plain": "I(t)/I0 = 1 + a*sin(2*pi*f*t); T = 1/f"
+  },
+  "parameters": [
+    {
+      "id": "frequency",
+      "symbol": "f",
+      "label": "Frequency",
+      "unit": "Hz",
+      "integer": false,
+      "min": 0.5,
+      "max": 8,
+      "step": 0.5,
+      "default": 2,
+      "interactive": true
+    },
+    {
+      "id": "depth",
+      "symbol": "a",
+      "label": "Modulation depth",
+      "unit": null,
+      "integer": false,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.6,
+      "interactive": true
+    },
+    {
+      "id": "t",
+      "symbol": "t",
+      "label": "Time",
+      "unit": "s",
+      "integer": false,
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 0,
+      "interactive": false
+    }
+  ],
+  "outputs": [
+    {
+      "id": "period",
+      "label": "Sinusoid period T = 1/f",
+      "unit": "s",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "meanRelative",
+      "label": "Mean relative intensity (complete cycles)",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "minRelative",
+      "label": "Minimum relative intensity 1 − a",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "maxRelative",
+      "label": "Maximum relative intensity 1 + a",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "relativeIntensity",
+      "label": "Relative intensity I(t)/I₀ at t = 0 s",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "plot": {
+    "x": "t",
+    "y": "relativeIntensity",
+    "from": 0,
+    "to": 2,
+    "samples": 241
+  },
+  "assumptions": [
+    "Positive baseline intensity I₀; intensity is reported relative to I₀.",
+    "Frequency f > 0 and modulation depth 0 ≤ a ≤ 1, so intensity stays nonnegative.",
+    "The mean over a complete cycle equals I₀."
+  ],
+  "limitations": [
+    "Illustrative periodic model, not a physical observation: actual candlelight need not fluctuate periodically.",
+    "The period describes the underlying sinusoid; at a = 0 the intensity is constant and has no unique fundamental period.",
+    "The graph is static to avoid flashing imagery."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-10",
+      "word": "flicker",
+      "path": "/research/flicker/",
+      "mathTitle": "Measuring a flicker",
+      "legacyModelKey": "sinusoidal-intensity"
+    }
+  ]
+}

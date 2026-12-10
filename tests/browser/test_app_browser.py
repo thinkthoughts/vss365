@@ -37,6 +37,7 @@ def use_api(**settings):
     API["app"] = Api(Config(**cfg), lookup=PubChem(timeout=1, transport=fake_pubchem))
     return API["app"]
 RECORDS = json.loads((ROOT / "research.json").read_text())
+LATEST = max((r for r in RECORDS if r["subject"] == "Language"), key=lambda r: r["date"])["word"]
 AXE = os.environ.get("AXE_PATH", "/tmp/axe/node_modules/axe-core/axe.min.js")
 
 try:
@@ -175,7 +176,7 @@ class AppBrowser(unittest.TestCase):
     def test_existing_site_regression(self):
         _, pg = self.page(1280, 900)
         pg.goto(self.base + "/")
-        pg.wait_for_function("document.querySelector('#daily-word').textContent === '#veil'")
+        pg.wait_for_function(f"document.querySelector('#daily-word').textContent === '#{LATEST}'")
         pg.wait_for_selector("#research-cards .tile")
         self.assertEqual(pg.locator("#research-cards .tile").count(), 4)
         pg.fill("#search", "glimmer")
@@ -194,6 +195,14 @@ class AppBrowser(unittest.TestCase):
         pg.wait_for_function("document.querySelector('#word-record').textContent.includes('Transmitted light: 36.79% · Removed from direct beam: 63.21%')")
         pg.eval_on_selector("#word-record input[type=range]", "e=>{e.value='5';e.dispatchEvent(new Event('input'))}")
         self.assertIn("Transmitted light: 0.67%", pg.inner_text("#word-record"))
+        pg.goto(self.base + "/research/flicker/")
+        pg.wait_for_function("document.querySelector('#word-record').textContent.includes('0.500 s')")
+        rec = pg.inner_text("#word-record")
+        for text in ["Sinusoid period", "Mean relative intensity (complete cycles)", "0.40", "1.60", "Purple: instantaneous intensity"]:
+            self.assertIn(text, rec)
+        pg.eval_on_selector('#word-record input[aria-label="Modulation depth"]', "e=>{e.value='0';e.dispatchEvent(new Event('input'))}")
+        self.assertIn("(constant intensity)", pg.inner_text("#word-record"))
+        self.assertEqual(pg.locator('#word-record [data-model]').count(), 0)  # published figure, not the app renderer
         pg.goto(self.base + "/research/2026-12-09-veil/")
         pg.wait_for_url("**/research/veil/")
 
@@ -213,7 +222,7 @@ class AppBrowser(unittest.TestCase):
             pg.goto(self.base + "/about/")
         pg = ctx.new_page()
         self.open_app(pg)
-        self.assertEqual(pg.inner_text("#view h1"), "#veil")
+        self.assertEqual(pg.inner_text("#view h1"), "#" + LATEST)
         ctx.set_offline(False)
 
     # ---------- views ----------
@@ -223,6 +232,18 @@ class AppBrowser(unittest.TestCase):
         latest = max((r for r in RECORDS if r["subject"] == "Language"), key=lambda r: r["date"])
         self.assertEqual(pg.inner_text("#view h1"), "#" + latest["word"])
         self.assertEqual(pg.get_attribute('.tabs a[aria-current="page"]', "data-tab"), "today")
+        # Today (#flicker): sinusoidal-intensity model from the registry, static graph.
+        self.assertEqual(self.output(pg, "sinusoidal-intensity", "period"), "0.500 s")
+        self.assertEqual(self.output(pg, "sinusoidal-intensity", "minRelative"), "0.40")
+        self.set_range(pg, "sinusoidal-intensity", "frequency", 0.5)
+        self.assertEqual(self.output(pg, "sinusoidal-intensity", "period"), "2.000 s")
+        self.set_range(pg, "sinusoidal-intensity", "depth", 1)
+        self.assertEqual((self.output(pg, "sinusoidal-intensity", "minRelative"), self.output(pg, "sinusoidal-intensity", "maxRelative")), ("0.00", "2.00"))
+        self.set_range(pg, "sinusoidal-intensity", "depth", 0)
+        self.assertIn("intensity is constant", pg.inner_text('[data-model="sinusoidal-intensity"]'))
+        self.assertEqual(pg.locator('[data-model="sinusoidal-intensity"] animate, [data-model="sinusoidal-intensity"] animateTransform').count(), 0)
+        pg.goto(self.base + "/app/#/word/veil")
+        pg.wait_for_selector('[data-model="exponential-attenuation"]')
         self.assertEqual(self.output(pg, "exponential-attenuation", "transmission"), "36.79%")
         self.set_range(pg, "exponential-attenuation", "tau", 0)
         self.assertEqual(self.output(pg, "exponential-attenuation", "transmission"), "100.00%")
@@ -297,12 +318,12 @@ class AppBrowser(unittest.TestCase):
         pg.click("#view .save")
         pg.reload()
         self.open_app(pg, "#/saved")
-        self.assertEqual(pg.eval_on_selector_all("#view h3", "e=>e.map(x=>x.textContent)"), ["#glimmer", "#veil"])
+        self.assertEqual(pg.eval_on_selector_all("#view h3", "e=>e.map(x=>x.textContent)"), ["#glimmer", "#" + LATEST])
         pg.click('button[aria-label="Remove #glimmer from saved"]')
-        self.assertEqual(pg.eval_on_selector_all("#view h3", "e=>e.map(x=>x.textContent)"), ["#veil"])
+        self.assertEqual(pg.eval_on_selector_all("#view h3", "e=>e.map(x=>x.textContent)"), ["#" + LATEST])
         pg.reload()
         self.open_app(pg, "#/saved")
-        self.assertEqual(pg.eval_on_selector_all("#view h3", "e=>e.map(x=>x.textContent)"), ["#veil"])
+        self.assertEqual(pg.eval_on_selector_all("#view h3", "e=>e.map(x=>x.textContent)"), ["#" + LATEST])
 
     # ---------- offline, refresh, versions ----------
     def test_offline_shell_and_cached_research(self):
@@ -315,7 +336,7 @@ class AppBrowser(unittest.TestCase):
         ctx.set_offline(True)
         pg.reload()
         self.open_app(pg)
-        self.assertEqual(pg.inner_text("#view h1"), "#veil")
+        self.assertEqual(pg.inner_text("#view h1"), "#" + LATEST)
         status = pg.inner_text("#status")
         self.assertIn("Offline copy", status)
         self.assertEqual(pg.get_attribute("#status", "data-stale"), "true")
@@ -344,11 +365,11 @@ class AppBrowser(unittest.TestCase):
         _, pg = self.page()
         self.open_app(pg)
         self.wait_controlled(pg)
-        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-003-v1'))")
-        sw = (ROOT / "app/sw.js").read_text().replace("'app-003-v1'", "'app-003-v2'")
+        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-004-v1'))")
+        sw = (ROOT / "app/sw.js").read_text().replace("'app-004-v1'", "'app-004-v2'")
         OVERRIDES.set("/app/sw.js", sw, ctype="text/javascript")
         pg.evaluate("navigator.serviceWorker.getRegistration('/app/').then(r=>r.update())")
-        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-003-v2') && !k.includes('vss-app-shell-app-003-v1'))", timeout=15000)
+        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-004-v2') && !k.includes('vss-app-shell-app-004-v1'))", timeout=15000)
         self.assertIn("vss-app-data-v1", pg.evaluate("caches.keys()"))  # research cache survives app updates
 
     # ---------- malformed / unavailable data ----------
@@ -370,7 +391,7 @@ class AppBrowser(unittest.TestCase):
         OVERRIDES.set("/research.json", json.dumps(RECORDS + [{"id": "broken"}, None, {"subject": "Language", "id": "x2", "title": "X", "url": "https://vss365.now/research/x/", "word": "x", "date": "nope"}]))
         pg.click("#refresh")
         pg.wait_for_function("document.querySelector('#status').textContent.includes('3 malformed records skipped')")
-        self.assertEqual(pg.inner_text("#view h1"), "#veil")
+        self.assertEqual(pg.inner_text("#view h1"), "#" + LATEST)
 
     def test_malformed_after_good_load_keeps_last_good_copy(self):
         _, pg = self.page()
@@ -378,7 +399,7 @@ class AppBrowser(unittest.TestCase):
         OVERRIDES.set("/research.json", "[]")
         pg.click("#refresh")
         pg.wait_for_function("document.querySelector('#status').dataset.level === 'cached'")
-        self.assertEqual(pg.inner_text("#view h1"), "#veil")
+        self.assertEqual(pg.inner_text("#view h1"), "#" + LATEST)
 
     # ---------- layout, accessibility, installability ----------
     def test_mobile_layout_has_no_horizontal_overflow(self):

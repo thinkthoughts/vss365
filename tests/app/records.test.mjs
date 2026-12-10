@@ -40,7 +40,7 @@ test('new publication discovery', () => {
   const seen = words(before).map((r) => r.id);
   const next = clone();
   const newest = structuredClone(raw[0]);
-  Object.assign(newest, { id: 'RLT-VSS-L-2026-12-10', word: 'lantern', title: 'Lantern', date: '2026-12-10', url: 'https://vss365.now/research/lantern/' });
+  Object.assign(newest, { id: 'RLT-VSS-L-2099-01-01', word: 'lantern', title: 'Lantern', date: '2099-01-01', url: 'https://vss365.now/research/lantern/' });
   next.unshift(newest);
   const after = normalizeRecords(next).records;
   assert.equal(latest(after).word, 'lantern');

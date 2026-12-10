@@ -19,7 +19,7 @@ const steps = (min, max, step) => { const out = []; for (let i = 0; min + i * st
 test('all shipped specifications are valid and registered', () => {
   assert.deepEqual(registry.rejected, []);
   assert.deepEqual(registry.ids().sort(), ['exponential-attenuation', 'exponential-change', 'geometric-deviation', 'inverse-square', 'linear-relationship',
-    'mass-molar-concentration', 'molecular-composition', 'normal-distribution', 'oscillation', 'ratio-scaling', 'reflection', 'rotation', 'signal-detection', 'unit-conversion']);
+    'mass-molar-concentration', 'molecular-composition', 'normal-distribution', 'oscillation', 'ratio-scaling', 'reflection', 'rotation', 'signal-detection', 'sinusoidal-intensity', 'unit-conversion']);
   // Every kernel has a spec, and every spec file is listed in the index.
   assert.deepEqual(Object.keys(KERNELS).sort(), specs.map((s) => s.kernel).sort());
 });
@@ -47,8 +47,8 @@ test('specification correspondence matches the published records', () => {
 
 test('website word pages compute through the shared kernels (one implementation)', () => {
   assert.match(legacyJs, /import\("\/assets\/models\/kernels\.js"\)/);
-  for (const k of ['signal-detection@1', 'geometric-deviation@1', 'exponential-attenuation@1']) assert.ok(legacyJs.includes(`vssKernels["${k}"].compute`), k);
-  for (const f of ['Math.exp', 'Math.hypot', 'Math.sqrt']) assert.ok(!legacyJs.includes(f), `assets/research.js still computes with ${f}`);
+  for (const k of ['signal-detection@1', 'geometric-deviation@1', 'exponential-attenuation@1', 'sinusoidal-intensity@1']) assert.ok(legacyJs.includes(`vssKernels["${k}"]`), k);
+  for (const f of ['Math.exp', 'Math.hypot', 'Math.sqrt', 'Math.sin']) assert.ok(!legacyJs.includes(f), `assets/research.js still computes with ${f}`);
 });
 
 test('signal-detection matches σ/√n and the published page output strings at every slider value', () => {
@@ -332,4 +332,28 @@ test('input declarations are validated like parameters', () => {
     'extra input': m((s) => { s.inputs.push({ id: 'smiles', kind: 'text', label: 'SMILES', default: 'O' }); }),
     'executable field': m((s) => { s.inputs[0].onchange = 'x'; }),
   })) assert.ok(validateModelSpec(spec).length > 0, name);
+});
+
+// ---------- #flicker: sinusoidal-intensity (published 2026-12-10) ----------
+test('sinusoidal-intensity: I/I0 = 1 + a sin(2πft), period, extremes and complete-cycle mean', () => {
+  const spec = registry.get('sinusoidal-intensity');
+  assert.equal(registry.resolve('sinusoidal-intensity').id, 'sinusoidal-intensity');
+  for (const f of steps(0.5, 8, 0.5)) for (const a of steps(0, 1, 0.05)) {
+    const o = registry.compute('sinusoidal-intensity', { frequency: f, depth: a });
+    close(o.period, 1 / f); close(o.minRelative, 1 - a); close(o.maxRelative, 1 + a); assert.equal(o.meanRelative, 1);
+    // Published page strings (assets/research.js on main at a16cb52).
+    assert.equal(formatOutput(spec.outputs[0], o.period), (1 / f).toFixed(3) + ' s');
+    assert.equal(formatOutput(spec.outputs[2], o.minRelative), (1 - a).toFixed(2));
+    assert.equal(formatOutput(spec.outputs[3], o.maxRelative), (1 + a).toFixed(2));
+    // Numerical mean over one complete period equals 1 (midpoint rule).
+    const N = 400; let sum = 0;
+    for (let i = 0; i < N; i++) sum += registry.computeDetail('sinusoidal-intensity', { frequency: f, depth: a, t: Math.min(2, ((i + 0.5) / N) / f) }).relativeIntensity;
+    if (1 / f <= 2) close(sum / N, 1, 1e-9);
+  }
+  close(registry.computeDetail('sinusoidal-intensity', { frequency: 2, depth: 0.6, t: 0.125 }).relativeIntensity, 1.6); // quarter period of f = 2 Hz
+  close(registry.computeDetail('sinusoidal-intensity', { frequency: 2, depth: 0.6, t: 0.375 }).relativeIntensity, 0.4);
+  for (let t = 0; t <= 2; t += 0.01) close(registry.computeDetail('sinusoidal-intensity', { frequency: 3, depth: 0, t }).relativeIntensity, 1); // a = 0: constant
+  for (let t = 0; t <= 2; t += 0.01) assert.ok(registry.computeDetail('sinusoidal-intensity', { frequency: 8, depth: 1, t }).relativeIntensity >= -1e-12); // nonnegative for a ≤ 1
+  for (const bad of [{ frequency: 0.4 }, { frequency: 8.5 }, { depth: -0.05 }, { depth: 1.05 }, { t: 2.5 }]) assert.throws(() => registry.compute('sinusoidal-intensity', bad), RangeError);
+  assert.equal(registry.sample('sinusoidal-intensity', {}).length, 241);
 });

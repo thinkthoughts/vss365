@@ -114,4 +114,12 @@ export const KERNELS = Object.freeze({
     factor: 10 / M,
     inverseFactor: M / 10,
   }), ['substance']),
+  // #flicker — I(t)/I0 = 1 + a sin(2π f t); mean over complete cycles is 1.
+  'sinusoidal-intensity@1': kernel(['frequency', 'depth', 't'], ['relativeIntensity', 'period', 'meanRelative', 'minRelative', 'maxRelative'], ({ frequency, depth, t }) => ({
+    relativeIntensity: 1 + depth * Math.sin(2 * Math.PI * frequency * t),
+    period: 1 / frequency,
+    meanRelative: 1,
+    minRelative: 1 - depth,
+    maxRelative: 1 + depth,
+  })),
 });
