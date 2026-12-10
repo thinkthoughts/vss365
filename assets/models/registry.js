@@ -4,17 +4,20 @@
 // a trusted kernel and a trusted renderer by identifier; it carries no code.
 
 import { KERNELS } from './kernels.js';
+import { parseFormula } from './chemistry.js';
 
 export const SPEC_VERSION = 'vss.model-spec/1';
-export const RENDERERS = Object.freeze(['signal-noise', 'bent-path', 'attenuation', 'plot', 'reflection', 'rotation', 'generic']);
+export const RENDERERS = Object.freeze(['signal-noise', 'bent-path', 'attenuation', 'plot', 'reflection', 'rotation', 'composition', 'conversion', 'generic']);
+export const INPUT_KINDS = Object.freeze(['chemical-formula', 'label', 'text']);
 export const CLAIM_KINDS = Object.freeze(['convention', 'written-expression', 'proved-relationship', 'physical-record']);
 
 const ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const SEMVER = /^\d+\.\d+\.\d+$/;
-const TOP_KEYS = ['specVersion', 'id', 'version', 'title', 'kernel', 'renderer', 'claimKind', 'expression', 'parameters', 'outputs', 'plot', 'assumptions', 'limitations', 'correspondence'];
+const TOP_KEYS = ['specVersion', 'id', 'version', 'title', 'kernel', 'renderer', 'claimKind', 'expression', 'parameters', 'outputs', 'plot', 'inputs', 'assumptions', 'limitations', 'correspondence'];
+const INPUT_KEYS = ['id', 'kind', 'label', 'default', 'maxLength', 'examples'];
 const PLOT_KEYS = ['x', 'y', 'from', 'to', 'samples'];
-const PARAM_KEYS = ['id', 'symbol', 'label', 'unit', 'integer', 'min', 'max', 'step', 'default', 'interactive'];
-const OUTPUT_KEYS = ['id', 'label', 'unit', 'scale', 'digits'];
+const PARAM_KEYS = ['id', 'symbol', 'label', 'unit', 'integer', 'min', 'max', 'step', 'default', 'interactive', 'control'];
+const OUTPUT_KEYS = ['id', 'label', 'unit', 'scale', 'digits', 'significant'];
 const CORR_KEYS = ['recordId', 'word', 'path', 'mathTitle', 'legacyModelKey'];
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -41,7 +44,8 @@ export function validateModelSpec(spec) {
   else extraKeys(spec.expression, ['tex', 'plain'], 'expression', e);
 
   const paramIds = new Set();
-  if (!Array.isArray(spec.parameters) || spec.parameters.length === 0) e.push('parameters must be a non-empty array');
+  const hasInputs = Array.isArray(spec.inputs) && spec.inputs.length > 0;
+  if (!Array.isArray(spec.parameters) || (spec.parameters.length === 0 && !hasInputs)) e.push('parameters must be an array (non-empty unless inputs are declared)');
   else spec.parameters.forEach((p, i) => {
     const w = `parameters[${i}]`;
     if (!isObj(p)) { e.push(`${w} must be an object`); return; }
@@ -52,6 +56,7 @@ export function validateModelSpec(spec) {
     if (!isText(p.symbol) || !isText(p.label)) e.push(`${w} requires symbol and label`);
     if (!(p.unit === null || isText(p.unit))) e.push(`${w}.unit must be text or null (dimensionless)`);
     if (typeof p.integer !== 'boolean' || typeof p.interactive !== 'boolean') e.push(`${w} requires boolean integer and interactive`);
+    if (p.control !== undefined && !['range', 'number'].includes(p.control)) e.push(`${w}.control must be range or number`);
     if (![p.min, p.max, p.step, p.default].every(isNum)) e.push(`${w} requires finite min, max, step and default`);
     else {
       if (!(p.min < p.max)) e.push(`${w}: min must be less than max`);
@@ -72,6 +77,7 @@ export function validateModelSpec(spec) {
     if (!isText(o.label)) e.push(`${w}.label required`);
     if (!(o.unit === null || isText(o.unit))) e.push(`${w}.unit must be text or null`);
     if (!isNum(o.scale) || !(Number.isInteger(o.digits) && o.digits >= 0 && o.digits <= 10)) e.push(`${w} requires numeric scale and digits 0–10`);
+    if (o.significant !== undefined && !(Number.isInteger(o.significant) && o.significant >= 1 && o.significant <= 12)) e.push(`${w}.significant must be 1–12`);
   });
 
   for (const k of ['assumptions', 'limitations']) {
@@ -85,6 +91,22 @@ export function validateModelSpec(spec) {
     if (!isText(c.recordId) || !isText(c.word) || !(typeof c.path === 'string' && /^\/research\/[a-z][a-z-]*\/$/.test(c.path))) e.push(`${w} requires recordId, word and /research/<word>/ path`);
     if (c.legacyModelKey !== undefined && !(typeof c.legacyModelKey === 'string' && ID.test(c.legacyModelKey))) e.push(`${w}.legacyModelKey invalid`);
   });
+
+  if (spec.inputs !== undefined) {
+    if (!Array.isArray(spec.inputs)) e.push('inputs must be an array');
+    else spec.inputs.forEach((x, i) => {
+      const w = `inputs[${i}]`;
+      if (!isObj(x)) { e.push(`${w} must be an object`); return; }
+      extraKeys(x, INPUT_KEYS, w, e);
+      if (!(typeof x.id === 'string' && /^[A-Za-z][A-Za-z0-9]*$/.test(x.id))) e.push(`${w}.id invalid`);
+      if (!INPUT_KINDS.includes(x.kind)) e.push(`${w}.kind must be one of ${INPUT_KINDS.join(', ')}`);
+      if (!isText(x.label)) e.push(`${w}.label required`);
+      if (x.examples !== undefined && !(Array.isArray(x.examples) && x.examples.every(isText))) e.push(`${w}.examples must be text`);
+      if (x.maxLength !== undefined && !(Number.isInteger(x.maxLength) && x.maxLength >= 1 && x.maxLength <= 200)) e.push(`${w}.maxLength must be 1–200`);
+      if (INPUT_KINDS.includes(x.kind) && inputProblem(x, x.default)) e.push(`${w}.default: ${inputProblem(x, x.default)}`);
+      for (const ex of x.examples || []) if (inputProblem(x, ex)) e.push(`${w}.examples: ${inputProblem(x, ex)}`);
+    });
+  }
 
   if (spec.plot !== undefined) {
     const pl = spec.plot;
@@ -106,8 +128,11 @@ export function validateModelSpec(spec) {
     const ids = spec.parameters.map((p) => p.id);
     for (const n of k.params) if (!ids.includes(n)) e.push(`kernel ${spec.kernel} requires parameter "${n}"`);
     for (const n of ids) if (!k.params.includes(n)) e.push(`kernel ${spec.kernel} has no parameter "${n}"`);
+    const inIds = (spec.inputs || []).map((x) => x.id);
+    for (const n of k.inputs) if (!inIds.includes(n)) e.push(`kernel ${spec.kernel} requires input "${n}"`);
+    for (const n of inIds) if (!k.inputs.includes(n)) e.push(`kernel ${spec.kernel} has no input "${n}"`);
     if (e.length === 0) {
-      const out = k.compute(defaults(spec));
+      const out = k.compute(defaults(spec), resolveInputs(spec).parsed);
       for (const o of spec.outputs) if (!k.outputs.includes(o.id) || !isNum(out[o.id])) e.push(`output "${o.id}" is not produced by kernel ${spec.kernel}`);
     }
   }
@@ -116,6 +141,32 @@ export function validateModelSpec(spec) {
 
 function defaults(spec) {
   return Object.fromEntries(spec.parameters.map((p) => [p.id, p.default]));
+}
+
+/** Reason a text input value is unacceptable, or null. */
+export function inputProblem(def, value) {
+  if (typeof value !== 'string') return 'must be text';
+  if (/[\u0000-\u001f\u007f<>]/.test(value)) return 'contains disallowed characters';
+  if (def.kind === 'chemical-formula') { const f = parseFormula(value); return f.ok ? null : f.message; }
+  const max = def.maxLength ?? (def.kind === 'label' ? 60 : 200);
+  if (!value.trim()) return 'must not be empty';
+  if (value.length > max) return `must be ${max} characters or fewer`;
+  return null;
+}
+
+/** Fill input defaults and validate. Returns { values, parsed } (formulas parsed). Throws RangeError. */
+export function resolveInputs(spec, given = {}) {
+  const defs = spec.inputs || [];
+  for (const k of Object.keys(given || {})) if (!defs.some((d) => d.id === k)) throw new RangeError(`unknown input "${k}" for ${spec.id}`);
+  const values = {}, parsed = {};
+  for (const d of defs) {
+    const v = given && Object.hasOwn(given, d.id) ? given[d.id] : d.default;
+    const problem = inputProblem(d, v);
+    if (problem) throw new RangeError(`${spec.id}.${d.id}: ${problem}`);
+    values[d.id] = d.kind === 'chemical-formula' ? v : v.trim();
+    parsed[d.id] = d.kind === 'chemical-formula' ? parseFormula(v) : v.trim();
+  }
+  return { values, parsed };
 }
 
 /** Fill defaults and check every value against the declared ranges. Throws RangeError. */
@@ -135,7 +186,9 @@ export function resolveParams(spec, given = {}) {
 }
 
 export function formatOutput(o, value) {
-  const text = (value * o.scale).toFixed(o.digits);
+  if (!Number.isFinite(value)) return 'unavailable';
+  const v = value * o.scale;
+  const text = o.significant ? Number(v.toPrecision(o.significant)).toString() : v.toFixed(o.digits);
   if (['%', '×', '°'].includes(o.unit)) return text + o.unit;
   return o.unit ? `${text} ${o.unit}` : text;
 }
@@ -159,23 +212,29 @@ export function createRegistry(specs) {
     get: (id) => byId.get(id) ?? null,
     /** Resolve a model key used in research.json ("optical-depth") or a registry id. */
     resolve: (key) => byId.get(key) ?? byLegacy.get(key) ?? null,
-    compute(id, params) {
+    compute(id, params, inputs) {
+      const raw = this.computeDetail(id, params, inputs);
+      const spec = byId.get(id) ?? byLegacy.get(id);
+      return Object.fromEntries(spec.outputs.map((o) => [o.id, raw[o.id]]));
+    },
+    /** Full kernel result, including structured detail used by trusted renderers. */
+    computeDetail(id, params, inputs) {
       const spec = byId.get(id) ?? byLegacy.get(id);
       if (!spec) throw new RangeError(`unknown model "${id}"`);
       const values = resolveParams(spec, params);
-      const raw = KERNELS[spec.kernel].compute(values);
-      return Object.fromEntries(spec.outputs.map((o) => [o.id, raw[o.id]]));
+      return KERNELS[spec.kernel].compute(values, resolveInputs(spec, inputs).parsed);
     },
     /** Sample the declared plot: [[x, y], ...] with other parameters held at `params`. */
     sample(id, params = {}) {
       const spec = byId.get(id) ?? byLegacy.get(id);
       if (!spec?.plot) return [];
       const base = resolveParams(spec, params);
+      const ins = resolveInputs(spec).parsed;
       const { x, y, from, to, samples } = spec.plot;
       const pts = [];
       for (let i = 0; i < samples; i++) {
         const xv = from + ((to - from) * i) / (samples - 1);
-        const v = KERNELS[spec.kernel].compute({ ...base, [x]: xv })[y];
+        const v = KERNELS[spec.kernel].compute({ ...base, [x]: xv }, ins)[y];
         if (Number.isFinite(v)) pts.push([xv, v]);
       }
       return pts;

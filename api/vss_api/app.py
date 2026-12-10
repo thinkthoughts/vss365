@@ -22,6 +22,8 @@ from .contract import Registry, load_schema, validate
 from .prompt import PROMPT_VERSION
 from .providers import ProviderError, ProviderInvalidOutput, ProviderTimeout, make_provider
 from .sanitize import build_draft
+from .enrich import enrich
+from .lookup import PubChem
 
 log = logging.getLogger("vss_api")
 WORD = re.compile(r"^[a-z][a-z-]*$")
@@ -55,7 +57,7 @@ class ApiError(Exception):
 
 
 class Api:
-    def __init__(self, config: Config, provider=None, clock=st.now):
+    def __init__(self, config: Config, provider=None, clock=st.now, lookup=None):
         self.config = config
         self.clock = clock
         self.schema = load_schema(config.repo_root)
@@ -64,6 +66,8 @@ class Api:
         self.store = st.Store(config.state_dir / "state.sqlite3")
         self.limiter = st.RateLimiter(config.rate_per_minute)
         self.inflight = st.InFlight()
+        # Deterministic data adapter (fixed host). Pass lookup= to inject one in tests.
+        self.lookup = lookup if lookup is not None else (PubChem(self.store, timeout=config.lookup_timeout) if config.pubchem_lookup else None)
         self.pool = concurrent.futures.ThreadPoolExecutor(max_workers=4, thread_name_prefix="provider")
         self._salt = uuid.uuid4().hex  # client hashes are unlinkable across restarts
 
@@ -110,6 +114,7 @@ class Api:
             "accessRequired": self.config.access_required,
             "contract": "vss.word-exploration/1",
             "models": sorted(self.registry.specs),
+            "lookups": ["pubchem"] if self.lookup else [],
         }
 
     def client_id(self, environ, code):
@@ -223,6 +228,7 @@ class Api:
         generated_at = st.datetime.datetime.fromtimestamp(self.clock(), st.datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         doc = build_draft(result.raw, word=word, language=language, generator=result.generator, request_id=request_id,
                           generated_at=generated_at, prompt_version=PROMPT_VERSION, registry=self.registry, domains=cfg.reference_domains)
+        enrich(doc, registry=self.registry, lookup=self.lookup, retrieved_at=generated_at)
         problems = validate(doc, self.schema, self.registry)
         if problems:
             self._log(f"invalid_response ({len(problems)} problems: {problems[:3]})", word, client, started)

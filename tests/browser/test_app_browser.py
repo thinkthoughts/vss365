@@ -16,12 +16,25 @@ STATE = tempfile.TemporaryDirectory()
 API = {"app": None}
 
 
+from vss_api.lookup import PubChem  # noqa: E402
+
+FAKE_PUBCHEM = {"testosterone": (6013, "C19H28O2", "288.4"), "water": (962, "H2O", "18.015"), "caffeine": (2519, "C8H10N4O2", "194.19")}
+
+
+def fake_pubchem(url, timeout):
+    name = url.split("/name/")[1].split("/")[0]
+    if name in FAKE_PUBCHEM:
+        cid, f, w = FAKE_PUBCHEM[name]
+        return 200, json.dumps({"PropertyTable": {"Properties": [{"CID": cid, "MolecularFormula": f, "MolecularWeight": w}]}}).encode()
+    return 404, b""
+
+
 def use_api(**settings):
-    """Swap the in-process API (mock provider; no network, no cost)."""
+    """Swap the in-process API (mock provider, fake PubChem; no network, no cost)."""
     cfg = dict(mode="mock", state_dir=pathlib.Path(tempfile.mkdtemp(dir=STATE.name)), rate_per_minute=1000,
-               client_daily_limit=1000, daily_request_budget=1000, provider_timeout=5.0)
+               client_daily_limit=1000, daily_request_budget=1000, provider_timeout=5.0, pubchem_lookup=False)
     cfg.update(settings)
-    API["app"] = Api(Config(**cfg))
+    API["app"] = Api(Config(**cfg), lookup=PubChem(timeout=1, transport=fake_pubchem))
     return API["app"]
 RECORDS = json.loads((ROOT / "research.json").read_text())
 AXE = os.environ.get("AXE_PATH", "/tmp/axe/node_modules/axe-core/axe.min.js")
@@ -331,11 +344,11 @@ class AppBrowser(unittest.TestCase):
         _, pg = self.page()
         self.open_app(pg)
         self.wait_controlled(pg)
-        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-002-v1'))")
-        sw = (ROOT / "app/sw.js").read_text().replace("'app-002-v1'", "'app-002-v2'")
+        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-003-v1'))")
+        sw = (ROOT / "app/sw.js").read_text().replace("'app-003-v1'", "'app-003-v2'")
         OVERRIDES.set("/app/sw.js", sw, ctype="text/javascript")
         pg.evaluate("navigator.serviceWorker.getRegistration('/app/').then(r=>r.update())")
-        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-002-v2') && !k.includes('vss-app-shell-app-002-v1'))", timeout=15000)
+        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-003-v2') && !k.includes('vss-app-shell-app-003-v1'))", timeout=15000)
         self.assertIn("vss-app-data-v1", pg.evaluate("caches.keys()"))  # research cache survives app updates
 
     # ---------- malformed / unavailable data ----------
@@ -528,9 +541,10 @@ class AppBrowser(unittest.TestCase):
         self.open_app(pg)
         self.generate(pg, "mock-unsupported")
         self.assertEqual(pg.locator(".model").count(), 0)
-        text = pg.inner_text("#view")
+        text = pg.text_content("#view")
         self.assertIn("No supported interactive model", text)
         self.assertIn("mind-reader", text)
+        self.assertIn("Not stated in this draft", text)
 
     def test_api_failures_never_display_a_draft(self):
         _, pg = self.page()
@@ -618,6 +632,94 @@ class AppBrowser(unittest.TestCase):
                     pg.add_script_tag(content=axe)
                     result = pg.evaluate("axe.run(document,{resultTypes:['violations']}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,t:v.nodes[0].target})))")
                     self.assertEqual([v for v in result if v["impact"] in ("serious", "critical")], [], f"{theme} {route}")
+
+    # ---------- RLT-VSS-APP-003: composition, conversion, presentation ----------
+    def test_testosterone_two_models_composition_and_conversion(self):
+        _, pg = self.page()
+        self.open_app(pg)
+        self.generate(pg, "testosterone")
+        pg.wait_for_selector('[data-model="molecular-composition"]')
+        self.assertEqual(pg.locator(".panel.math").count(), 2)
+        self.assertEqual(pg.locator(".model").count(), 2)
+        heads = pg.eval_on_selector_all(".panel.math > .eyebrow", "e=>e.map(x=>x.textContent)")
+        self.assertEqual(heads, ["Mathematical relationship 1 of 2 · Composition", "Mathematical relationship 2 of 2 · Unit conversion"])
+        comp = '[data-model="molecular-composition"]'
+        self.assertIn("C₁₉H₂₈O₂", pg.inner_text(f"{comp} .formula"))
+        self.assertEqual(pg.inner_text(f"{comp} .arithmetic"), "Atoms: 19 + 28 + 2 = 49")
+        self.assertEqual(self.output(pg, "molecular-composition", "totalAtoms"), "49 atoms")
+        self.assertEqual(self.output(pg, "molecular-composition", "molarMass"), "288.43 g/mol")
+        rows = pg.eval_on_selector_all(f"{comp} tbody tr", "e=>e.map(r=>[...r.cells].map(c=>c.textContent))")
+        self.assertEqual(rows[0][:4], ["C", "carbon", "19", "38.78%"])
+        self.assertEqual(len(rows), 3)
+        self.assertIn("not molecular geometry", pg.inner_text(comp))
+        self.assertEqual(pg.locator(f"{comp} .composition-dots span").count(), 49)
+        # Conversion: computed molar mass from the retrieved formula; factor ≈ 0.0347.
+        conv = "mass-molar-concentration"
+        self.assertEqual(self.output(pg, conv, "factor"), "0.0347")
+        self.assertEqual(self.output(pg, conv, "molarConcentration"), "17.34 nmol/L")
+        pg.fill(f'[data-model="{conv}"] input[data-param="massConcentration"]', "1000")
+        self.assertEqual(self.output(pg, conv, "molarConcentration"), "34.67 nmol/L")
+        pg.fill(f'[data-model="{conv}"] input[data-param="massConcentration"]', "-5")
+        self.assertIn("Enter a number from 0", pg.inner_text(f'[data-model="{conv}"]'))
+        self.assertEqual(self.output(pg, conv, "molarConcentration"), "34.67 nmol/L")  # last valid value kept
+        # Formula input: strict validation, then a valid alternative.
+        f = f'{comp} input[data-input="formula"]'
+        pg.fill(f, "(CH3)2CO")
+        pg.press(f, "Enter")
+        self.assertIn("outside the supported notation", pg.inner_text(f"{comp} .field-error"))
+        self.assertEqual(pg.get_attribute(f, "aria-invalid"), "true")
+        self.assertEqual(self.output(pg, "molecular-composition", "totalAtoms"), "49 atoms")
+        pg.fill(f, "C6H12O6")
+        pg.press(f, "Enter")
+        self.assertEqual(self.output(pg, "molecular-composition", "totalAtoms"), "24 atoms")
+        self.assertEqual(self.output(pg, "molecular-composition", "molarMass"), "180.16 g/mol")
+        # Retrieved data and reference statuses; compact, collapsible notes.
+        self.assertIn("PubChem CID 6013", pg.inner_text("#view"))
+        self.assertGreaterEqual(pg.locator('[data-badge="retrieved"]').count(), 1)
+        self.assertFalse(pg.evaluate("document.querySelector('.checks').open"))
+        self.assertIn("computed from C19H28O2", pg.text_content(".checks"))
+        self.assertIn("Specific observation (non-fiction, to check)", pg.inner_text("#view"))
+        self.assertEqual(pg.locator('[data-badge="verified"]').count(), 0)
+
+    def test_unretrievable_formula_stays_unverified(self):
+        _, pg = self.page()
+        self.open_app(pg)
+        self.generate(pg, "glucose")  # not in the fake PubChem
+        pg.wait_for_selector('[data-model="molecular-composition"]')
+        self.assertEqual(pg.locator('[data-badge="retrieved"]').count(), 0)
+        self.assertIn("remains unverified", pg.text_content(".checks"))
+
+    def test_published_page_renders_registry_models_with_inputs(self):
+        rows = copy.deepcopy(RECORDS)
+        veil = next(r for r in rows if r.get("word") == "veil")
+        veil["math"].append({"title": "Composition of water", "description": "d", "tex": "\\\\mathrm{H_2O}", "note": "n",
+                             "model": "molecular-composition", "modelInputs": {"formula": "H2O", "substance": "water"}})
+        OVERRIDES.set("/research.json", json.dumps(rows))
+        _, pg = self.page(1280, 900)
+        pg.goto(self.base + "/research/veil/")
+        pg.wait_for_selector('#word-record [data-model="molecular-composition"]')
+        self.assertIn("Atoms: 2 + 1 = 3", pg.inner_text("#word-record"))
+        pg.wait_for_function("document.querySelector('#word-record').textContent.includes('Transmitted light: 36.79%')")
+        self.open_app(pg, "#/word/veil")
+        pg.wait_for_selector('#view [data-model="molecular-composition"]')
+
+    def test_testosterone_layout_and_accessibility(self):
+        _, pg = self.page(320, 640)
+        self.open_app(pg)
+        draft = self.generate(pg, "testosterone")
+        pg.wait_for_selector(".math mjx-container", timeout=15000)
+        pg.wait_for_timeout(300)
+        self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth - window.innerWidth"), 0)
+        if os.path.exists(AXE):
+            axe = pathlib.Path(AXE).read_text()
+            for theme in ["light", "dark"]:
+                pg.evaluate(f"localStorage.setItem('vss-theme','{theme}')")
+                pg.reload()
+                pg.wait_for_selector('[data-model="molecular-composition"]')
+                pg.wait_for_timeout(300)
+                pg.add_script_tag(content=axe)
+                result = pg.evaluate("axe.run(document,{resultTypes:['violations']}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,t:v.nodes[0].target})))")
+                self.assertEqual([v for v in result if v["impact"] in ("serious", "critical")], [], theme)
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@ const steps = (min, max, step) => { const out = []; for (let i = 0; min + i * st
 test('all shipped specifications are valid and registered', () => {
   assert.deepEqual(registry.rejected, []);
   assert.deepEqual(registry.ids().sort(), ['exponential-attenuation', 'exponential-change', 'geometric-deviation', 'inverse-square', 'linear-relationship',
-    'normal-distribution', 'oscillation', 'ratio-scaling', 'reflection', 'rotation', 'signal-detection']);
+    'mass-molar-concentration', 'molecular-composition', 'normal-distribution', 'oscillation', 'ratio-scaling', 'reflection', 'rotation', 'signal-detection', 'unit-conversion']);
   // Every kernel has a spec, and every spec file is listed in the index.
   assert.deepEqual(Object.keys(KERNELS).sort(), specs.map((s) => s.kernel).sort());
 });
@@ -105,9 +105,9 @@ test('parameter boundaries: inclusive limits accepted, outside values rejected',
     for (const p of spec.parameters) {
       assert.doesNotThrow(() => registry.compute(spec.id, { [p.id]: p.min }));
       assert.doesNotThrow(() => registry.compute(spec.id, { [p.id]: p.max }));
-      const eps = p.integer ? 1 : Math.max(1e-9, p.step / 1000);
-      assert.throws(() => registry.compute(spec.id, { [p.id]: p.min - eps }), RangeError);
-      assert.throws(() => registry.compute(spec.id, { [p.id]: p.max + eps }), RangeError);
+      const eps = (b) => (p.integer ? 1 : Math.max(1e-9, p.step / 1000, Math.abs(b) * 1e-9));
+      assert.throws(() => registry.compute(spec.id, { [p.id]: p.min - eps(p.min) }), RangeError);
+      assert.throws(() => registry.compute(spec.id, { [p.id]: p.max + eps(p.max) }), RangeError);
       for (const bad of [NaN, Infinity, -Infinity, '1', null]) assert.throws(() => registry.compute(spec.id, { [p.id]: bad }), RangeError);
     }
   }
@@ -120,7 +120,9 @@ test('parameter boundaries: inclusive limits accepted, outside values rejected',
 test('every kernel output is finite across the full declared parameter grid', () => {
   for (const spec of specs) {
     const [p] = spec.parameters.filter((x) => x.interactive);
-    for (const v of steps(p.min, p.max, p.step)) {
+    if (!p) continue;
+    const grid = (p.max - p.min) / p.step > 2000 ? Array.from({ length: 201 }, (_, i) => p.min + ((p.max - p.min) * i) / 200) : steps(p.min, p.max, p.step);
+    for (const v of grid) {
       for (const [k, val] of Object.entries(registry.compute(spec.id, { [p.id]: v }))) assert.ok(Number.isFinite(val), `${spec.id}.${k} at ${p.id}=${v}`);
     }
   }
@@ -245,4 +247,89 @@ test('plot sampling uses the kernel and respects held parameters', () => {
   assert.deepEqual(pts[0], [-10, -19]); close(pts[40][1], 21);
   assert.deepEqual(registry.sample('reflection', {}), []); // no plot declared
   assert.throws(() => registry.sample('inverse-square', { power: -1 }), RangeError);
+});
+
+// ---------- RLT-VSS-APP-003: composition and conversion ----------
+import { parseFormula, molarMass, ELEMENTS, toSubscript } from '../../assets/models/chemistry.js';
+import { ELEMENT_DATA } from '../../assets/models/data/elements.js';
+
+const formulaCases = read('tests/fixtures/formulas.json');
+
+test('formula parser and molar mass match the shared fixture (also run by the Python suite)', () => {
+  for (const c of formulaCases) {
+    const r = parseFormula(c.input);
+    assert.equal(r.ok, c.ok, c.input);
+    if (!c.ok) { assert.equal(r.error, c.error, c.input); assert.ok(r.message); continue; }
+    assert.equal(r.formula, c.formula); assert.equal(r.total, c.total);
+    const m = molarMass(r).value;
+    if (c.molarMass === null) assert.ok(Number.isNaN(m)); else close(m, c.molarMass, 2e-6);
+  }
+});
+
+test('element data: 118 elements, pinned CIAAW weights, generated module matches the JSON source', () => {
+  assert.deepEqual(ELEMENT_DATA, read('assets/models/data/elements.json'));
+  assert.equal(ELEMENT_DATA.elements.length, 118);
+  assert.equal(ELEMENTS.Og.z, 118);
+  assert.equal(ELEMENTS.C.atomicWeight, 12.011);
+  assert.equal(ELEMENTS.H.weightText, '1.0080');
+  assert.match(ELEMENT_DATA.source.url, /^https:\/\/ciaaw\.org\//);
+  assert.equal(Object.values(ELEMENTS).filter((e) => typeof e.atomicWeight === 'number').length, 35);
+  assert.equal(toSubscript('C19H28O2'), 'C₁₉H₂₈O₂');
+});
+
+test('molecular-composition: testosterone and the other examples', () => {
+  const t = registry.computeDetail('molecular-composition', {}, { formula: 'C19H28O2', substance: 'testosterone' });
+  assert.equal(t.totalAtoms, 49);
+  assert.equal(t.distinctElements, 3);
+  assert.deepEqual(t.detail.map((e) => [e.symbol, e.name, e.count]), [['C', 'carbon', 19], ['H', 'hydrogen', 28], ['O', 'oxygen', 2]]);
+  close(t.detail.reduce((s, e) => s + e.atomFraction, 0), 1);
+  close(t.detail.reduce((s, e) => s + e.massFraction, 0), 1);
+  close(t.molarMass, 288.431, 1e-6);
+  close(t.molarMassUncertainty, 0.0456, 1e-6);
+  for (const [f, atoms, mm] of [['H2O', 3, 18.0150], ['CO2', 3, 44.009], ['O2', 2, 31.998], ['C6H12O6', 24, 180.156], ['C8H10N4O2', 24, 194.194]]) {
+    const r = registry.compute('molecular-composition', {}, { formula: f });
+    assert.equal(r.totalAtoms, atoms, f); close(r.molarMass, mm, 1e-6);
+  }
+  assert.ok(Number.isNaN(registry.compute('molecular-composition', {}, { formula: 'UF6' }).molarMass)); // U weight not pinned
+  for (const bad of ['(CH3)2CO', 'CH3COOH', 'Xx', 'C0', 'h2o', '', 42]) assert.throws(() => registry.compute('molecular-composition', {}, { formula: bad }), RangeError, String(bad));
+  assert.throws(() => registry.compute('molecular-composition', {}, { formula: 'H2O', smiles: 'O' }), /unknown input/);
+  assert.throws(() => registry.compute('molecular-composition', {}, { formula: 'H2O', substance: '<b>x</b>' }), RangeError);
+});
+
+test('unit-conversion: forward, inverse and formatting to significant figures', () => {
+  const spec = registry.get('unit-conversion');
+  const o = registry.compute('unit-conversion', { value: 10 });
+  close(o.converted, 25.4); close(o.inverse, 10 / 2.54); close(o.inverseFactor, 1 / 2.54);
+  assert.equal(formatOutput(spec.outputs[0], o.converted), '25.4');
+  assert.equal(formatOutput(spec.outputs[1], o.inverse), '3.937');
+  const t = registry.compute('unit-conversion', { value: 500, factor: 0.0347 }, { fromQuantity: 'mass concentration', fromUnit: 'ng/dL', toQuantity: 'molar concentration', toUnit: 'nmol/L', factorSource: 'Illustrative rounded factor.' });
+  close(t.converted, 17.35);
+  for (const v of [0.5, 3, 1234.5]) close(registry.compute('unit-conversion', { value: registry.compute('unit-conversion', { value: v }).converted }).inverse, v); // round trip
+  assert.throws(() => registry.compute('unit-conversion', { factor: 0 }), RangeError);
+  assert.equal(formatOutput(spec.outputs[0], NaN), 'unavailable');
+});
+
+test('mass-molar-concentration: general c = ρ/M with substance-specific M (testosterone ≈ 0.0347)', () => {
+  const spec = registry.get('mass-molar-concentration');
+  const M = registry.compute('molecular-composition', {}, { formula: 'C19H28O2' }).molarMass;
+  const o = registry.compute('mass-molar-concentration', { massConcentration: 500, molarMass: Number(M.toFixed(2)) });
+  close(o.factor, 10 / 288.43); close(o.inverseFactor, 28.843);
+  assert.equal(formatOutput(spec.outputs[1], o.factor), '0.0347');
+  close(o.molarConcentration, 5000 / 288.43);
+  close(registry.compute('mass-molar-concentration', { massConcentration: 0 }).molarConcentration, 0);
+  // The same mass concentration of glucose gives a different molar value: M is substance-specific.
+  assert.ok(registry.compute('mass-molar-concentration', { massConcentration: 500, molarMass: 180.16 }).molarConcentration > o.molarConcentration);
+});
+
+test('input declarations are validated like parameters', () => {
+  const base = registry.get('molecular-composition');
+  const m = (fn) => { const s = structuredClone(base); fn(s); return s; };
+  for (const [name, spec] of Object.entries({
+    'bad kind': m((s) => { s.inputs[0].kind = 'javascript'; }),
+    'bad default formula': m((s) => { s.inputs[0].default = '(OH)2'; }),
+    'bad example': m((s) => { s.inputs[0].examples = ['Zz9']; }),
+    'missing kernel input': m((s) => { s.inputs.pop(); }),
+    'extra input': m((s) => { s.inputs.push({ id: 'smiles', kind: 'text', label: 'SMILES', default: 'O' }); }),
+    'executable field': m((s) => { s.inputs[0].onchange = 'x'; }),
+  })) assert.ok(validateModelSpec(spec).length > 0, name);
 });

@@ -10,8 +10,12 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parents[2]
 MODES = ("disabled", "mock", "openai", "anthropic")
 LIVE = ("openai", "anthropic")
 DEFAULT_REFERENCE_DOMAINS = (
+    # Dictionaries
     "etymonline.com", "en.wiktionary.org", "merriam-webster.com", "dictionary.cambridge.org",
     "oed.com", "britannica.com", "collinsdictionary.com",
+    # Scientific data and literature (RLT-VSS-APP-003)
+    "pubchem.ncbi.nlm.nih.gov", "pubmed.ncbi.nlm.nih.gov", "ncbi.nlm.nih.gov", "nlm.nih.gov", "medlineplus.gov", "nih.gov",
+    "nist.gov", "iupac.org", "ciaaw.org", "doi.org", "usgs.gov", "noaa.gov", "nasa.gov", "epa.gov", "cdc.gov", "who.int",
 )
 
 
@@ -51,6 +55,8 @@ class Config:
     reference_domains: tuple = DEFAULT_REFERENCE_DOMAINS
     repo_root: pathlib.Path = REPO_ROOT
     max_body_bytes: int = 4096
+    pubchem_lookup: bool = True
+    lookup_timeout: float = 5.0
 
     @property
     def live(self) -> bool:
@@ -110,4 +116,6 @@ class Config:
             languages=tuple(l.strip() for l in env.get("VSS_LANGUAGES", "en").split(",") if l.strip()),
             reference_domains=domains,
             repo_root=pathlib.Path(env.get("VSS_REPO_ROOT", str(REPO_ROOT))),
+            pubchem_lookup=env.get("VSS_PUBCHEM_LOOKUP", "1") not in ("0", "false", "no"),
+            lookup_timeout=_float(env, "VSS_LOOKUP_TIMEOUT", 5.0, 0.5),
         )

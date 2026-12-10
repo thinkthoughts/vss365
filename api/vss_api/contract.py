@@ -12,6 +12,8 @@ import math
 import pathlib
 import re
 
+from .chemistry import Elements, parse_formula
+
 CONTRACT = "vss.word-exploration/1"
 
 
@@ -23,12 +25,38 @@ class Registry:
     """Read-only view of the shared model specifications (data only)."""
 
     def __init__(self, repo_root: pathlib.Path):
+        self.elements = Elements(repo_root)
         base = repo_root / "assets/models/specs"
         index = json.loads((base / "index.json").read_text())
         self.specs = {}
         for name in index["specs"]:
             spec = json.loads((base / name).read_text())
             self.specs[spec["id"]] = spec
+
+    def input_problems(self, spec, inputs) -> list[str]:
+        if not isinstance(inputs, dict):
+            return ["inputs must be an object"]
+        defs = {d["id"]: d for d in spec.get("inputs", [])}
+        problems = [f'unknown input "{k}"' for k in inputs if k not in defs]
+        for k, d in defs.items():
+            v = inputs.get(k, d["default"])
+            p = self.input_problem(d, v)
+            if p:
+                problems.append(f"{k}: {p}")
+        return problems
+
+    def input_problem(self, d, v):
+        if not isinstance(v, str):
+            return "must be text"
+        if re.search(r"[\x00-\x1f\x7f<>]", v):
+            return "contains disallowed characters"
+        if d["kind"] == "chemical-formula":
+            r = parse_formula(v, self.elements)
+            return None if r["ok"] else f"formula rejected ({r['error']})"
+        if not v.strip():
+            return "must not be empty"
+        limit = d.get("maxLength", 60 if d["kind"] == "label" else 200)
+        return f"must be {limit} characters or fewer" if len(v) > limit else None
 
     def get(self, model_id):
         return self.specs.get(model_id)
@@ -57,6 +85,7 @@ class Registry:
             out.append({
                 "id": s["id"], "version": s["version"], "title": s["title"], "expression": s["expression"]["plain"],
                 "parameters": {p["id"]: {"label": p["label"], "unit": p["unit"], "min": p["min"], "max": p["max"], "default": p["default"]} for p in s["parameters"]},
+                "inputs": {d["id"]: {"kind": d["kind"], "label": d["label"]} for d in s.get("inputs", [])},
             })
         return out
 
@@ -164,14 +193,22 @@ def policy_problems(doc, registry: Registry | None = None) -> list[str]:
         e.append("AI-assisted or AI-generated entries record generator and generatedAt")
     if gen["method"] != "human-authored" and review["status"] == "draft":
         refs = list(doc["etymology"]["references"]) + [r for d in doc["definitions"] for r in d["references"]]
-        if any(r["reviewStatus"] != "suggested" for r in refs):
-            e.append("AI draft references must be marked suggested until checked by an editor")
+        if any(r["reviewStatus"] == "checked" for r in refs):
+            e.append("AI draft references can be suggested or retrieved; checked requires an editor")
         if any(m["verification"]["status"] != "unverified" or m["claimKind"] == "proved-relationship" for m in doc["mathematics"]):
             e.append("AI draft mathematics must be an unverified written expression")
         if doc["observations"]:
             e.append("AI drafts carry no physical records; use measurements for proposed measurable relationships")
         if doc.get("pronunciation") and doc["pronunciation"]["status"] != "unverified":
             e.append("AI draft pronunciation must be unverified")
+    all_refs = (list(doc["etymology"]["references"]) + [r for d in doc["definitions"] for r in d["references"]]
+                + [x["reference"] for x in doc.get("retrievedData", [])] + [r for o in doc["observations"] for r in o["evidence"]])
+    for r in all_refs:
+        if r["reviewStatus"] == "retrieved" and not (r.get("claim") and r.get("identifier") and r.get("retrievedAt")):
+            e.append("retrieved references must state claim, identifier and retrievedAt")
+    for x in doc.get("retrievedData", []):
+        if x["reference"]["reviewStatus"] == "suggested":
+            e.append("retrieved data must cite a retrieved or checked reference")
     for i, m in enumerate(doc["mathematics"]):
         v = m["verification"]
         kinds = {x["kind"] for x in v["evidence"]}
@@ -189,6 +226,7 @@ def policy_problems(doc, registry: Registry | None = None) -> list[str]:
                 if spec["version"] != m["model"]["version"]:
                     e.append(f"mathematics[{i}]: model version differs from registry")
                 e += [f"mathematics[{i}]: {p}" for p in registry.param_problems(spec, m["model"]["parameters"])]
+                e += [f"mathematics[{i}]: {p}" for p in registry.input_problems(spec, m["model"].get("inputs", {}))]
     return e
 
 

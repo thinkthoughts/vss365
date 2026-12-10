@@ -94,3 +94,21 @@ test('AI drafts may not claim checked references, verified mathematics, physical
   };
   for (const [name, fn] of Object.entries(bad)) assert.ok(check(mutate(g, fn)).length > 0, name);
 });
+
+test('APP-003 testosterone draft: two models, retrieved formula, validates in the browser', () => {
+  const d = read('app/examples/word-exploration.generated-testosterone.json');
+  assert.deepEqual(check(d), []);
+  assert.deepEqual(d.mathematics.map((m) => m.model.id), ['molecular-composition', 'mass-molar-concentration']);
+  assert.equal(d.retrievedData[0].reference.reviewStatus, 'retrieved');
+  const bad = {
+    'retrieved without claim': (x) => { delete x.retrievedData[0].reference.claim; },
+    'retrieved data citing a suggestion': (x) => { x.retrievedData[0].reference.reviewStatus = 'suggested'; },
+    'malformed formula input': (x) => { x.mathematics[0].model.inputs.formula = 'C19H28O2·H2O'; },
+    'unknown model input': (x) => { x.mathematics[0].model.inputs.smiles = 'CC'; },
+    'markup in a label input': (x) => { x.mathematics[1].model.inputs.substance = '<img>'; },
+    'unknown relationship type': (x) => { x.mathematics[0].relationshipType = 'numerology'; },
+  };
+  for (const [name, fn] of Object.entries(bad)) assert.ok(check(mutate(d, fn)).length > 0, name);
+  // APP-002 drafts saved before this phase stay valid.
+  for (const w of ['ripple', 'kindness']) assert.deepEqual(check(read(`app/examples/word-exploration.generated-${w}.json`)), [], w);
+});

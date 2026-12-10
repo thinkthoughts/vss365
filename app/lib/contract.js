@@ -1,7 +1,7 @@
 // Validation for the word-exploration contract (vss.word-exploration/1).
 // Structural rules come from the JSON Schema file itself, interpreted by a
 // small subset validator; cross-field rules below encode editorial policy.
-import { resolveParams } from '../../assets/models/registry.js';
+import { resolveParams, resolveInputs } from '../../assets/models/registry.js';
 
 export const CONTRACT = 'vss.word-exploration/1';
 
@@ -61,11 +61,14 @@ export function policyProblems(doc, { registry = null } = {}) {
   if (doc.generation.method !== 'human-authored') {
     // AI output stays an unverified, unreviewed draft until an editor changes it.
     const refs = [...doc.etymology.references, ...doc.definitions.flatMap((d) => d.references)];
-    if (refs.some((r) => r.reviewStatus !== 'suggested') && doc.review.status === 'draft') e.push('AI draft references must be marked suggested until checked by an editor');
+    if (refs.some((r) => r.reviewStatus === 'checked') && doc.review.status === 'draft') e.push('AI draft references can be suggested or retrieved; checked requires an editor');
     if (doc.review.status === 'draft' && doc.mathematics.some((m) => m.verification.status !== 'unverified' || m.claimKind === 'proved-relationship')) e.push('AI draft mathematics must be an unverified written expression');
     if (doc.review.status === 'draft' && doc.observations.length) e.push('AI drafts carry no physical records; use measurements for proposed measurable relationships');
     if (doc.review.status === 'draft' && doc.pronunciation && doc.pronunciation.status !== 'unverified') e.push('AI draft pronunciation must be unverified');
   }
+  const allRefs = [...doc.etymology.references, ...doc.definitions.flatMap((d) => d.references), ...(doc.retrievedData || []).map((x) => x.reference), ...doc.observations.flatMap((o) => o.evidence)];
+  for (const r of allRefs) if (r.reviewStatus === 'retrieved' && !(r.claim && r.identifier && r.retrievedAt)) e.push('retrieved references must state claim, identifier and retrievedAt');
+  for (const x of doc.retrievedData || []) if (x.reference.reviewStatus === 'suggested') e.push('retrieved data must cite a retrieved or checked reference');
   doc.mathematics.forEach((m, i) => {
     const v = m.verification;
     const kinds = new Set(v.evidence.map((x) => x.kind));
@@ -78,6 +81,7 @@ export function policyProblems(doc, { registry = null } = {}) {
       else {
         if (spec.version !== m.model.version) e.push(`mathematics[${i}]: model ${m.model.id} version ${m.model.version} differs from registry ${spec.version}`);
         try { resolveParams(spec, m.model.parameters); } catch (err) { e.push(`mathematics[${i}]: ${err.message}`); }
+        try { resolveInputs(spec, m.model.inputs || {}); } catch (err) { e.push(`mathematics[${i}]: ${err.message}`); }
       }
     }
   });

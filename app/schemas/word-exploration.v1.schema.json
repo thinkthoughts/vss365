@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vss365.now/app/schemas/word-exploration.v1.schema.json",
   "title": "vss365 word exploration — contract v1",
-  "description": "Versioned JSON contract for AI-assisted word exploration (RLT-VSS-APP-001E). Defined for a future phase; no generation service is deployed. Every claim carries a claimKind that distinguishes convention, written expression, proved relationship and physical record. Cross-field rules that JSON Schema expresses poorly are enforced by app/lib/contract.js and documented in research/app-001/WORD-EXPLORATION-CONTRACT.md. Optional fields summary, pronunciation, measurements, mathematicsNote and generation.requestId were added in RLT-VSS-APP-002 (backward compatible).",
+  "description": "Versioned JSON contract for AI-assisted word exploration (RLT-VSS-APP-001E). Defined for a future phase; no generation service is deployed. Every claim carries a claimKind that distinguishes convention, written expression, proved relationship and physical record. Cross-field rules that JSON Schema expresses poorly are enforced by app/lib/contract.js and documented in research/app-001/WORD-EXPLORATION-CONTRACT.md. Optional fields summary, pronunciation, measurements, mathematicsNote and generation.requestId were added in RLT-VSS-APP-002 (backward compatible). RLT-VSS-APP-003 adds optional reference claim/identifier/retrievedAt and status 'retrieved', mathematics relationshipType/correspondence, model inputs, retrievedData and generationNotes (backward compatible).",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -383,10 +383,39 @@
                     "additionalProperties": {
                       "type": "number"
                     }
+                  },
+                  "inputs": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "maxLength": 200
+                    }
                   }
                 }
               }
             ]
+          },
+          "relationshipType": {
+            "enum": [
+              "composition",
+              "counting",
+              "ratio",
+              "unit-conversion",
+              "geometry",
+              "rate-of-change",
+              "statistics",
+              "physical-property",
+              "physical-law",
+              "other"
+            ]
+          },
+          "correspondence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "description": "How the written expression corresponds to a physical system; null when the relationship stays within arithmetic or notation."
           }
         }
       }
@@ -502,6 +531,50 @@
       ],
       "maxLength": 1000,
       "description": "Why mathematics is absent, or caveats about its relevance."
+    },
+    "retrievedData": {
+      "type": "array",
+      "description": "Structured data from deterministic lookup adapters (e.g. PubChem molecular formula). Never written by the language model.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "subject",
+          "value",
+          "reference"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "molecular-formula",
+              "molecular-weight"
+            ]
+          },
+          "subject": {
+            "$ref": "#/$defs/shortText"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "reference": {
+            "$ref": "#/$defs/reference"
+          }
+        }
+      }
+    },
+    "generationNotes": {
+      "type": "array",
+      "description": "Checks applied by the server to this draft (removed references, downgraded claims, retrieval results).",
+      "items": {
+        "$ref": "#/$defs/text"
+      }
     }
   },
   "$defs": {
@@ -530,12 +603,30 @@
         "reviewStatus": {
           "enum": [
             "suggested",
+            "retrieved",
             "checked"
-          ]
+          ],
+          "description": "suggested: proposed, unverified. retrieved: fetched by a deterministic lookup adapter and matched to the stated claim (not an editorial check). checked: verified by an editor."
         },
         "accessed": {
           "type": "string",
           "format": "date"
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "The specific claim this reference was matched to."
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "e.g. PubChem CID 6013, DOI 10.x/y, PMID 123"
+        },
+        "retrievedAt": {
+          "type": "string",
+          "format": "date-time"
         }
       }
     },

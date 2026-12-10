@@ -10,7 +10,7 @@ import { openDraftStore, createMemoryDraftStore } from './lib/drafts.js';
 import { checkHealth, requestDraft } from './lib/generate.js';
 import { renderDraft, badge } from './draft-view.js';
 
-export const APP_VERSION = '0.2.0';
+export const APP_VERSION = '0.3.0';
 const SEEN_KEY = 'vss-app-seen-ids-v1';
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
@@ -128,7 +128,7 @@ function mathPanel(m) {
   p.append(el('div', `\\[${m.tex}\\]`, 'math-tex'));
   if (m.note) p.append(el('p', m.note, 'muted'));
   if (m.model) {
-    if (!state.registry || !renderModel(state.registry, m.model, p)) {
+    if (!state.registry || !renderModel(state.registry, m.model, p, { params: m.modelParameters, inputs: m.modelInputs })) {
       const link = el('p', 'This interactive model is available on the published research page.', 'muted');
       p.append(link);
     }

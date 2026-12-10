@@ -1,0 +1,114 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "unit-conversion",
+  "version": "1.0.0",
+  "title": "Unit conversion",
+  "kernel": "unit-conversion@1",
+  "renderer": "conversion",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "y = f\\,x,\\qquad x = \\frac{y}{f}",
+    "plain": "y = f * x; inverse x = y / f"
+  },
+  "inputs": [
+    {
+      "id": "fromQuantity",
+      "kind": "label",
+      "label": "Input quantity",
+      "default": "length",
+      "maxLength": 60
+    },
+    {
+      "id": "fromUnit",
+      "kind": "label",
+      "label": "Input unit",
+      "default": "in",
+      "maxLength": 30
+    },
+    {
+      "id": "toQuantity",
+      "kind": "label",
+      "label": "Output quantity",
+      "default": "length",
+      "maxLength": 60
+    },
+    {
+      "id": "toUnit",
+      "kind": "label",
+      "label": "Output unit",
+      "default": "cm",
+      "maxLength": 30
+    },
+    {
+      "id": "factorSource",
+      "kind": "text",
+      "label": "Source of the conversion factor",
+      "default": "Exact by definition: 1 in = 2.54 cm.",
+      "maxLength": 200
+    }
+  ],
+  "parameters": [
+    {
+      "id": "value",
+      "symbol": "x",
+      "label": "Value to convert",
+      "unit": null,
+      "integer": false,
+      "min": 0,
+      "max": 1000000000,
+      "step": 0.01,
+      "default": 10,
+      "interactive": true,
+      "control": "number"
+    },
+    {
+      "id": "factor",
+      "symbol": "f",
+      "label": "Conversion factor",
+      "unit": null,
+      "integer": false,
+      "min": 1e-12,
+      "max": 1000000000000.0,
+      "step": 1e-06,
+      "default": 2.54,
+      "interactive": false,
+      "control": "number"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "converted",
+      "label": "Converted value",
+      "unit": null,
+      "scale": 1,
+      "digits": 4,
+      "significant": 4
+    },
+    {
+      "id": "inverse",
+      "label": "Inverse conversion of the same number",
+      "unit": null,
+      "scale": 1,
+      "digits": 4,
+      "significant": 4
+    },
+    {
+      "id": "inverseFactor",
+      "label": "Inverse factor 1/f",
+      "unit": null,
+      "scale": 1,
+      "digits": 6,
+      "significant": 4
+    }
+  ],
+  "assumptions": [
+    "The relationship between the two units is proportional (no offset).",
+    "The factor applies to the named quantities and units exactly as labelled."
+  ],
+  "limitations": [
+    "Results are rounded to four significant figures; a rounded factor limits accuracy accordingly.",
+    "Offset scales (e.g. °C to °F) need a different model.",
+    "Values entered here illustrate arithmetic; they are not measurements."
+  ],
+  "correspondence": []
+}

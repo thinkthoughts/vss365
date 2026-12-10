@@ -45,6 +45,9 @@ def convert(doc: dict, *, date: str, zodiac: str, status: str | None = None, roo
         raise NotApproved("only English records are published at present")
     datetime.date.fromisoformat(date)
     checked = [r["url"] for r in doc["etymology"]["references"] if r["reviewStatus"] == "checked"]
+    unchecked_data = [x for x in doc.get("retrievedData", []) if x["reference"]["reviewStatus"] != "checked"]
+    if unchecked_data:
+        raise NotApproved("retrievedData references must be marked 'checked' by the editor before publication")
     if not checked:
         raise NotApproved("etymology needs at least one reference marked 'checked'")
     if len(doc["readingPoints"]) != 3:
@@ -86,9 +89,18 @@ def convert(doc: dict, *, date: str, zodiac: str, status: str | None = None, roo
         entry = {"title": m["title"], "description": m["description"], "tex": m["tex"], "note": " ".join(notes) or "Illustrative model."}
         if m["model"]:
             entry["model"] = m["model"]["id"]
+            if m["model"]["parameters"]:
+                entry["modelParameters"] = m["model"]["parameters"]
+            if m["model"].get("inputs"):
+                entry["modelInputs"] = m["model"]["inputs"]
+        if m.get("correspondence"):
+            entry["note"] = (m["correspondence"] + " " + entry["note"]).strip()
         math.append(entry)
     if math:
         record["math"] = math
+    if doc.get("retrievedData"):
+        record["dataSources"] = [{"kind": x["kind"], "subject": x["subject"], "value": x["value"], "url": x["reference"]["url"],
+                                  "identifier": x["reference"].get("identifier")} for x in doc["retrievedData"]]
     return record
 
 

@@ -71,3 +71,20 @@ class Converter(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConverterApp003(unittest.TestCase):
+    def test_testosterone_draft_keeps_model_inputs_and_requires_checked_retrieved_data(self):
+        d = json.loads((ROOT / "app/examples/word-exploration.generated-testosterone.json").read_text())
+        d["review"] = {"status": "approved", "reviewers": ["thinkthoughts"], "reviewedAt": "2026-12-10T09:00:00Z", "notes": None}
+        d["etymology"]["references"][0]["reviewStatus"] = "checked"
+        with self.assertRaises(NotApproved) as cm:
+            convert(d, date="2026-12-10", zodiac="Sagittarius A (2026)")
+        self.assertIn("retrievedData", str(cm.exception))
+        for x in d["retrievedData"]:
+            x["reference"]["reviewStatus"] = "checked"
+        r = convert(d, date="2026-12-10", zodiac="Sagittarius A (2026)")
+        self.assertEqual([m["model"] for m in r["math"]], ["molecular-composition", "mass-molar-concentration"])
+        self.assertEqual(r["math"][0]["modelInputs"], {"formula": "C19H28O2", "substance": "testosterone"})
+        self.assertEqual(r["math"][1]["modelParameters"]["molarMass"], 288.43)
+        self.assertEqual(r["dataSources"][0]["identifier"], "PubChem CID 6013")

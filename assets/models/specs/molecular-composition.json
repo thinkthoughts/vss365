@@ -1,0 +1,71 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "molecular-composition",
+  "version": "1.0.0",
+  "title": "Molecular composition",
+  "kernel": "molecular-composition@1",
+  "renderer": "composition",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "N_{\\text{atoms}}=\\sum_i n_i,\\qquad M=\\sum_i n_i\\,A_r(E_i)\\ \\mathrm{g\\,mol^{-1}}",
+    "plain": "total atoms = sum of counts; molar mass = sum of count x standard atomic weight"
+  },
+  "inputs": [
+    {
+      "id": "formula",
+      "kind": "chemical-formula",
+      "label": "Chemical formula",
+      "default": "H2O",
+      "examples": [
+        "C19H28O2",
+        "H2O",
+        "CO2",
+        "O2",
+        "C6H12O6",
+        "C8H10N4O2"
+      ]
+    },
+    {
+      "id": "substance",
+      "kind": "label",
+      "label": "Substance",
+      "default": "water",
+      "maxLength": 60
+    }
+  ],
+  "parameters": [],
+  "outputs": [
+    {
+      "id": "totalAtoms",
+      "label": "Total atoms in the formula",
+      "unit": "atoms",
+      "scale": 1,
+      "digits": 0
+    },
+    {
+      "id": "distinctElements",
+      "label": "Distinct elements",
+      "unit": null,
+      "scale": 1,
+      "digits": 0
+    },
+    {
+      "id": "molarMass",
+      "label": "Molar mass (CIAAW abridged atomic weights)",
+      "unit": "g/mol",
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "assumptions": [
+    "The formula is a written representation of composition: element symbols with whole-number counts.",
+    "Counting atoms is arithmetic performed on that written formula.",
+    "Molar mass uses IUPAC/CIAAW abridged standard atomic weights (Atomic Weights 2021), pinned in assets/models/data/elements.json, summed with a conservative uncertainty."
+  ],
+  "limitations": [
+    "The diagram shows proportions of atoms, not molecular geometry, bonding or an observation of a molecule.",
+    "Isomers share a formula; composition alone does not identify a structure.",
+    "Molar mass is unavailable for elements outside the pinned atomic-weight table; isotopically modified materials differ from standard values."
+  ],
+  "correspondence": []
+}

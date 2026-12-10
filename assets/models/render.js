@@ -1,6 +1,7 @@
 // Trusted rendering for registry models. All text is inserted with textContent;
 // visual renderers are fixed functions selected by identifier.
-import { formatOutput, resolveParams } from './registry.js';
+import { formatOutput, resolveParams, resolveInputs, inputProblem } from './registry.js';
+import { toSubscript, ATOMIC_WEIGHT_SOURCE } from './chemistry.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PURPLE = '#A477D4';
@@ -163,6 +164,75 @@ const VISUALS = {
       },
     };
   },
+  // Composition of a written formula: proportions only, never molecular geometry.
+  composition(spec) {
+    const box = el('div', null, 'composition');
+    const formula = el('p', null, 'formula');
+    const arithmetic = el('p', null, 'arithmetic');
+    const bar = el('div', null, 'composition-bar');
+    bar.setAttribute('role', 'img');
+    const dots = el('div', null, 'composition-dots');
+    dots.setAttribute('aria-hidden', 'true');
+    const legend = el('p', null, 'composition-legend');
+    const tableWrap = el('div', null, 'tablewrap');
+    const caption = el('p', 'Composition diagram: one mark per atom counted from the written formula, grouped by element. It shows proportions, not molecular geometry or an observation of a molecule.', 'muted');
+    box.append(formula, arithmetic, bar, legend, dots, tableWrap, caption);
+    const hue = (i) => ['var(--green)', 'var(--pink)', '#d08a1e', '#2f8f83', '#5b6cd9', '#8a6d3b', '#8c8c8c'][i % 7];
+    return {
+      svg: box,
+      update(_, out, detail, inputs) {
+        const sub = inputs.substance ? `${inputs.substance}: ` : '';
+        formula.replaceChildren(el('span', sub, 'muted'), el('strong', toSubscript(detail.formula)));
+        arithmetic.textContent = `Atoms: ${detail.detail.map((e) => e.count).join(' + ')} = ${detail.totalAtoms}`;
+        bar.replaceChildren(...detail.detail.map((e, i) => { const s = el('span'); s.style.flexGrow = String(e.count); s.style.background = hue(i); s.title = `${e.symbol}: ${e.count}`; return s; }));
+        legend.replaceChildren(...detail.detail.map((e, i) => { const k = el('span', null, 'legend-item'); const sw = el('span', null, 'swatch'); sw.style.background = hue(i); k.append(sw, document.createTextNode(`${e.symbol} ${e.count}`)); return k; }));
+        bar.setAttribute('aria-label', 'Atom proportions: ' + detail.detail.map((e) => `${e.name} ${(100 * e.atomFraction).toFixed(1)}%`).join(', '));
+        dots.replaceChildren();
+        if (detail.totalAtoms <= 300) detail.detail.forEach((e, i) => { for (let k = 0; k < e.count; k++) { const d = el('span'); d.style.background = hue(i); d.title = e.symbol; dots.append(d); } });
+        const t = el('table');
+        const hr = el('tr');
+        for (const h of ['Symbol', 'Element', 'Atoms', 'Share of atoms', 'Share of mass']) { const th = el('th', h); th.scope = 'col'; hr.append(th); }
+        const thead = el('thead'); thead.append(hr);
+        const tb = el('tbody');
+        for (const e of detail.detail) {
+          const tr = el('tr');
+          tr.append(el('td', e.symbol), el('td', e.name), el('td', String(e.count)), el('td', `${(100 * e.atomFraction).toFixed(2)}%`),
+            el('td', Number.isFinite(e.massFraction) ? `${(100 * e.massFraction).toFixed(2)}%` : 'unavailable'));
+          tb.append(tr);
+        }
+        t.append(thead, tb);
+        tableWrap.replaceChildren(t);
+        tableWrap.tabIndex = 0; tableWrap.setAttribute('role', 'region'); tableWrap.setAttribute('aria-label', 'Element counts table');
+        if (Number.isFinite(detail.molarMass)) {
+          caption.dataset.source = ATOMIC_WEIGHT_SOURCE.url;
+          caption.textContent = `Composition diagram: one mark per atom counted from the written formula. It shows proportions, not molecular geometry or an observation of a molecule. Molar mass ${detail.molarMass.toFixed(2)} ± ${detail.molarMassUncertainty.toFixed(2)} g/mol from CIAAW abridged standard atomic weights (${ATOMIC_WEIGHT_SOURCE.basis}).`;
+        }
+      },
+    };
+  },
+  // Named quantities and units around a proportional conversion.
+  conversion(spec) {
+    const box = el('div', null, 'conversion');
+    const forward = el('p', null, 'conversion-line');
+    const inverse = el('p', null, 'conversion-line');
+    const source = el('p', null, 'muted');
+    box.append(forward, inverse, source);
+    const fmt = (v) => (Number.isFinite(v) ? Number(v.toPrecision(4)).toString() : 'unavailable');
+    return {
+      svg: box,
+      update(values, out, detail, inputs) {
+        if (spec.kernel === 'mass-molar-concentration@1') {
+          forward.textContent = `${fmt(values.massConcentration)} ng/dL of ${inputs.substance} → ${fmt(out.molarConcentration)} nmol/L`;
+          inverse.textContent = `General relationship c = ρ/M; substance-specific M = ${values.molarMass} g/mol, so 1 ng/dL = ${fmt(out.factor)} nmol/L and 1 nmol/L = ${fmt(out.inverseFactor)} ng/dL.`;
+          source.textContent = 'Unit arithmetic only, with no medical interpretation. Slider and field values are illustrative, not measurements.';
+        } else {
+          forward.textContent = `${fmt(values.value)} ${inputs.fromUnit} (${inputs.fromQuantity}) = ${fmt(out.converted)} ${inputs.toUnit} (${inputs.toQuantity})`;
+          inverse.textContent = `Inverse: ${fmt(values.value)} ${inputs.toUnit} = ${fmt(out.inverse)} ${inputs.fromUnit} · factor f = ${values.factor}, 1/f = ${fmt(out.inverseFactor)}`;
+          source.textContent = `Factor source: ${inputs.factorSource} Results shown to 4 significant figures.`;
+        }
+      },
+    };
+  },
   generic: () => null,
 };
 
@@ -172,7 +242,8 @@ const decimals = (p) => (p.integer ? 0 : Math.min(3, Math.max(0, Math.ceil(-Math
 
 /**
  * Render an interactive panel for a registered model into container.
- * options.params: initial values (validated against the spec; invalid values are ignored).
+ * options.params / options.inputs: initial values, validated against the spec
+ * (invalid values fall back to defaults; options.onInvalid receives the reason).
  */
 export function renderModel(registry, key, container, options = {}) {
   const spec = registry.resolve(key);
@@ -183,7 +254,42 @@ export function renderModel(registry, key, container, options = {}) {
   if (visual) wrap.append(visual.svg);
 
   let values = Object.fromEntries(spec.parameters.map((p) => [p.id, p.default]));
-  try { values = resolveParams(spec, options.params || {}); } catch { /* keep defaults */ }
+  try { values = resolveParams(spec, options.params || {}); } catch (e) { options.onInvalid?.(e.message); }
+  let inputs = resolveInputs(spec).values;
+  try { inputs = resolveInputs(spec, options.inputs || {}).values; } catch (e) { options.onInvalid?.(e.message); }
+
+  for (const d of (spec.inputs || []).filter((d) => d.kind === 'chemical-formula')) {
+    const id = `m${++uid}-${d.id}`;
+    const row = el('div', null, 'model-control model-text');
+    const label = el('label', d.label);
+    label.htmlFor = id;
+    const input = el('input');
+    Object.assign(input, { type: 'text', id, value: inputs[d.id], autocomplete: 'off', spellcheck: false, maxLength: 60 });
+    input.setAttribute('autocapitalize', 'none');
+    input.dataset.input = d.id;
+    const err = el('p', null, 'field-error');
+    err.id = `${id}-error`; err.hidden = true; err.setAttribute('role', 'alert');
+    input.setAttribute('aria-describedby', err.id);
+    if (d.examples?.length) {
+      const list = el('datalist'); list.id = `${id}-examples`;
+      d.examples.forEach((x) => { const o = el('option'); o.value = x; list.append(o); });
+      input.setAttribute('list', list.id);
+      row.append(list);
+    }
+    const apply = () => {
+      const problem = inputProblem(d, input.value);
+      if (problem) { err.textContent = problem; err.hidden = false; input.setAttribute('aria-invalid', 'true'); return; }
+      err.hidden = true; input.removeAttribute('aria-invalid');
+      inputs = { ...inputs, [d.id]: input.value.trim() };
+      if (d.id === 'formula' && inputs.substance && inputs.formula !== options.inputs?.formula) inputs.substance = 'your formula';
+      update();
+    };
+    input.addEventListener('change', apply);
+    input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); apply(); } });
+    row.append(label, input, err);
+    wrap.append(row);
+  }
+
   const counts = [];
   for (const p of spec.parameters.filter((p) => p.interactive)) {
     const id = `m${++uid}-${p.id}`;
@@ -191,13 +297,22 @@ export function renderModel(registry, key, container, options = {}) {
     const label = el('label', `${p.label}${p.unit ? ` (${p.unit})` : ''}`);
     label.htmlFor = id;
     const input = el('input');
-    Object.assign(input, { type: 'range', id, min: p.min, max: p.max, step: p.step, value: values[p.id] });
+    const number = p.control === 'number';
+    Object.assign(input, { type: number ? 'number' : 'range', id, min: p.min, max: p.max, step: p.step, value: values[p.id] });
+    if (number) input.setAttribute('inputmode', 'decimal');
     input.dataset.param = p.id;
-    const count = el('output', null, 'model-value');
-    count.htmlFor = id;
-    counts.push([p, count]);
-    input.addEventListener('input', () => { values[p.id] = Number(input.value); update(); });
-    row.append(label, input, count);
+    row.append(label, input);
+    if (!number) { const count = el('output', null, 'model-value'); count.htmlFor = id; counts.push([p, count]); row.append(count); }
+    const err = el('p', null, 'field-error'); err.hidden = true; err.setAttribute('role', 'alert');
+    input.addEventListener('input', () => {
+      const v = Number(input.value);
+      if (input.value === '' || !Number.isFinite(v) || v < p.min || v > p.max) {
+        err.textContent = `Enter a number from ${p.min} to ${p.max}.`; err.hidden = false; input.setAttribute('aria-invalid', 'true'); return;
+      }
+      err.hidden = true; input.removeAttribute('aria-invalid');
+      values[p.id] = v; update();
+    });
+    row.append(err);
     wrap.append(row);
   }
   const results = el('dl', null, 'model-outputs');
@@ -221,10 +336,10 @@ export function renderModel(registry, key, container, options = {}) {
   wrap.append(details);
 
   function update() {
-    const out = registry.compute(spec.id, values);
+    const detail = registry.computeDetail(spec.id, values, inputs);
     for (const [p, c] of counts) c.textContent = values[p.id].toFixed(decimals(p));
-    for (const [o, dd] of fields) dd.textContent = formatOutput(o, out[o.id]);
-    visual?.update(values, out);
+    for (const [o, dd] of fields) dd.textContent = formatOutput(o, detail[o.id]);
+    visual?.update(values, detail, detail, inputs);
   }
   update();
   container.append(wrap);

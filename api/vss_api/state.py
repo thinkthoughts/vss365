@@ -51,6 +51,7 @@ class Store:
                 CREATE TABLE IF NOT EXISTS budget (day TEXT PRIMARY KEY, requests INTEGER NOT NULL DEFAULT 0, tokens INTEGER NOT NULL DEFAULT 0);
                 CREATE TABLE IF NOT EXISTS client_daily (day TEXT, client TEXT, count INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, client));
                 CREATE TABLE IF NOT EXISTS cache (key TEXT PRIMARY KEY, created REAL NOT NULL, request_id TEXT NOT NULL, document TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS lookups (key TEXT PRIMARY KEY, created REAL NOT NULL, value TEXT NOT NULL);
             """)
 
     # ----- budget -----
@@ -86,6 +87,16 @@ class Store:
         if row and now - row[0] <= ttl_seconds:
             return row[1], json.loads(row[2])
         return None
+
+    # ----- lookup cache (deterministic data adapters) -----
+    def lookup_get(self, key, ttl_seconds, now):
+        with self._lock:
+            row = self._db.execute("SELECT created, value FROM lookups WHERE key=?", (key,)).fetchone()
+        return json.loads(row[1]) if row and now - row[0] <= ttl_seconds else None
+
+    def lookup_put(self, key, value, now):
+        with self._lock:
+            self._db.execute("INSERT OR REPLACE INTO lookups(key, created, value) VALUES(?,?,?)", (key, now, json.dumps(value)))
 
     def cache_put(self, key, request_id, doc, now):
         with self._lock:

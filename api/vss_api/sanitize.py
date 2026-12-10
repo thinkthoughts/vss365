@@ -8,14 +8,19 @@ references limited to the trusted registry. Validation runs afterwards.
 from __future__ import annotations
 
 import math
+import re
 import urllib.parse
 
 from .contract import CONTRACT, Registry
 
-LIMITS = {"definitions": 6, "usage": 6, "readingPoints": 6, "mathematics": 3, "measurements": 5, "references": 5,
+LIMITS = {"definitions": 6, "usage": 6, "readingPoints": 6, "mathematics": 5, "measurements": 5, "references": 5,
           "assumptions": 8, "limitations": 8}
 POS = {"noun", "verb", "adjective", "adverb", "pronoun", "preposition", "conjunction", "interjection", "determiner", "other"}
 REGISTERS = {"literal", "figurative", "technical", "idiomatic"}
+RELATIONSHIPS = {"composition", "counting", "ratio", "unit-conversion", "geometry", "rate-of-change", "statistics",
+                 "physical-property", "physical-law", "other"}
+DOI = re.compile(r"^10\.\d{4,9}/[^\s<>\"]{1,200}$")
+PMID = re.compile(r"^\d{1,9}$")
 
 
 def _text(v, limit=4000):
@@ -49,7 +54,13 @@ def _allowed(url, domains) -> bool:
     except ValueError:
         return False
     host = (u.hostname or "").lower()
-    return u.scheme == "https" and any(host == d or host.endswith("." + d) for d in domains)
+    if u.scheme != "https" or not any(host == d or host.endswith("." + d) for d in domains):
+        return False
+    if host == "doi.org":  # identifier URLs must carry a well-formed DOI
+        return bool(DOI.match(urllib.parse.unquote(u.path.lstrip("/"))))
+    if host == "pubmed.ncbi.nlm.nih.gov":
+        return bool(PMID.match(u.path.strip("/")))
+    return True
 
 
 def _references(items, domains, notes):
@@ -58,8 +69,20 @@ def _references(items, domains, notes):
         if not isinstance(r, dict):
             continue
         url, title = r.get("url"), _text(r.get("title"), 200)
+        identifier = None
+        doi, pmid = r.get("doi"), r.get("pmid")
+        if isinstance(doi, str) and DOI.match(doi.strip()):
+            url, identifier = "https://doi.org/" + doi.strip(), "DOI " + doi.strip()
+        elif isinstance(pmid, (str, int)) and PMID.match(str(pmid).strip()):
+            url, identifier = f"https://pubmed.ncbi.nlm.nih.gov/{str(pmid).strip()}/", "PMID " + str(pmid).strip()
         if isinstance(url, str) and title and _allowed(url, domains) and len(url) <= 500:
-            out.append({"title": title, "url": url, "reviewStatus": "suggested"})
+            ref = {"title": title, "url": url, "reviewStatus": "suggested"}
+            claim = _text(r.get("claim"), 300)
+            if claim:
+                ref["claim"] = claim
+            if identifier:
+                ref["identifier"] = identifier
+            out.append(ref)
         else:
             dropped += 1
     if dropped:
@@ -74,6 +97,26 @@ def _model(m, registry: Registry, notes):
     if spec is None:
         notes.append(f"Proposed model “{m['id'][:60]}” is outside the supported model registry and was omitted.")
         return None
+    raw_inputs = m.get("inputs") if isinstance(m.get("inputs"), dict) else {}
+    defs = {d["id"]: d for d in spec.get("inputs", [])}
+    inputs = {}
+    for k, v in raw_inputs.items():
+        d = defs.get(k)
+        if d is None:
+            notes.append(f"Unknown input “{str(k)[:40]}” for {spec['id']} was removed.")
+            continue
+        v = v.strip() if isinstance(v, str) else v
+        problem = registry.input_problem(d, v)
+        if problem:
+            if d["kind"] == "chemical-formula":
+                notes.append(f"Proposed formula “{str(v)[:60]}” for {spec['id']} was rejected ({problem}); the model was omitted.")
+                return None
+            notes.append(f"Input “{k}” for {spec['id']} was invalid and replaced by the default.")
+            continue
+        inputs[k] = v
+    if any(d["kind"] == "chemical-formula" for d in defs.values()) and "formula" not in inputs:
+        notes.append(f"{spec['id']} needs a chemical formula; the model was omitted.")
+        return None
     params = m.get("parameters") if isinstance(m.get("parameters"), dict) else {}
     clean = {}
     known = {p["id"]: p for p in spec["parameters"]}
@@ -83,7 +126,10 @@ def _model(m, registry: Registry, notes):
             clean[k] = int(v) if p["integer"] else v
         else:
             notes.append(f"Parameter “{str(k)[:40]}” for {spec['id']} was invalid and replaced by the default.")
-    return {"id": spec["id"], "version": spec["version"], "parameters": clean}
+    out = {"id": spec["id"], "version": spec["version"], "parameters": clean}
+    if inputs:
+        out["inputs"] = inputs
+    return out
 
 
 def build_draft(raw, *, word, language, generator, request_id, generated_at, prompt_version, registry: Registry, domains) -> dict:
@@ -132,11 +178,14 @@ def build_draft(raw, *, word, language, generator, request_id, generated_at, pro
             notes.append("A generated expression labelled as proved was recorded as an unverified written expression.")
         mathematics.append({
             "title": title, "tex": tex.strip(), "description": desc, "claimKind": "written-expression",
+            "relationshipType": m.get("relationshipType") if m.get("relationshipType") in RELATIONSHIPS else "other",
             "verification": {"status": "unverified", "evidence": []},
             "assumptions": _texts(m.get("assumptions"), count=LIMITS["assumptions"]),
             "limitations": _texts(m.get("limitations"), count=LIMITS["limitations"]),
             "model": _model(m.get("model"), registry, notes),
         })
+        if "correspondence" in m:  # absent (unstated) differs from null (stays within notation)
+            mathematics[-1]["correspondence"] = _text(m.get("correspondence"), 1000)
 
     measurements = []
     for x in raw.get("measurements") if isinstance(raw.get("measurements"), list) else []:
@@ -153,9 +202,7 @@ def build_draft(raw, *, word, language, generator, request_id, generated_at, pro
     if not mathematics and not math_note:
         math_note = "No meaningful mathematical relationship was proposed for this word."
 
-    limitations = ["Unreviewed AI-generated draft: etymology, definitions and references require editorial checking."]
-    limitations += _texts(raw.get("limitations"), count=LIMITS["limitations"])
-    limitations += notes
+    limitations = _texts(raw.get("limitations"), count=LIMITS["limitations"])
 
     doc = {
         "contract": CONTRACT,
@@ -177,6 +224,8 @@ def build_draft(raw, *, word, language, generator, request_id, generated_at, pro
         "measurements": measurements[: LIMITS["measurements"]],
         "observations": [],
         "assumptions": _texts(raw.get("assumptions"), count=LIMITS["assumptions"]),
-        "limitations": limitations[:16],
+        "limitations": limitations,
+        "retrievedData": [],
+        "generationNotes": notes[:20],
     }
     return doc

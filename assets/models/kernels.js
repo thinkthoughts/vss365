@@ -6,6 +6,10 @@
 // carry no code. To add a model: add a kernel here, add a spec JSON, list it
 // in specs/index.json, and add numerical tests in tests/app/models.test.mjs.
 
+import { molarMass, ELEMENTS } from './chemistry.js';
+
+const ELEMENT_WEIGHT = (symbol) => ELEMENTS[symbol].atomicWeight;
+
 const DEG = Math.PI / 180;
 
 /** Error function, Abramowitz & Stegun 7.1.26 (|error| < 1.5e-7). */
@@ -16,7 +20,8 @@ export function erf(x) {
   return s * y;
 }
 
-const kernel = (params, outputs, compute) => Object.freeze({ params: Object.freeze(params), outputs: Object.freeze(outputs), compute });
+// inputs: named non-numeric inputs (validated by the registry before compute).
+const kernel = (params, outputs, compute, inputs = []) => Object.freeze({ params: Object.freeze(params), outputs: Object.freeze(outputs), inputs: Object.freeze(inputs), compute });
 
 export const KERNELS = Object.freeze({
   // #glimmer — standard error of the mean of n independent measurements.
@@ -84,4 +89,29 @@ export const KERNELS = Object.freeze({
     const c = Math.cos(angleDeg * DEG), s = Math.sin(angleDeg * DEG);
     return { x: x0 * c - y0 * s, y: x0 * s + y0 * c, radius: Math.hypot(x0, y0) };
   }),
+  // Composition of a written chemical formula (counting atoms; not molecular geometry).
+  // inputs.formula arrives already parsed by the registry (chemistry.parseFormula).
+  'molecular-composition@1': kernel([], ['totalAtoms', 'distinctElements', 'molarMass'], (_, { formula }) => {
+    const mm = molarMass(formula);
+    const detail = formula.elements.map((e) => ({
+      ...e,
+      atomFraction: e.count / formula.total,
+      massFraction: Number.isFinite(mm.value) ? (e.count * ELEMENT_WEIGHT(e.symbol)) / mm.value : NaN,
+    }));
+    return { totalAtoms: formula.total, distinctElements: formula.elements.length, molarMass: mm.value, molarMassUncertainty: mm.uncertainty, detail, formula: formula.formula };
+  }, ['formula', 'substance']),
+
+  // y = f × x between two named quantities; inverse x = y / f.
+  'unit-conversion@1': kernel(['value', 'factor'], ['converted', 'inverse', 'inverseFactor'], ({ value, factor }) => ({
+    converted: value * factor,
+    inverse: value / factor,
+    inverseFactor: 1 / factor,
+  }), ['fromQuantity', 'fromUnit', 'toQuantity', 'toUnit', 'factorSource']),
+
+  // c = ρ / M with units: c [nmol/L] = ρ [ng/dL] × 10 / M [g/mol].
+  'mass-molar-concentration@1': kernel(['massConcentration', 'molarMass'], ['molarConcentration', 'factor', 'inverseFactor'], ({ massConcentration, molarMass: M }) => ({
+    molarConcentration: (massConcentration * 10) / M,
+    factor: 10 / M,
+    inverseFactor: M / 10,
+  }), ['substance']),
 });

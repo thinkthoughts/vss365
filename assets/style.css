@@ -18,3 +18,16 @@
 .model-spec{font-size:.9rem;margin-top:8px}
 .model-spec summary{cursor:pointer;color:var(--green);min-height:32px}
 .model-spec h4{margin:10px 0 2px}
+.composition .formula{font-size:1.6rem;margin:4px 0}
+.composition .arithmetic{font-variant-numeric:tabular-nums;font-weight:600}
+.composition-bar{display:flex;height:30px;border-radius:6px;overflow:hidden;margin:8px 0}
+.composition-bar span{min-width:6px}
+.composition-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:.9rem;font-variant-numeric:tabular-nums}
+.legend-item{display:inline-flex;align-items:center;gap:5px}
+.swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
+.composition-dots{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;max-width:480px}
+.composition-dots span{width:12px;height:12px;border-radius:50%}
+.conversion-line{font-size:1.05rem;font-variant-numeric:tabular-nums}
+.conversion-line:first-child{font-weight:600}
+.model-control input[type=number],.model-text input{grid-column:1/-1;max-width:260px}
+.model .field-error{grid-column:1/-1;color:var(--pink);margin:0}

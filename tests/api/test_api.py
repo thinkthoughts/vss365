@@ -52,9 +52,10 @@ class Base(unittest.TestCase):
 
     def make(self, provider=None, **overrides):
         settings = dict(mode="mock", state_dir=pathlib.Path(self.tmp.name), rate_per_minute=1000, client_daily_limit=1000,
-                        daily_request_budget=1000, provider_timeout=2.0)
+                        daily_request_budget=1000, provider_timeout=2.0, pubchem_lookup=False)
+        lookup = overrides.pop("lookup", None)
         settings.update(overrides)
-        self.api = app_mod.Api(Config(**settings), provider=provider, clock=self.clock)
+        self.api = app_mod.Api(Config(**settings), provider=provider, clock=self.clock, lookup=lookup)
         return self.api
 
     def call(self, method="POST", path="/api/generate", body=None, auth=None, ip="203.0.113.5", ctype="application/json", raw=None):
@@ -73,14 +74,14 @@ class Base(unittest.TestCase):
 
 class Modes(Base):
     def test_disabled_by_default(self):
-        self.api = app_mod.Api(Config(state_dir=pathlib.Path(self.tmp.name)))
+        self.api = app_mod.Api(Config(state_dir=pathlib.Path(self.tmp.name), pubchem_lookup=False))
         s, b, _ = self.call("GET", "/api/health")
         self.assertEqual((s, b["generation"], b["provider"]), (200, "disabled", None))
         s, b, _ = self.gen("ripple")
         self.assertEqual((s, b["error"]["code"]), (503, "generation_disabled"))
 
     def test_live_provider_requires_credentials_model_and_access_control(self):
-        base = dict(mode="openai", state_dir=pathlib.Path(self.tmp.name))
+        base = dict(mode="openai", state_dir=pathlib.Path(self.tmp.name), pubchem_lookup=False)
         for cfg, reason in [(dict(), "missing_credentials"), (dict(api_key=SECRET), "missing_model"),
                             (dict(api_key=SECRET, model="m"), "access_control_required")]:
             c = Config(**base, **cfg)
@@ -181,14 +182,14 @@ class Generation(Base):
         urls = [r["url"] for r in d["etymology"]["references"]]
         self.assertNotIn("https://example.com/made-up", urls)
         self.assertTrue(all(r["reviewStatus"] == "suggested" for r in d["etymology"]["references"]))
-        self.assertTrue(any("allow-list" in l for l in d["limitations"]))
-        self.assertTrue(any("physical records require" in l for l in d["limitations"]))
+        self.assertTrue(any("allow-list" in l for l in d["generationNotes"]))
+        self.assertTrue(any("physical records require" in l for l in d["generationNotes"]))
 
     def test_unsupported_model_is_omitted_with_a_note(self):
         self.make()
         d = self.gen("mock-unsupported")[1]["document"]
         self.assertIsNone(d["mathematics"][0]["model"])
-        self.assertTrue(any("mind-reader" in l for l in d["limitations"]))
+        self.assertTrue(any("mind-reader" in l for l in d["generationNotes"]))
 
     def test_invalid_model_parameters_fall_back_to_defaults(self):
         raw = MockProvider().generate("ripple", "en", {}).raw
@@ -417,6 +418,170 @@ class ContractParity(unittest.TestCase):
             d = copy.deepcopy(veil)
             fn(d)
             self.assertTrue(validate(d, schema, registry))
+
+
+# ---------- RLT-VSS-APP-003: chemistry, lookups, references ----------
+from vss_api.chemistry import Elements, molar_mass, parse_formula  # noqa: E402
+from vss_api.lookup import FOUND, INVALID, NOT_FOUND, UNAVAILABLE, PubChem, pubchem_url  # noqa: E402
+from vss_api.state import Store  # noqa: E402
+
+PUBCHEM = {"testosterone": (6013, "C19H28O2", "288.4"), "water": (962, "H2O", "18.015"), "caffeine": (2519, "C8H10N4O2", "194.19"),
+           "glucose": (5793, "C6H12O6", "180.16"), "testosterone hydrochloride": (1, "C19H28O2.ClH", "324.9")}
+
+
+class FakePubChem:
+    def __init__(self, fail=None):
+        self.urls, self.fail = [], fail
+
+    def __call__(self, url, timeout):
+        self.urls.append(url)
+        if self.fail:
+            raise self.fail
+        name = __import__("urllib.parse").parse.unquote(url.split("/name/")[1].split("/")[0])
+        if name in PUBCHEM:
+            cid, f, w = PUBCHEM[name]
+            return 200, json.dumps({"PropertyTable": {"Properties": [{"CID": cid, "MolecularFormula": f, "MolecularWeight": w}]}}).encode()
+        return 404, b""
+
+
+class Chemistry(Base):
+    def test_formula_parity_with_the_browser_fixture(self):
+        els = Elements(ROOT)
+        for c in json.loads((ROOT / "tests/fixtures/formulas.json").read_text()):
+            r = parse_formula(c["input"], els)
+            self.assertEqual(r["ok"], c["ok"], c["input"])
+            if c["ok"]:
+                self.assertEqual((r["formula"], r["total"]), (c["formula"], c["total"]))
+                m, _ = molar_mass(r, els)
+                if c["molarMass"] is None:
+                    self.assertIsNone(m)
+                else:
+                    self.assertAlmostEqual(m, c["molarMass"], places=5)
+            else:
+                self.assertEqual(r["error"], c["error"])
+
+    def test_testosterone_has_two_relationships_with_retrieved_formula_and_computed_molar_mass(self):
+        fake = FakePubChem()
+        self.make(lookup=PubChem(timeout=1, transport=fake))
+        s, b, _ = self.gen("testosterone")
+        self.assertEqual(s, 200)
+        d = b["document"]
+        self.assertEqual(validate(d, load_schema(ROOT), Registry(ROOT)), [])
+        comp, conv = d["mathematics"]
+        self.assertEqual(comp["model"]["inputs"], {"formula": "C19H28O2", "substance": "testosterone"})
+        self.assertEqual((comp["relationshipType"], conv["relationshipType"]), ("composition", "unit-conversion"))
+        self.assertTrue(comp["correspondence"])
+        self.assertEqual(conv["model"]["parameters"]["molarMass"], 288.43)  # computed, replacing the generator's 300
+        formula = [x for x in d["retrievedData"] if x["kind"] == "molecular-formula"][0]
+        self.assertEqual((formula["value"], formula["reference"]["reviewStatus"], formula["reference"]["identifier"]), ("C19H28O2", "retrieved", "PubChem CID 6013"))
+        self.assertEqual(formula["reference"]["url"], "https://pubchem.ncbi.nlm.nih.gov/compound/6013")
+        self.assertTrue(any("computed from C19H28O2" in n for n in d["generationNotes"]))
+        self.assertEqual(fake.urls, [pubchem_url("testosterone")])
+        self.assertTrue(fake.urls[0].startswith("https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/testosterone/"))
+
+    def test_other_composition_examples(self):
+        self.make(lookup=PubChem(timeout=1, transport=FakePubChem()))
+        for word, formula in [("water", "H2O"), ("caffeine", "C8H10N4O2"), ("glucose", "C6H12O6")]:
+            d = self.gen(word)[1]["document"]
+            self.assertEqual(d["mathematics"][0]["model"]["inputs"]["formula"], formula)
+            self.assertEqual(d["retrievedData"][0]["value"], formula)
+
+    def test_database_formula_overrides_a_mismatched_proposal(self):
+        self.make(lookup=PubChem(timeout=1, transport=FakePubChem()))
+        d = self.gen("mock-formula-mismatch")[1]["document"]
+        self.assertEqual(d["mathematics"][0]["model"]["inputs"]["formula"], "C19H28O2")
+        self.assertTrue(any("proposed C19H30O2" in n and "PubChem lists C19H28O2" in n for n in d["generationNotes"]))
+
+    def test_lookup_unavailable_or_disabled_keeps_unverified_label(self):
+        for lookup, phrase in [(PubChem(timeout=1, transport=FakePubChem(fail=ProviderTimeout())), "unavailable"),
+                               (PubChem(timeout=1, transport=FakePubChem(fail=OSError("down"))), "unavailable"),
+                               (None, "no database lookup")]:
+            self.make(lookup=lookup)
+            s, b, _ = self.gen("testosterone")
+            self.assertEqual(s, 200)
+            d = b["document"]
+            self.assertEqual(d["retrievedData"], [])
+            self.assertEqual(d["mathematics"][0]["model"]["inputs"]["formula"], "C19H28O2")
+            self.assertTrue(any("remains unverified" in n and phrase in n for n in d["generationNotes"]), d["generationNotes"])
+            self.assertEqual(d["mathematics"][1]["model"]["parameters"]["molarMass"], 288.43)  # still computed deterministically
+            self.setUp()
+
+    def test_pubchem_adapter_statuses_validation_and_cache(self):
+        fake = FakePubChem()
+        store = Store(pathlib.Path(self.tmp.name) / "s.sqlite3")
+        pc = PubChem(store=store, timeout=1, transport=fake)
+        self.assertEqual(pc.compound("Testosterone")[0], FOUND)
+        self.assertEqual(pc.compound("testosterone")[1]["cid"], 6013)
+        self.assertEqual(len(fake.urls), 1)  # second answer from cache
+        self.assertEqual(pc.compound("unobtainium")[0], NOT_FOUND)
+        for bad in ["", "../../etc/passwd", "x" * 81, "http://evil.test", "name?q=1", None, 5]:
+            self.assertEqual(pc.compound(bad)[0], INVALID, bad)
+        self.assertEqual(len(fake.urls), 2)
+        self.assertEqual(PubChem(timeout=1, transport=lambda u, t: (503, b"")).compound("water")[0], UNAVAILABLE)
+        self.assertEqual(PubChem(timeout=1, transport=lambda u, t: (200, b"{}")).compound("water")[0], UNAVAILABLE)
+        self.assertIn("%20", pubchem_url("testosterone hydrochloride"))
+
+    def test_database_formula_outside_supported_notation_omits_the_model(self):
+        raw = MockProvider().generate("testosterone", "en", {}).raw
+        raw["mathematics"][0]["model"]["inputs"]["substance"] = "testosterone hydrochloride"
+        self.make(provider=CountingProvider(raw=raw), lookup=PubChem(timeout=1, transport=FakePubChem()))
+        d = self.gen("testosterone")[1]["document"]
+        self.assertIsNone(d["mathematics"][0]["model"])
+        self.assertTrue(any("outside the supported formula subset" in n for n in d["generationNotes"]))
+
+    def test_malformed_formula_from_generator_is_rejected(self):
+        raw = MockProvider().generate("testosterone", "en", {}).raw
+        raw["mathematics"][0]["model"]["inputs"]["formula"] = "(C19H28O2)n"
+        self.make(provider=CountingProvider(raw=raw))
+        d = self.gen("testosterone")[1]["document"]
+        self.assertIsNone(d["mathematics"][0]["model"])
+        self.assertTrue(any("was rejected" in n for n in d["generationNotes"]))
+
+    def test_generator_cannot_supply_retrieved_data_or_checked_references(self):
+        raw = MockProvider().generate("water", "en", {}).raw
+        raw["retrievedData"] = [{"kind": "molecular-formula", "subject": "water", "value": "H3O", "reference": {"title": "t", "url": "https://pubchem.ncbi.nlm.nih.gov/compound/1", "reviewStatus": "retrieved"}}]
+        raw["etymology"]["references"] = [
+            {"title": "PubChem water", "url": "https://pubchem.ncbi.nlm.nih.gov/compound/962", "reviewStatus": "checked", "claim": "Formula of water"},
+            {"title": "A paper", "doi": "10.1515/pac-2019-0603", "claim": "Atomic weights"},
+            {"title": "A PubMed record", "pmid": "12345678"},
+            {"title": "Bad DOI", "doi": "not-a-doi"},
+            {"title": "Bad pubmed URL", "url": "https://pubmed.ncbi.nlm.nih.gov/search?term=x"},
+            {"title": "Unlisted host", "url": "https://random.example/water"},
+        ]
+        self.make(provider=CountingProvider(raw=raw))
+        d = self.gen("water")[1]["document"]
+        self.assertEqual(d["retrievedData"], [])
+        refs = d["etymology"]["references"]
+        self.assertEqual([r["url"] for r in refs], ["https://pubchem.ncbi.nlm.nih.gov/compound/962", "https://doi.org/10.1515/pac-2019-0603", "https://pubmed.ncbi.nlm.nih.gov/12345678/"])
+        self.assertTrue(all(r["reviewStatus"] == "suggested" for r in refs))
+        self.assertEqual([r.get("identifier") for r in refs], [None, "DOI 10.1515/pac-2019-0603", "PMID 12345678"])
+        self.assertTrue(any("3 reference(s)" in n for n in d["generationNotes"]))
+
+    def test_mass_molar_model_without_formula_keeps_generator_value_with_note(self):
+        raw = MockProvider().generate("testosterone", "en", {}).raw
+        raw["mathematics"] = raw["mathematics"][1:]
+        self.make(provider=CountingProvider(raw=raw))
+        d = self.gen("testosterone")[1]["document"]
+        self.assertEqual(d["mathematics"][0]["model"]["parameters"]["molarMass"], 300)
+        self.assertTrue(any("supplied by the generator and remains unverified" in n for n in d["generationNotes"]))
+
+    def test_up_to_five_relationships(self):
+        raw = MockProvider().generate("testosterone", "en", {}).raw
+        raw["mathematics"] = raw["mathematics"] * 4
+        self.make(provider=CountingProvider(raw=raw))
+        self.assertEqual(len(self.gen("testosterone")[1]["document"]["mathematics"]), 5)
+
+    def test_prompt_encourages_relationships_without_forcing_them(self):
+        from vss_api.prompt import build_messages
+        system, _ = build_messages("testosterone", "en", Registry(ROOT).summary(), ("pubchem.ncbi.nlm.nih.gov",))
+        for phrase in ["Mathematics need not define a word", "molecular composition", "unit conversions", "Never force",
+                       "correspondence", "Avoid stereotypes", "molecular-composition", "mass-molar-concentration"]:
+            self.assertIn(phrase, system)
+
+    def test_app_002_drafts_remain_valid(self):
+        schema, registry = load_schema(ROOT), Registry(ROOT)
+        for name in ("word-exploration.generated-ripple.json", "word-exploration.generated-kindness.json"):
+            self.assertEqual(validate(json.loads((ROOT / "app/examples" / name).read_text()), schema, registry), [], name)
 
 
 if __name__ == "__main__":

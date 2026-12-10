@@ -11,6 +11,9 @@
     "reflection.json",
     "inverse-square.json",
     "ratio-scaling.json",
-    "rotation.json"
+    "rotation.json",
+    "molecular-composition.json",
+    "unit-conversion.json",
+    "mass-molar-concentration.json"
   ]
 }

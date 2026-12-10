@@ -1,0 +1,166 @@
+[
+ {
+  "input": "C19H28O2",
+  "ok": true,
+  "formula": "C19H28O2",
+  "total": 49,
+  "molarMass": 288.431
+ },
+ {
+  "input": "H2O",
+  "ok": true,
+  "formula": "H2O",
+  "total": 3,
+  "molarMass": 18.015
+ },
+ {
+  "input": "CO2",
+  "ok": true,
+  "formula": "CO2",
+  "total": 3,
+  "molarMass": 44.009
+ },
+ {
+  "input": "O2",
+  "ok": true,
+  "formula": "O2",
+  "total": 2,
+  "molarMass": 31.998
+ },
+ {
+  "input": "C6H12O6",
+  "ok": true,
+  "formula": "C6H12O6",
+  "total": 24,
+  "molarMass": 180.156
+ },
+ {
+  "input": "C8H10N4O2",
+  "ok": true,
+  "formula": "C8H10N4O2",
+  "total": 24,
+  "molarMass": 194.194
+ },
+ {
+  "input": "C₁₉H₂₈O₂",
+  "ok": true,
+  "formula": "C19H28O2",
+  "total": 49,
+  "molarMass": 288.431
+ },
+ {
+  "input": "  NaCl ",
+  "ok": true,
+  "formula": "NaCl",
+  "total": 2,
+  "molarMass": 58.44
+ },
+ {
+  "input": "He",
+  "ok": true,
+  "formula": "He",
+  "total": 1,
+  "molarMass": 4.0026
+ },
+ {
+  "input": "C1H4",
+  "ok": true,
+  "formula": "CH4",
+  "total": 5,
+  "molarMass": 16.043
+ },
+ {
+  "input": "UF6",
+  "ok": true,
+  "formula": "UF6",
+  "total": 7,
+  "molarMass": null
+ },
+ {
+  "input": "h2o",
+  "ok": false,
+  "error": "unsupported_notation"
+ },
+ {
+  "input": "H2O ",
+  "ok": true,
+  "formula": "H2O",
+  "total": 3,
+  "molarMass": 18.015
+ },
+ {
+  "input": "(CH3)2CO",
+  "ok": false,
+  "error": "unsupported_notation"
+ },
+ {
+  "input": "CuSO4·5H2O",
+  "ok": false,
+  "error": "unsupported_notation"
+ },
+ {
+  "input": "NH4+",
+  "ok": false,
+  "error": "unsupported_notation"
+ },
+ {
+  "input": "C 19",
+  "ok": false,
+  "error": "unsupported_notation"
+ },
+ {
+  "input": "Xx2",
+  "ok": false,
+  "error": "unknown_element"
+ },
+ {
+  "input": "J2",
+  "ok": false,
+  "error": "unknown_element"
+ },
+ {
+  "input": "C0",
+  "ok": false,
+  "error": "invalid_count"
+ },
+ {
+  "input": "C01",
+  "ok": false,
+  "error": "invalid_count"
+ },
+ {
+  "input": "H20000",
+  "ok": false,
+  "error": "invalid_count"
+ },
+ {
+  "input": "CH3COOH",
+  "ok": false,
+  "error": "repeated_element"
+ },
+ {
+  "input": "",
+  "ok": false,
+  "error": "empty"
+ },
+ {
+  "input": "C1.5",
+  "ok": false,
+  "error": "unsupported_notation"
+ },
+ {
+  "input": "C-2",
+  "ok": false,
+  "error": "unsupported_notation"
+ },
+ {
+  "input": "Hh",
+  "ok": false,
+  "error": "unknown_element"
+ },
+ {
+  "input": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+  "ok": false,
+  "error": "too_long"
+ }
+]
