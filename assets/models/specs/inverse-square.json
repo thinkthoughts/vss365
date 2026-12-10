@@ -1,0 +1,70 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "inverse-square",
+  "version": "1.0.0",
+  "title": "Inverse-square relationship",
+  "kernel": "inverse-square@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "I = \\frac{P}{4\\pi r^2}",
+    "plain": "I = P / (4*pi*r^2)"
+  },
+  "parameters": [
+    {
+      "id": "r",
+      "symbol": "r",
+      "label": "Distance r",
+      "unit": "m",
+      "integer": false,
+      "min": 0.5,
+      "max": 20,
+      "step": 0.1,
+      "default": 2,
+      "interactive": true
+    },
+    {
+      "id": "power",
+      "symbol": "P",
+      "label": "Source power P",
+      "unit": "W",
+      "integer": false,
+      "min": 0,
+      "max": 10000,
+      "step": 1,
+      "default": 100,
+      "interactive": false
+    }
+  ],
+  "outputs": [
+    {
+      "id": "intensity",
+      "label": "Intensity I",
+      "unit": "W/m²",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "relativeToUnit",
+      "label": "Intensity relative to r = 1 m",
+      "unit": "×",
+      "scale": 1,
+      "digits": 4
+    }
+  ],
+  "plot": {
+    "x": "r",
+    "y": "intensity",
+    "from": 0.5,
+    "to": 20,
+    "samples": 120
+  },
+  "assumptions": [
+    "Point source radiating equally in all directions.",
+    "No absorption or scattering between source and observer."
+  ],
+  "limitations": [
+    "Near extended sources, or in absorbing media, intensity departs from 1/r²."
+  ],
+  "correspondence": []
+}

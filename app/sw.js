@@ -2,9 +2,10 @@
  * It controls only /app/ pages, so the production website keeps its normal
  * network behaviour. Strategy: network first with cache fallback, so daily
  * research and app files update without rebuilding or reinstalling. */
-const VERSION = 'app-001-v1';
+const VERSION = 'app-002-v1';
 const SHELL_CACHE = `vss-app-shell-${VERSION}`;
 const DATA_CACHE = 'vss-app-data-v1';
+const VENDOR_CACHE = 'vss-app-vendor-mathjax-3.2.2';
 const RESEARCH = '/research.json';
 const CACHED_AT = 'X-VSS-Cached-At';
 const NETWORK_TIMEOUT_MS = 4000;
@@ -13,16 +14,29 @@ const SHELL = [
   '/app/',
   '/app/app.css',
   '/app/app.js',
+  '/app/draft-view.js',
   '/app/lib/records.js',
   '/app/lib/data.js',
   '/app/lib/saved.js',
-  '/app/models/kernels.js',
-  '/app/models/registry.js',
-  '/app/models/render.js',
-  '/app/models/specs/index.json',
-  '/app/models/specs/signal-detection.json',
-  '/app/models/specs/geometric-deviation.json',
-  '/app/models/specs/exponential-attenuation.json',
+  '/app/lib/drafts.js',
+  '/app/lib/generate.js',
+  '/app/lib/contract.js',
+  '/app/schemas/word-exploration.v1.schema.json',
+  '/assets/models/kernels.js',
+  '/assets/models/registry.js',
+  '/assets/models/render.js',
+  '/assets/models/specs/index.json',
+  '/assets/models/specs/signal-detection.json',
+  '/assets/models/specs/geometric-deviation.json',
+  '/assets/models/specs/exponential-attenuation.json',
+  '/assets/models/specs/linear-relationship.json',
+  '/assets/models/specs/exponential-change.json',
+  '/assets/models/specs/oscillation.json',
+  '/assets/models/specs/normal-distribution.json',
+  '/assets/models/specs/reflection.json',
+  '/assets/models/specs/inverse-square.json',
+  '/assets/models/specs/ratio-scaling.json',
+  '/assets/models/specs/rotation.json',
   '/app/manifest.webmanifest',
   '/app/icons/icon.svg',
   '/app/icons/icon-192.png',
@@ -30,10 +44,41 @@ const SHELL = [
   '/assets/style.css',
 ];
 
+// Self-hosted MathJax: precached so saved research renders mathematics offline.
+const MATHJAX = '/assets/vendor/mathjax/3.2.2/';
+const VENDOR = [
+  MATHJAX + 'tex-chtml.js',
+  MATHJAX + 'ui/safe.js',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_AMS-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Calligraphic-Bold.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Calligraphic-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Fraktur-Bold.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Fraktur-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Main-Bold.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Main-Italic.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Main-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Math-BoldItalic.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Math-Italic.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Math-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_SansSerif-Bold.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_SansSerif-Italic.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_SansSerif-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Script-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Size1-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Size2-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Size3-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Size4-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Typewriter-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Vector-Bold.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Vector-Regular.woff',
+  MATHJAX + 'output/chtml/fonts/woff-v2/MathJax_Zero.woff',
+];
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const shell = await caches.open(SHELL_CACHE);
     await shell.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })));
+    try { await (await caches.open(VENDOR_CACHE)).addAll(VENDOR); } catch { /* math falls back to text until cached */ }
     try { await storeResearch(await fetch(RESEARCH, { cache: 'no-cache' })); } catch { /* offline install: data cached on first app fetch */ }
     await self.skipWaiting();
   })());
@@ -82,7 +127,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const inShell = url.pathname.startsWith('/app/') || url.pathname === '/assets/style.css';
+  // Versioned, immutable vendor files: cache first.
+  if (url.pathname.startsWith(MATHJAX)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(VENDOR_CACHE);
+      const hit = await cache.match(url.pathname);
+      if (hit) return hit;
+      const res = await fetch(req);
+      if (res.ok) event.waitUntil(cache.put(url.pathname, res.clone()));
+      return res;
+    })());
+    return;
+  }
+
+  if (url.pathname.startsWith('/api/')) return; // generation API: always network, never cached
+  const inShell = url.pathname.startsWith('/app/') || SHELL.includes(url.pathname);
   if (!inShell) return;
   event.respondWith((async () => {
     const cache = await caches.open(SHELL_CACHE);

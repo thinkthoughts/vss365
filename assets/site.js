@@ -2,19 +2,22 @@ const b=document.querySelector('#theme');function sync(){const d=document.docume
 // Shared navigation: also covers previously generated word pages.
 {const nav=document.querySelector("nav");if(nav&&!nav.querySelector('a[href="/short/"]')){const a=document.createElement("a");a.href="/short/";a.textContent="Short";nav.prepend(a)}}
 
-// Site-wide, on-demand MathJax. TeX remains readable if the CDN is unavailable.
+// Site-wide, on-demand MathJax. TeX remains readable if MathJax is unavailable.
 (()=>{
   let loading, queue=Promise.resolve();
   function load(){
     if(!loading){
       window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']],packages:{'[-]':['autoload','require']}},startup:{typeset:false}};
-      loading=new Promise((resolve,reject)=>{
+      // Self-hosted MathJax (works offline); the CDN remains a fallback.
+      const add=(src)=>new Promise((resolve,reject)=>{
         const script=document.createElement('script');
-        script.src='https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js';
+        script.src=src;
         script.onload=()=>window.MathJax.startup.promise.then(resolve,reject);
-        script.onerror=()=>reject(new Error('MathJax CDN unavailable'));
+        script.onerror=()=>{script.remove();reject(new Error('MathJax unavailable: '+src))};
         document.head.append(script);
       });
+      const config=window.MathJax;
+      loading=add('/assets/vendor/mathjax/3.2.2/tex-chtml.js').catch(()=>{window.MathJax=config;return add('https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js')});
     }
     return loading;
   }

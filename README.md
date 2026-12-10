@@ -16,3 +16,5 @@ Canonical daily word URLs use `https://vss365.now/research/<word>/`. Dated URLs 
 
 ## App (RLT-VSS-APP-001)
 An installable Progressive Web App lives at `/app/` (Today, Explore, Library, Saved). It reads `research.json` directly, so daily publishing needs no app rebuild. Its service worker is scoped to `/app/` and leaves the website's pages uncontrolled. Interactive models are declared in `app/models/specs/` and computed by trusted kernels. Run all checks with `sh scripts/test_all.sh`. Assessment, verification, deployment and native-readiness notes: `research/app-001/ASSESSMENT.md`.
+
+RLT-VSS-APP-002 adds AI research drafts in Explore (private to the reader's browser, never published automatically), a shared model library at `/assets/models/` used by both word pages and the app, self-hosted MathJax, and a Python generation API under `api/` (disabled by default). Deployment and editorial publishing: `research/app-002/README.md`.

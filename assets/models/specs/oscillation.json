@@ -1,0 +1,101 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "oscillation",
+  "version": "1.0.0",
+  "title": "Periodic motion",
+  "kernel": "oscillation@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "x(t) = A \\cos(2\\pi f t + \\varphi)",
+    "plain": "x(t) = A*cos(2*pi*f*t + phi)"
+  },
+  "parameters": [
+    {
+      "id": "t",
+      "symbol": "t",
+      "label": "Time t",
+      "unit": "s",
+      "integer": false,
+      "min": 0,
+      "max": 4,
+      "step": 0.01,
+      "default": 0.25,
+      "interactive": true
+    },
+    {
+      "id": "frequency",
+      "symbol": "f",
+      "label": "Frequency f",
+      "unit": "Hz",
+      "integer": false,
+      "min": 0.1,
+      "max": 5,
+      "step": 0.1,
+      "default": 1,
+      "interactive": true
+    },
+    {
+      "id": "amplitude",
+      "symbol": "A",
+      "label": "Amplitude A",
+      "unit": "units",
+      "integer": false,
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "default": 1,
+      "interactive": true
+    },
+    {
+      "id": "phaseDeg",
+      "symbol": "\\varphi",
+      "label": "Phase φ",
+      "unit": "°",
+      "integer": false,
+      "min": 0,
+      "max": 360,
+      "step": 1,
+      "default": 0,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "x",
+      "label": "Displacement x(t)",
+      "unit": "units",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "period",
+      "label": "Period T = 1/f",
+      "unit": "s",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "angularFrequency",
+      "label": "Angular frequency ω = 2πf",
+      "unit": "rad/s",
+      "scale": 1,
+      "digits": 3
+    }
+  ],
+  "plot": {
+    "x": "t",
+    "y": "x",
+    "from": 0,
+    "to": 4,
+    "samples": 201
+  },
+  "assumptions": [
+    "Simple harmonic motion: constant amplitude and frequency.",
+    "No damping or driving force."
+  ],
+  "limitations": [
+    "Real oscillators lose energy (damping) and may be nonlinear at large amplitude."
+  ],
+  "correspondence": []
+}

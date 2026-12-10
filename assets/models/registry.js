@@ -6,12 +6,13 @@
 import { KERNELS } from './kernels.js';
 
 export const SPEC_VERSION = 'vss.model-spec/1';
-export const RENDERERS = Object.freeze(['signal-noise', 'bent-path', 'attenuation', 'generic']);
+export const RENDERERS = Object.freeze(['signal-noise', 'bent-path', 'attenuation', 'plot', 'reflection', 'rotation', 'generic']);
 export const CLAIM_KINDS = Object.freeze(['convention', 'written-expression', 'proved-relationship', 'physical-record']);
 
 const ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
 const SEMVER = /^\d+\.\d+\.\d+$/;
-const TOP_KEYS = ['specVersion', 'id', 'version', 'title', 'kernel', 'renderer', 'claimKind', 'expression', 'parameters', 'outputs', 'assumptions', 'limitations', 'correspondence'];
+const TOP_KEYS = ['specVersion', 'id', 'version', 'title', 'kernel', 'renderer', 'claimKind', 'expression', 'parameters', 'outputs', 'plot', 'assumptions', 'limitations', 'correspondence'];
+const PLOT_KEYS = ['x', 'y', 'from', 'to', 'samples'];
 const PARAM_KEYS = ['id', 'symbol', 'label', 'unit', 'integer', 'min', 'max', 'step', 'default', 'interactive'];
 const OUTPUT_KEYS = ['id', 'label', 'unit', 'scale', 'digits'];
 const CORR_KEYS = ['recordId', 'word', 'path', 'mathTitle', 'legacyModelKey'];
@@ -85,22 +86,33 @@ export function validateModelSpec(spec) {
     if (c.legacyModelKey !== undefined && !(typeof c.legacyModelKey === 'string' && ID.test(c.legacyModelKey))) e.push(`${w}.legacyModelKey invalid`);
   });
 
-  // Kernel output check: every declared output must be produced by the kernel at defaults.
+  if (spec.plot !== undefined) {
+    const pl = spec.plot;
+    if (!isObj(pl)) e.push('plot must be an object');
+    else {
+      extraKeys(pl, PLOT_KEYS, 'plot', e);
+      const px = Array.isArray(spec.parameters) ? spec.parameters.find((p) => p.id === pl.x) : null;
+      if (!px) e.push('plot.x must name a parameter');
+      if (!Array.isArray(spec.outputs) || !spec.outputs.some((o) => o.id === pl.y)) e.push('plot.y must name an output');
+      if (![pl.from, pl.to].every(isNum) || !(pl.from < pl.to)) e.push('plot requires finite from < to');
+      else if (px && (pl.from < px.min || pl.to > px.max)) e.push('plot range must lie within the x parameter range');
+      if (!(Number.isInteger(pl.samples) && pl.samples >= 10 && pl.samples <= 400)) e.push('plot.samples must be an integer 10–400');
+    }
+  }
+
+  // Kernel contract: parameters match the kernel exactly; outputs are produced by it.
   if (e.length === 0) {
-    const out = KERNELS[spec.kernel](defaults(spec));
-    for (const o of spec.outputs) if (!isNum(out[o.id])) e.push(`output "${o.id}" is not produced by kernel ${spec.kernel}`);
-    const accepted = new Set(Object.keys(defaults(spec)));
-    const needed = KERNEL_PARAMS[spec.kernel] || [];
-    for (const n of needed) if (!accepted.has(n)) e.push(`kernel ${spec.kernel} requires parameter "${n}"`);
+    const k = KERNELS[spec.kernel];
+    const ids = spec.parameters.map((p) => p.id);
+    for (const n of k.params) if (!ids.includes(n)) e.push(`kernel ${spec.kernel} requires parameter "${n}"`);
+    for (const n of ids) if (!k.params.includes(n)) e.push(`kernel ${spec.kernel} has no parameter "${n}"`);
+    if (e.length === 0) {
+      const out = k.compute(defaults(spec));
+      for (const o of spec.outputs) if (!k.outputs.includes(o.id) || !isNum(out[o.id])) e.push(`output "${o.id}" is not produced by kernel ${spec.kernel}`);
+    }
   }
   return e;
 }
-
-const KERNEL_PARAMS = Object.freeze({
-  'signal-detection@1': ['sigma', 'n'],
-  'geometric-deviation@1': ['halfSpan', 'h'],
-  'exponential-attenuation@1': ['tau', 'incident'],
-});
 
 function defaults(spec) {
   return Object.fromEntries(spec.parameters.map((p) => [p.id, p.default]));
@@ -124,8 +136,7 @@ export function resolveParams(spec, given = {}) {
 
 export function formatOutput(o, value) {
   const text = (value * o.scale).toFixed(o.digits);
-  if (o.unit === '%') return text + '%';
-  if (o.unit === '×') return text + '×';
+  if (['%', '×', '°'].includes(o.unit)) return text + o.unit;
   return o.unit ? `${text} ${o.unit}` : text;
 }
 
@@ -152,8 +163,22 @@ export function createRegistry(specs) {
       const spec = byId.get(id) ?? byLegacy.get(id);
       if (!spec) throw new RangeError(`unknown model "${id}"`);
       const values = resolveParams(spec, params);
-      const raw = KERNELS[spec.kernel](values);
+      const raw = KERNELS[spec.kernel].compute(values);
       return Object.fromEntries(spec.outputs.map((o) => [o.id, raw[o.id]]));
+    },
+    /** Sample the declared plot: [[x, y], ...] with other parameters held at `params`. */
+    sample(id, params = {}) {
+      const spec = byId.get(id) ?? byLegacy.get(id);
+      if (!spec?.plot) return [];
+      const base = resolveParams(spec, params);
+      const { x, y, from, to, samples } = spec.plot;
+      const pts = [];
+      for (let i = 0; i < samples; i++) {
+        const xv = from + ((to - from) * i) / (samples - 1);
+        const v = KERNELS[spec.kernel].compute({ ...base, [x]: xv })[y];
+        if (Number.isFinite(v)) pts.push([xv, v]);
+      }
+      return pts;
     },
   };
 }

@@ -1,0 +1,83 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "exponential-change",
+  "version": "1.0.0",
+  "title": "Exponential growth and decay",
+  "kernel": "exponential-change@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "N(t) = N_0\\, e^{k t}",
+    "plain": "N(t) = N0 * exp(k*t)"
+  },
+  "parameters": [
+    {
+      "id": "t",
+      "symbol": "t",
+      "label": "Time t",
+      "unit": "time units",
+      "integer": false,
+      "min": 0,
+      "max": 20,
+      "step": 0.1,
+      "default": 5,
+      "interactive": true
+    },
+    {
+      "id": "k",
+      "symbol": "k",
+      "label": "Rate constant k (negative for decay)",
+      "unit": "per time unit",
+      "integer": false,
+      "min": -1,
+      "max": 1,
+      "step": 0.01,
+      "default": -0.2,
+      "interactive": true
+    },
+    {
+      "id": "n0",
+      "symbol": "N_0",
+      "label": "Initial amount N₀",
+      "unit": "amount",
+      "integer": false,
+      "min": 0,
+      "max": 1000,
+      "step": 1,
+      "default": 100,
+      "interactive": false
+    }
+  ],
+  "outputs": [
+    {
+      "id": "n",
+      "label": "Amount N(t)",
+      "unit": "amount",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "ratio",
+      "label": "Ratio N(t)/N₀",
+      "unit": "×",
+      "scale": 1,
+      "digits": 4
+    }
+  ],
+  "plot": {
+    "x": "t",
+    "y": "n",
+    "from": 0,
+    "to": 20,
+    "samples": 81
+  },
+  "assumptions": [
+    "The rate of change is proportional to the current amount.",
+    "k stays constant over the interval."
+  ],
+  "limitations": [
+    "Real growth meets limits (resources, saturation); real decay can have several components.",
+    "Discrete or stochastic processes depart from the continuous curve at small amounts."
+  ],
+  "correspondence": []
+}

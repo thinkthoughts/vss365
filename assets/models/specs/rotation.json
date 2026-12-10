@@ -1,0 +1,81 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "rotation",
+  "version": "1.0.0",
+  "title": "Rotation about the origin",
+  "kernel": "rotation@1",
+  "renderer": "rotation",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "\\begin{pmatrix}x'\\\\y'\\end{pmatrix} = \\begin{pmatrix}\\cos\\theta & -\\sin\\theta\\\\ \\sin\\theta & \\cos\\theta\\end{pmatrix}\\begin{pmatrix}x_0\\\\y_0\\end{pmatrix}",
+    "plain": "x' = x0 cos(theta) - y0 sin(theta); y' = x0 sin(theta) + y0 cos(theta)"
+  },
+  "parameters": [
+    {
+      "id": "angleDeg",
+      "symbol": "\\theta",
+      "label": "Rotation angle θ",
+      "unit": "°",
+      "integer": false,
+      "min": -360,
+      "max": 360,
+      "step": 1,
+      "default": 45,
+      "interactive": true
+    },
+    {
+      "id": "x0",
+      "symbol": "x_0",
+      "label": "Starting x₀",
+      "unit": null,
+      "integer": false,
+      "min": -5,
+      "max": 5,
+      "step": 0.1,
+      "default": 3,
+      "interactive": false
+    },
+    {
+      "id": "y0",
+      "symbol": "y_0",
+      "label": "Starting y₀",
+      "unit": null,
+      "integer": false,
+      "min": -5,
+      "max": 5,
+      "step": 0.1,
+      "default": 0,
+      "interactive": false
+    }
+  ],
+  "outputs": [
+    {
+      "id": "x",
+      "label": "Rotated x′",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "y",
+      "label": "Rotated y′",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "radius",
+      "label": "Distance from origin (unchanged)",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    }
+  ],
+  "assumptions": [
+    "Rotation in a Euclidean plane about the origin; counterclockwise for positive θ."
+  ],
+  "limitations": [
+    "Illustrates geometry only; physical rotation also involves dynamics (torque, inertia)."
+  ],
+  "correspondence": []
+}

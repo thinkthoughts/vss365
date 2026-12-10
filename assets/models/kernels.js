@@ -1,0 +1,87 @@
+// vss365 shared mathematical model library — the one authoritative implementation
+// of each calculation, used by the website (/assets/research.js) and the app.
+//
+// A kernel is a pure function of validated numeric parameters. Model
+// specifications (JSON data in ./specs/) select a kernel by identifier and can
+// carry no code. To add a model: add a kernel here, add a spec JSON, list it
+// in specs/index.json, and add numerical tests in tests/app/models.test.mjs.
+
+const DEG = Math.PI / 180;
+
+/** Error function, Abramowitz & Stegun 7.1.26 (|error| < 1.5e-7). */
+export function erf(x) {
+  const s = Math.sign(x), a = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * a);
+  const y = 1 - ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-a * a);
+  return s * y;
+}
+
+const kernel = (params, outputs, compute) => Object.freeze({ params: Object.freeze(params), outputs: Object.freeze(outputs), compute });
+
+export const KERNELS = Object.freeze({
+  // #glimmer — standard error of the mean of n independent measurements.
+  'signal-detection@1': kernel(['sigma', 'n'], ['standardError', 'relativeNoise', 'snrGain'], ({ sigma, n }) => {
+    const root = Math.sqrt(n);
+    return { standardError: sigma / root, relativeNoise: 1 / root, snrGain: root };
+  }),
+
+  // #crooked — two-segment path A=(0,0) → P=(a,h) → B=(2a,0).
+  'geometric-deviation@1': kernel(['halfSpan', 'h'], ['straight', 'length', 'additional', 'relativeIncrease'], ({ halfSpan, h }) => {
+    const straight = 2 * halfSpan;
+    const length = 2 * Math.hypot(halfSpan, h);
+    return { straight, length, additional: length - straight, relativeIncrease: length / straight - 1 };
+  }),
+
+  // #veil — idealized Beer–Lambert direct-beam transmission.
+  'exponential-attenuation@1': kernel(['tau', 'incident'], ['transmission', 'removed', 'transmitted'], ({ tau, incident }) => {
+    const transmission = Math.exp(-tau);
+    return { transmission, removed: 1 - transmission, transmitted: incident * transmission };
+  }),
+
+  // y = m x + b
+  'linear-relationship@1': kernel(['m', 'b', 'x'], ['y', 'slope'], ({ m, b, x }) => ({ y: m * x + b, slope: m })),
+
+  // N(t) = N0 e^{k t}; growth for k > 0, decay for k < 0.
+  'exponential-change@1': kernel(['n0', 'k', 't'], ['n', 'ratio'], ({ n0, k, t }) => {
+    const ratio = Math.exp(k * t);
+    return { n: n0 * ratio, ratio };
+  }),
+
+  // x(t) = A cos(2π f t + φ)
+  'oscillation@1': kernel(['amplitude', 'frequency', 'phaseDeg', 't'], ['x', 'period', 'angularFrequency'], ({ amplitude, frequency, phaseDeg, t }) => ({
+    x: amplitude * Math.cos(2 * Math.PI * frequency * t + phaseDeg * DEG),
+    period: 1 / frequency,
+    angularFrequency: 2 * Math.PI * frequency,
+  })),
+
+  // Normal distribution N(μ, σ²)
+  'normal-distribution@1': kernel(['mu', 'sigma', 'x'], ['density', 'cumulative', 'z'], ({ mu, sigma, x }) => {
+    const z = (x - mu) / sigma;
+    return { density: Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI)), cumulative: 0.5 * (1 + erf(z / Math.SQRT2)), z };
+  }),
+
+  // Law of reflection, angles from the surface normal.
+  'reflection@1': kernel(['incidenceDeg'], ['reflectionDeg', 'deviationDeg'], ({ incidenceDeg }) => ({
+    reflectionDeg: incidenceDeg,
+    deviationDeg: 180 - 2 * incidenceDeg,
+  })),
+
+  // I = P / (4π r²), isotropic point source.
+  'inverse-square@1': kernel(['power', 'r'], ['intensity', 'relativeToUnit'], ({ power, r }) => ({
+    intensity: power / (4 * Math.PI * r * r),
+    relativeToUnit: 1 / (r * r),
+  })),
+
+  // a : b scaled by s keeps the ratio a/b.
+  'ratio-scaling@1': kernel(['a', 'b', 'scale'], ['scaledA', 'scaledB', 'ratio'], ({ a, b, scale }) => ({
+    scaledA: a * scale,
+    scaledB: b * scale,
+    ratio: a / b,
+  })),
+
+  // Rotation of (x0, y0) about the origin by θ.
+  'rotation@1': kernel(['x0', 'y0', 'angleDeg'], ['x', 'y', 'radius'], ({ x0, y0, angleDeg }) => {
+    const c = Math.cos(angleDeg * DEG), s = Math.sin(angleDeg * DEG);
+    return { x: x0 * c - y0 * s, y: x0 * s + y0 * c, radius: Math.hypot(x0, y0) };
+  }),
+});

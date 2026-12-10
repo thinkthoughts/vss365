@@ -1,0 +1,83 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "linear-relationship",
+  "version": "1.0.0",
+  "title": "Linear relationship",
+  "kernel": "linear-relationship@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "y = m x + b",
+    "plain": "y = m*x + b"
+  },
+  "parameters": [
+    {
+      "id": "x",
+      "symbol": "x",
+      "label": "Input x",
+      "unit": null,
+      "integer": false,
+      "min": -10,
+      "max": 10,
+      "step": 0.1,
+      "default": 2,
+      "interactive": true
+    },
+    {
+      "id": "m",
+      "symbol": "m",
+      "label": "Slope m",
+      "unit": null,
+      "integer": false,
+      "min": -5,
+      "max": 5,
+      "step": 0.1,
+      "default": 1.5,
+      "interactive": true
+    },
+    {
+      "id": "b",
+      "symbol": "b",
+      "label": "Intercept b",
+      "unit": null,
+      "integer": false,
+      "min": -10,
+      "max": 10,
+      "step": 0.1,
+      "default": 1,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "y",
+      "label": "Output y",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "slope",
+      "label": "Change in y per unit x",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "plot": {
+    "x": "x",
+    "y": "y",
+    "from": -10,
+    "to": 10,
+    "samples": 41
+  },
+  "assumptions": [
+    "The relationship is exactly linear over the shown range.",
+    "x and y share consistent units."
+  ],
+  "limitations": [
+    "Many physical relationships are only approximately linear, and only over limited ranges.",
+    "A linear fit to data is a separate statistical claim requiring measurements."
+  ],
+  "correspondence": []
+}

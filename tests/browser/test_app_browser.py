@@ -5,9 +5,24 @@ Run from the repository root:
 Optional: AXE_PATH=/path/to/axe.min.js enables accessibility scans (axe-core).
 Skips cleanly when Playwright or its Chromium build is unavailable.
 """
-import copy, functools, http.server, json, os, pathlib, re, threading, unittest
+import copy, functools, http.server, io, json, os, pathlib, re, sys, tempfile, threading, unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "api"))
+from vss_api.app import Api  # noqa: E402
+from vss_api.config import Config  # noqa: E402
+
+STATE = tempfile.TemporaryDirectory()
+API = {"app": None}
+
+
+def use_api(**settings):
+    """Swap the in-process API (mock provider; no network, no cost)."""
+    cfg = dict(mode="mock", state_dir=pathlib.Path(tempfile.mkdtemp(dir=STATE.name)), rate_per_minute=1000,
+               client_daily_limit=1000, daily_request_budget=1000, provider_timeout=5.0)
+    cfg.update(settings)
+    API["app"] = Api(Config(**cfg))
+    return API["app"]
 RECORDS = json.loads((ROOT / "research.json").read_text())
 AXE = os.environ.get("AXE_PATH", "/tmp/axe/node_modules/axe-core/axe.min.js")
 
@@ -49,7 +64,31 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
+    def _api(self):
+        length = int(self.headers.get("Content-Length") or 0)
+        body = self.rfile.read(length) if length else b""
+        env = {"REQUEST_METHOD": self.command, "PATH_INFO": self.path.split("?")[0], "CONTENT_TYPE": self.headers.get("Content-Type", ""),
+               "CONTENT_LENGTH": str(length), "wsgi.input": io.BytesIO(body), "REMOTE_ADDR": self.client_address[0],
+               "HTTP_AUTHORIZATION": self.headers.get("Authorization", "")}
+        cap = {}
+        data = b"".join(API["app"](env, lambda st, h: cap.update(st=st, h=h)))
+        self.send_response(int(cap["st"].split()[0]))
+        for k, v in cap["h"]:
+            self.send_header(k, v)
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass  # client went away (e.g. cancelled generation)
+
+    def do_POST(self):
+        if self.path.startswith("/api/"):
+            return self._api()
+        self.send_error(405)
+
     def do_GET(self):
+        if self.path.startswith("/api/") and not OVERRIDES.get(self.path.split("?")[0]):
+            return self._api()
         o = OVERRIDES.get(self.path.split("?")[0])
         if o:
             status, ctype, body = o
@@ -91,6 +130,7 @@ class AppBrowser(unittest.TestCase):
 
     def setUp(self):
         OVERRIDES.clear()
+        use_api()
         self.errors = []
 
     def page(self, width=390, height=844, **kw):
@@ -133,7 +173,14 @@ class AppBrowser(unittest.TestCase):
         self.assertEqual(pg.locator("#library-records .tile").count(), sum(r["subject"] == "Language" for r in RECORDS))
         pg.goto(self.base + "/research/crooked/")
         pg.wait_for_selector("#word-record input[type=range]")
-        self.assertIn("16.62%", pg.inner_text("#word-record"))
+        pg.wait_for_function("document.querySelector('#word-record').textContent.includes('16.62%')")
+        # Shared kernels drive all three published models with unchanged output.
+        pg.goto(self.base + "/research/glimmer/")
+        pg.wait_for_function("document.querySelector('#word-record').textContent.includes('Relative noise: 25.0% · SNR improvement: 4.00×')")
+        pg.goto(self.base + "/research/veil/")
+        pg.wait_for_function("document.querySelector('#word-record').textContent.includes('Transmitted light: 36.79% · Removed from direct beam: 63.21%')")
+        pg.eval_on_selector("#word-record input[type=range]", "e=>{e.value='5';e.dispatchEvent(new Event('input'))}")
+        self.assertIn("Transmitted light: 0.67%", pg.inner_text("#word-record"))
         pg.goto(self.base + "/research/2026-12-09-veil/")
         pg.wait_for_url("**/research/veil/")
 
@@ -207,8 +254,10 @@ class AppBrowser(unittest.TestCase):
         pg.wait_for_selector('[data-state="not-published"]')
         text = pg.inner_text("#view")
         self.assertIn("#lantern is not yet published", text)
-        self.assertNotRegex(text.lower(), r"generat(ed|ing)\b(?! word exploration)")
+        # Nothing is generated until the reader asks: no draft badge, no model, a button to request one.
+        self.assertEqual(pg.locator('[data-badge="draft"]').count(), 0)
         self.assertEqual(pg.locator(".model").count(), 0)
+        pg.wait_for_selector("#generate-draft")
         pg.goto(self.base + "/app/#/explore")
         pg.fill("#lookup-word", "crooked")
         pg.press("#lookup-word", "Enter")
@@ -248,6 +297,7 @@ class AppBrowser(unittest.TestCase):
         self.open_app(pg)
         self.wait_controlled(pg)
         pg.wait_for_function("caches.open('vss-app-data-v1').then(c=>c.match('/research.json')).then(Boolean)")
+        pg.wait_for_function("caches.open('vss-app-vendor-mathjax-3.2.2').then(c=>c.match('/assets/vendor/mathjax/3.2.2/tex-chtml.js')).then(Boolean)", timeout=20000)
         pg.evaluate("localStorage.removeItem('vss-app-research-snapshot-v1')")  # isolate the service-worker path
         ctx.set_offline(True)
         pg.reload()
@@ -259,6 +309,7 @@ class AppBrowser(unittest.TestCase):
         pg.goto(self.base + "/app/#/word/crooked")
         pg.wait_for_selector('[data-model="geometric-deviation"]')
         self.assertEqual(self.output(pg, "geometric-deviation", "length"), "11.66 units")
+        pg.wait_for_selector("#view mjx-container", timeout=15000)  # self-hosted MathJax renders offline
         ctx.set_offline(False)
         pg.click("#refresh")
         pg.wait_for_function("document.querySelector('#status').textContent.includes('updated')")
@@ -280,11 +331,11 @@ class AppBrowser(unittest.TestCase):
         _, pg = self.page()
         self.open_app(pg)
         self.wait_controlled(pg)
-        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-001-v1'))")
-        sw = (ROOT / "app/sw.js").read_text().replace("'app-001-v1'", "'app-001-v2'")
+        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-002-v1'))")
+        sw = (ROOT / "app/sw.js").read_text().replace("'app-002-v1'", "'app-002-v2'")
         OVERRIDES.set("/app/sw.js", sw, ctype="text/javascript")
         pg.evaluate("navigator.serviceWorker.getRegistration('/app/').then(r=>r.update())")
-        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-001-v2') && !k.includes('vss-app-shell-app-001-v1'))", timeout=15000)
+        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-002-v2') && !k.includes('vss-app-shell-app-002-v1'))", timeout=15000)
         self.assertIn("vss-app-data-v1", pg.evaluate("caches.keys()"))  # research cache survives app updates
 
     # ---------- malformed / unavailable data ----------
@@ -365,6 +416,208 @@ class AppBrowser(unittest.TestCase):
         self.assertIn('"scope": "/app/"', manifest["data"])
         errors = cdp.send("Page.getInstallabilityErrors")["installabilityErrors"]
         self.assertEqual(errors, [], errors)
+
+    # ---------- RLT-VSS-APP-002: generation, drafts, persistence ----------
+    def generate(self, pg, word, expect_draft=True):
+        pg.goto(self.base + f"/app/#/word/{word}")
+        pg.wait_for_selector("#generate-draft")
+        pg.click("#generate-draft")
+        if expect_draft:
+            pg.wait_for_url("**/#/draft/**")
+            pg.wait_for_selector("#view h1")
+            return pg.url.split("#/draft/")[1]
+        pg.wait_for_selector('[data-state="error"]')
+        return None
+
+    def draft_count(self, pg):
+        return pg.evaluate("window.vssApp.state.drafts.list().then(l=>l.length)")
+
+    def test_generate_save_export_delete_draft(self):
+        _, pg = self.page()
+        cdn = []
+        pg.route("**/cdn.jsdelivr.net/**", lambda r: (cdn.append(r.request.url), r.abort()))
+        self.open_app(pg, "#/explore")
+        pg.fill("#lookup-word", "Ripple")
+        pg.press("#lookup-word", "Enter")
+        pg.wait_for_selector('[data-state="not-published"]')
+        pg.click("#generate-draft")
+        pg.wait_for_url("**/#/draft/**")
+        pg.wait_for_selector('[data-model="oscillation"]')
+        badges = pg.eval_on_selector_all("#view > .badges [data-badge]", "e=>e.map(x=>x.dataset.badge)")
+        self.assertEqual(badges, ["draft", "mock", "unreviewed"])
+        self.assertNotIn("published", badges)
+        self.assertEqual(pg.inner_text("#view h1"), "#ripple")
+        self.assertEqual(self.output(pg, "oscillation", "period"), "0.500 s")  # frequency 2 Hz from the draft
+        self.assertEqual(pg.locator('.math [data-badge="unverified"]').count(), 1)
+        self.assertEqual(pg.locator('[data-badge="verified"]').count(), 0)
+        pg.wait_for_selector(".math mjx-container", timeout=15000)
+        self.assertEqual(cdn, [], "MathJax must load from the self-hosted copy")
+        self.assertIn("Proposed measurements", pg.inner_text("#view"))
+        self.assertNotIn("example.com", pg.inner_text("#view"))
+        # Save → listed in Saved, persists across reload (IndexedDB).
+        pg.click('button[aria-label^="Save the #ripple draft"]')
+        pg.wait_for_selector('#view > .badges [data-badge="saved"]')
+        pg.reload()
+        self.open_app(pg, "#/saved")
+        pg.wait_for_selector('[data-list="drafts"] h3')
+        self.assertEqual(pg.inner_text('[data-list="drafts"] h3'), "#ripple")
+        pg.click('[data-list="drafts"] h3 a')
+        pg.wait_for_selector('[data-model="oscillation"]')
+        # Export
+        with pg.expect_download() as dl:
+            pg.click("text=Export JSON")
+        exported = json.loads(pathlib.Path(dl.value.path()).read_text())
+        self.assertEqual((exported["contract"], exported["word"], exported["review"]["status"]), ("vss.word-exploration/1", "ripple", "draft"))
+        self.assertTrue(dl.value.suggested_filename.startswith("vss365-draft-ripple-"))
+        # Delete needs confirmation.
+        pg.click("text=Delete")
+        self.assertEqual(self.draft_count(pg), 1)
+        pg.click("text=Confirm delete")
+        pg.wait_for_url("**/#/explore")
+        self.assertEqual(self.draft_count(pg), 0)
+
+    def test_progress_is_shown_and_cancel_creates_nothing(self):
+        _, pg = self.page()
+        self.open_app(pg, "#/word/mock-slow")
+        pg.click("#generate-draft")
+        pg.wait_for_selector('[data-state="generating"] progress')
+        self.assertIn("Generating a research draft for #mock-slow", pg.inner_text('[data-state="generating"]'))
+        pg.click('[data-state="generating"] button')
+        pg.wait_for_selector('[data-state="error"][data-code="aborted"]')
+        self.assertEqual(self.draft_count(pg), 0)
+        pg.click("#generate-draft")
+        pg.wait_for_url("**/#/draft/**", timeout=15000)
+
+    def test_previous_drafts_are_listed_and_repeat_requests_are_new_drafts(self):
+        _, pg = self.page()
+        self.open_app(pg)
+        first = self.generate(pg, "decay")
+        pg.goto(self.base + "/app/#/word/decay")
+        pg.wait_for_selector("#generate-draft")
+        self.assertEqual(pg.inner_text("#generate-draft"), "Generate a new draft")
+        self.assertIn("Your drafts for #decay", pg.inner_text("#generate"))
+        second = self.generate(pg, "decay")
+        self.assertNotEqual(first, second)  # "fresh" request bypasses the server cache
+        pg.goto(self.base + "/app/#/explore")
+        pg.wait_for_selector('[data-list="drafts"]')
+        self.assertEqual(pg.locator('[data-list="drafts"] h3').count(), 2)
+
+    def test_published_research_is_offered_first(self):
+        _, pg = self.page()
+        self.open_app(pg, "#/word/veil")
+        self.assertEqual(pg.eval_on_selector_all("#view > .badges [data-badge]", "e=>e.map(x=>x.dataset.badge)"), ["published"])
+        pg.wait_for_selector("#generate-draft")
+        self.assertIn("AI research draft", pg.inner_text("#generate h2"))
+        draft = self.generate(pg, "veil")
+        self.assertTrue(draft)
+        self.assertIn("Published research exists for this word", pg.inner_text("#view"))
+
+    def test_words_with_distinct_models_and_without_mathematics(self):
+        _, pg = self.page()
+        self.open_app(pg)
+        for word, model in [("mirror", "reflection"), ("lantern", "inverse-square"), ("chance", "normal-distribution"), ("orbit", "rotation")]:
+            self.generate(pg, word)
+            pg.wait_for_selector(f'[data-model="{model}"]')
+        for word in ["kindness", "whisper"]:
+            self.generate(pg, word)
+            self.assertEqual(pg.locator(".model").count(), 0)
+            self.assertIn("No meaningful mathematical relationship", pg.inner_text("#view"))
+
+    def test_unsupported_model_is_shown_without_an_interactive_panel(self):
+        _, pg = self.page()
+        self.open_app(pg)
+        self.generate(pg, "mock-unsupported")
+        self.assertEqual(pg.locator(".model").count(), 0)
+        text = pg.inner_text("#view")
+        self.assertIn("No supported interactive model", text)
+        self.assertIn("mind-reader", text)
+
+    def test_api_failures_never_display_a_draft(self):
+        _, pg = self.page()
+        self.open_app(pg)
+        for word, code in [("mock-timeout", "upstream_timeout"), ("mock-error", "upstream_error"), ("mock-garbage", "invalid_response")]:
+            self.generate(pg, word, expect_draft=False)
+            self.assertEqual(pg.get_attribute('[data-state="error"]', "data-code"), code)
+            self.assertIn("No draft was created", pg.inner_text('[data-state="error"]'))
+            self.assertIn(f"#/word/{word}", pg.url)
+        self.assertEqual(self.draft_count(pg), 0)
+
+    def test_browser_rejects_an_invalid_document_even_with_http_200(self):
+        _, pg = self.page()
+        doc = json.loads((ROOT / "app/examples/word-exploration.generated-ripple.json").read_text())
+        doc["script"] = "<img src=x onerror=alert(1)>"
+        pg.route("**/api/generate", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"requestId": "evil1", "cached": False, "document": doc})))
+        self.open_app(pg)
+        self.generate(pg, "ripple", expect_draft=False)
+        self.assertEqual(pg.get_attribute('[data-state="error"]', "data-code"), "invalid")
+        self.assertEqual(self.draft_count(pg), 0)
+
+    def test_disabled_and_unavailable_service_states(self):
+        _, pg = self.page()
+        use_api(mode="disabled")
+        self.open_app(pg, "#/word/lantern")
+        pg.wait_for_selector('[data-state="disabled"]')
+        self.assertEqual(pg.locator("#generate-draft").count(), 0)
+        OVERRIDES.set("/api/health", "<html>404</html>", status=404, ctype="text/html")
+        pg.evaluate("window.vssApp.state.healthAt = 0")
+        pg.goto(self.base + "/app/#/word/hope")
+        pg.wait_for_selector('[data-state="unavailable"]')
+
+    def test_access_codes_and_rate_limits(self):
+        _, pg = self.page()
+        use_api(access_codes=("reader-code",), rate_per_minute=2)
+        self.open_app(pg, "#/word/slope")
+        pg.wait_for_selector("#access-code")
+        pg.fill("#access-code", "wrong-code")
+        pg.click("text=Use code")
+        pg.click("#generate-draft")
+        pg.wait_for_selector('[data-state="error"]')
+        self.assertEqual(pg.get_attribute('[data-state="error"]', "data-code"), "access_denied")
+        pg.wait_for_selector("#access-code")  # wrong code forgotten; form offered again
+        pg.fill("#access-code", "reader-code")
+        pg.click("text=Use code")
+        pg.click("#generate-draft")
+        pg.wait_for_url("**/#/draft/**")
+        self.generate(pg, "recipe")
+        self.generate(pg, "bloom", expect_draft=False)
+        self.assertEqual(pg.get_attribute('[data-state="error"]', "data-code"), "rate_limited")
+        self.assertIn("Try again in about", pg.inner_text('[data-state="error"]'))
+
+    def test_saved_drafts_are_readable_offline(self):
+        ctx, pg = self.page()
+        self.open_app(pg)
+        self.wait_controlled(pg)
+        pg.wait_for_function("caches.open('vss-app-vendor-mathjax-3.2.2').then(c=>c.match('/assets/vendor/mathjax/3.2.2/tex-chtml.js')).then(Boolean)", timeout=20000)
+        draft = self.generate(pg, "lantern")
+        pg.click('button[aria-label^="Save the #lantern draft"]')
+        ctx.set_offline(True)
+        pg.reload()
+        self.open_app(pg, f"#/draft/{draft}")
+        pg.wait_for_selector('[data-model="inverse-square"]')
+        pg.wait_for_selector(".math mjx-container", timeout=15000)
+        pg.goto(self.base + "/app/#/word/hope")
+        pg.wait_for_selector('[data-state="offline"]')
+        ctx.set_offline(False)
+
+    def test_draft_view_layout_and_accessibility(self):
+        _, pg = self.page(320, 640)
+        self.open_app(pg)
+        draft = self.generate(pg, "ripple")
+        pg.wait_for_selector(".math mjx-container", timeout=15000)
+        pg.wait_for_timeout(300)
+        self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth - window.innerWidth"), 0)
+        if os.path.exists(AXE):
+            axe = pathlib.Path(AXE).read_text()
+            for theme in ["light", "dark"]:
+                pg.evaluate(f"localStorage.setItem('vss-theme','{theme}')")
+                for route in [f"#/draft/{draft}", "#/word/hope", "#/saved", "#/explore"]:
+                    pg.goto(self.base + "/app/" + route)
+                    pg.reload()
+                    pg.wait_for_selector("#view h1")
+                    pg.wait_for_timeout(300)
+                    pg.add_script_tag(content=axe)
+                    result = pg.evaluate("axe.run(document,{resultTypes:['violations']}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,t:v.nodes[0].target})))")
+                    self.assertEqual([v for v in result if v["impact"] in ("serious", "critical")], [], f"{theme} {route}")
 
 
 if __name__ == "__main__":

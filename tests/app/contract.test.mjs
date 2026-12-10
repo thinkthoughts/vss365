@@ -3,14 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validateWordExploration, validateAgainstSchema } from '../../app/lib/contract.js';
-import { createRegistry } from '../../app/models/registry.js';
+import { createRegistry } from '../../assets/models/registry.js';
 
 const root = new URL('../../', import.meta.url);
 const read = (p) => JSON.parse(readFileSync(new URL(p, root), 'utf8'));
 const schema = read('app/schemas/word-exploration.v1.schema.json');
 const veil = read('app/examples/word-exploration.veil.json');
 const template = read('app/examples/word-exploration.unpublished-template.json');
-const registry = createRegistry(read('app/models/specs/index.json').specs.map((f) => read('app/models/specs/' + f)));
+const registry = createRegistry(read('assets/models/specs/index.json').specs.map((f) => read('assets/models/specs/' + f)));
 const check = (doc) => validateWordExploration(doc, schema, { registry });
 const mutate = (doc, fn) => { const d = structuredClone(doc); fn(d); return d; };
 
@@ -70,4 +70,27 @@ test('schema subset validator handles oneOf, $ref and types', () => {
   assert.deepEqual(validateAgainstSchema({ a: 3 }, s), []);
   assert.ok(validateAgainstSchema({ a: 'x' }, s).length);
   assert.ok(validateAgainstSchema({ b: 1 }, s).length);
+});
+
+test('mock-generated drafts from the Python API validate in the browser validator', () => {
+  for (const w of ['ripple', 'kindness']) {
+    const d = read(`app/examples/word-exploration.generated-${w}.json`);
+    assert.deepEqual(check(d), [], w);
+    assert.equal(d.generation.method, 'ai-generated');
+  }
+  assert.equal(read('app/examples/word-exploration.generated-ripple.json').mathematics[0].model.id, 'oscillation');
+  assert.deepEqual(read('app/examples/word-exploration.generated-kindness.json').mathematics, []);
+});
+
+test('AI drafts may not claim checked references, verified mathematics, physical records or checked pronunciation', () => {
+  const g = read('app/examples/word-exploration.generated-ripple.json');
+  const bad = {
+    'checked reference': (d) => { d.etymology.references[0].reviewStatus = 'checked'; },
+    'verified math': (d) => { d.mathematics[0].verification = { status: 'numerically-checked', evidence: [{ kind: 'numerical-test', reference: 'https://x.test' }] }; },
+    'proved relationship': (d) => { d.mathematics[0].claimKind = 'proved-relationship'; },
+    'physical record': (d) => { d.observations = [{ text: 'x', claimKind: 'physical-record', evidence: [{ title: 't', url: 'https://x.test', reviewStatus: 'suggested' }] }]; },
+    'checked pronunciation': (d) => { d.pronunciation = { ipa: '/x/', status: 'checked' }; },
+    'published draft': (d) => { d.publication = { state: 'published', recordId: 'X', url: 'https://vss365.now/research/ripple/' }; },
+  };
+  for (const [name, fn] of Object.entries(bad)) assert.ok(check(mutate(g, fn)).length > 0, name);
 });

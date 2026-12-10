@@ -1,0 +1,89 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "normal-distribution",
+  "version": "1.0.0",
+  "title": "Normal distribution",
+  "kernel": "normal-distribution@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "f(x) = \\frac{1}{\\sigma\\sqrt{2\\pi}}\\, e^{-\\frac{(x-\\mu)^2}{2\\sigma^2}}",
+    "plain": "f(x) = exp(-(x-mu)^2/(2 sigma^2)) / (sigma sqrt(2 pi))"
+  },
+  "parameters": [
+    {
+      "id": "x",
+      "symbol": "x",
+      "label": "Value x",
+      "unit": null,
+      "integer": false,
+      "min": -10,
+      "max": 10,
+      "step": 0.1,
+      "default": 1,
+      "interactive": true
+    },
+    {
+      "id": "mu",
+      "symbol": "\\mu",
+      "label": "Mean μ",
+      "unit": null,
+      "integer": false,
+      "min": -5,
+      "max": 5,
+      "step": 0.1,
+      "default": 0,
+      "interactive": true
+    },
+    {
+      "id": "sigma",
+      "symbol": "\\sigma",
+      "label": "Standard deviation σ",
+      "unit": null,
+      "integer": false,
+      "min": 0.2,
+      "max": 5,
+      "step": 0.1,
+      "default": 1,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "density",
+      "label": "Probability density f(x)",
+      "unit": null,
+      "scale": 1,
+      "digits": 4
+    },
+    {
+      "id": "cumulative",
+      "label": "Probability P(X ≤ x)",
+      "unit": "%",
+      "scale": 100,
+      "digits": 2
+    },
+    {
+      "id": "z",
+      "label": "Standard score z",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "plot": {
+    "x": "x",
+    "y": "density",
+    "from": -10,
+    "to": 10,
+    "samples": 161
+  },
+  "assumptions": [
+    "Values follow a normal distribution with the given mean and standard deviation.",
+    "Cumulative probability computed with an approximation accurate to about 1.5×10⁻⁷."
+  ],
+  "limitations": [
+    "Real data are often skewed or heavy-tailed; normality is a modelling assumption to check against measurements."
+  ],
+  "correspondence": []
+}

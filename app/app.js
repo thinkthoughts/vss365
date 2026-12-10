@@ -4,10 +4,13 @@
 import { words, latest, findWord, otherResearch, sortWords, pathOf, search, parseWordInput, newPublications } from './lib/records.js';
 import { loadResearch, freshness } from './lib/data.js';
 import { createSavedStore } from './lib/saved.js';
-import { loadRegistry } from './models/registry.js';
-import { renderModel } from './models/render.js';
+import { loadRegistry } from '../assets/models/registry.js';
+import { renderModel } from '../assets/models/render.js';
+import { openDraftStore, createMemoryDraftStore } from './lib/drafts.js';
+import { checkHealth, requestDraft } from './lib/generate.js';
+import { renderDraft, badge } from './draft-view.js';
 
-export const APP_VERSION = '0.1.0';
+export const APP_VERSION = '0.2.0';
 const SEEN_KEY = 'vss-app-seen-ids-v1';
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
@@ -15,7 +18,11 @@ const statusLine = $('#status');
 const store = (() => { try { return window.localStorage; } catch { return null; } })();
 const saved = createSavedStore(store);
 
-const state = { result: null, registry: null, fresh: [], libraryOrder: 'chronological', query: '', lookup: null, loading: false, firstRender: true };
+const state = { result: null, registry: null, fresh: [], libraryOrder: 'chronological', query: '', lookup: null, loading: false, firstRender: true,
+  drafts: createMemoryDraftStore(), schema: null, health: null, healthAt: 0, generating: null, routeToken: 0 };
+const CODE_KEY = 'vss-app-access-code';
+const getCode = () => { try { return store?.getItem(CODE_KEY) || ''; } catch { return ''; } };
+const setCode = (c) => { try { if (c) store?.setItem(CODE_KEY, c); else store?.removeItem(CODE_KEY); } catch { /* ignore */ } };
 
 // ---------- DOM helpers ----------
 function el(tag, text, cls) {
@@ -52,6 +59,8 @@ themeButton.addEventListener('click', () => {
 syncTheme();
 
 // ---------- MathJax (same CDN build and delimiters as /assets/site.js) ----------
+const MATHJAX_LOCAL = '/assets/vendor/mathjax/3.2.2/tex-chtml.js';
+const MATHJAX_CDN = 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js';
 let mathjax;
 function typeset(root) {
   if (!root || !/\\\(|\\\[/.test(root.textContent)) return;
@@ -61,13 +70,16 @@ function typeset(root) {
       tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']], packages: { '[-]': ['autoload', 'require'] } },
       startup: { typeset: false },
     };
-    mathjax = new Promise((resolve, reject) => {
+    const config = window.MathJax;
+    const add = (src) => new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js';
+      s.src = src;
       s.onload = () => window.MathJax.startup.promise.then(resolve, reject);
-      s.onerror = () => reject(new Error('MathJax unavailable; TeX shown as text.'));
+      s.onerror = () => { s.remove(); reject(new Error('MathJax unavailable; TeX shown as text.')); };
       document.head.append(s);
     });
+    // Self-hosted copy (cached by the service worker for offline use); CDN as fallback.
+    mathjax = add(MATHJAX_LOCAL).catch(() => { window.MathJax = config; return add(MATHJAX_CDN); });
   }
   mathjax.then(() => window.MathJax.typesetPromise([root])).catch((e) => console.info(e.message ?? e));
 }
@@ -97,6 +109,7 @@ function saveButton(r) {
 
 function pairsTable(r) {
   const wrap = el('div', null, 'tablewrap');
+    wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'Reading points table (scrolls horizontally)');
   const t = el('table');
   const head = el('tr');
   for (const h of ['Good imagination (fiction)', 'Specific observation (non-fiction)']) { const th = el('th', h); th.scope = 'col'; head.append(th); }
@@ -130,6 +143,10 @@ function renderRecord(r) {
   titleBox.append(el('div', [r.subject, zodiac(r), r.date && longDate(r.date)].filter(Boolean).join(' · '), 'eyebrow'), el('h1', r.word ? `#${r.word}` : r.title));
   head.append(titleBox, saveButton(r));
   nodes.push(head);
+  const badges = el('p', null, 'badges');
+  badges.append(badge('Published research', 'published'));
+  if (saved.has(r.id)) badges.append(badge('Saved on this device', 'saved'));
+  nodes.push(badges);
   if (r.description) nodes.push(el('p', r.description, 'lead'));
 
   if (r.etymology) {
@@ -210,11 +227,22 @@ const views = {
   word(word) {
     const recs = state.result?.records ?? [];
     const r = findWord(recs, word);
-    if (r) { document.title = `#${r.word} — vss365`; return renderRecord(r); }
+    if (r) { document.title = `#${r.word} — vss365`; return [...renderRecord(r), generationPanel(word, { published: true })]; }
     const s = saved.list().find((i) => i.word === word);
     if (s) { document.title = `#${word} — vss365`; return [section('notice', el('p', 'Showing your saved copy; the live record is currently unavailable.')), ...renderRecord(s.record)]; }
     document.title = `#${word} — vss365`;
-    return [notPublished(word)];
+    return [notPublished(word), generationPanel(word, { published: false })];
+  },
+
+  async draft(id) {
+    const entry = await state.drafts.get(id);
+    if (!entry) {
+      document.title = 'Draft not found — vss365';
+      return [el('h1', 'Draft not found'), el('p', 'This draft is not stored in this browser. It may have been deleted or pruned from recent history.'), (() => { const p = el('p'); p.append(a('Explore →', '#/explore')); return p; })()];
+    }
+    document.title = `#${entry.word} (draft) — vss365`;
+    const published = findWord(state.result?.records ?? [], entry.word);
+    return renderDraft(entry, { registry: state.registry, saved: entry.saved, actions: draftActions(entry), publishedRecord: published });
   },
 
   explore() {
@@ -260,7 +288,7 @@ const views = {
     };
     q.addEventListener('input', run);
     run();
-    nodes.push(bar, count, results);
+    nodes.push(bar, count, results, draftsSection('Your research drafts', () => true, 'Generated drafts appear here. Look up a word that is not yet published to request one.'));
     return nodes;
   },
 
@@ -288,8 +316,9 @@ const views = {
   saved() {
     document.title = 'Saved — vss365';
     const items = saved.list();
-    const nodes = [el('h1', 'Saved'), el('p', 'Saved on this device only — no account required. Clearing site data removes saved words.', 'muted')];
-    if (!items.length) { nodes.push(el('p', 'Saved words appear here. Use ♡ Save on any word.')); return nodes; }
+    const nodes = [el('h1', 'Saved'), el('p', 'Saved on this device only — no account required. Clearing site data removes saved words and drafts.', 'muted'), el('h2', 'Published words')];
+    const draftList = draftsSection('Saved research drafts', (e) => e.saved, 'Saved AI drafts appear here. Use ♡ Save on a draft.');
+    if (!items.length) { nodes.push(el('p', 'Saved words appear here. Use ♡ Save on any word.'), draftList); return nodes; }
     const recs = state.result?.records ?? [];
     const ul = el('ul', null, 'cards');
     for (const i of items) {
@@ -301,7 +330,7 @@ const views = {
       li.firstChild.append(rm);
       ul.append(li);
     }
-    nodes.push(ul);
+    nodes.push(ul, draftList);
     return nodes;
   },
 };
@@ -310,20 +339,187 @@ function notPublished(word) {
   const s = section('notice');
   s.dataset.state = 'not-published';
   s.append(el('h1', '#' + word), el('p', `#${word} is not yet published on vss365.now.`, 'lead'),
-    el('p', 'Published research appears here after editorial review. AI-assisted word exploration is planned for a later phase; this app shows published records only.'));
+    el('p', 'Published research appears here after editorial review. You can request an AI-generated draft below; drafts stay private to this browser and separate from published research.'));
   const p = el('p'); p.append(a('Search published research →', '#/explore')); s.append(p);
   return s;
 }
 
+// ---------- Research drafts (generation API + IndexedDB) ----------
+async function health(force = false) {
+  if (!force && state.health && Date.now() - state.healthAt < 60_000) return state.health;
+  state.health = await checkHealth();
+  state.healthAt = Date.now();
+  return state.health;
+}
+
+function draftsSection(title, filter, emptyText) {
+  const s = section('', el('h2', title));
+  const body = el('div', 'Loading drafts…', 'muted');
+  s.append(body);
+  state.drafts.list().then((list) => {
+    const items = list.filter(filter);
+    if (!items.length) { body.replaceChildren(el('p', emptyText, 'muted')); body.className = ''; return; }
+    const ul = el('ul', null, 'cards');
+    ul.dataset.list = 'drafts';
+    for (const e of items) {
+      const li = el('li'); const t = el('article', null, 'tile');
+      const h = el('h3'); h.append(a(`#${e.word}`, `#/draft/${encodeURIComponent(e.id)}`));
+      const b = el('p', null, 'badges'); b.append(badge('AI-generated draft', 'draft'));
+      if (e.saved) b.append(badge('Saved', 'saved'));
+      t.append(el('div', new Date(e.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }), 'eyebrow'), h, b, el('p', e.document.summary || ''));
+      li.append(t); ul.append(li);
+    }
+    body.replaceChildren(ul); body.className = '';
+    if (!state.drafts.persistent) body.append(el('p', 'This browser blocks offline storage, so drafts last only for this session.', 'muted'));
+  }).catch(() => body.replaceChildren(el('p', 'Drafts are unavailable in this browser.', 'muted')));
+  return s;
+}
+
+function accessCodeForm(onDone, message) {
+  const f = el('form', null, 'access-form');
+  const label = el('label', 'Access code');
+  const input = el('input');
+  Object.assign(input, { type: 'password', id: 'access-code', autocomplete: 'off', required: true, maxLength: 200 });
+  label.append(input);
+  const b = el('button', 'Use code'); b.type = 'submit';
+  f.append(label, b);
+  const wrap = el('div');
+  wrap.append(el('p', message || 'Draft generation on this server requires an access code. It is stored on this device only.', 'muted'), f);
+  f.addEventListener('submit', (ev) => { ev.preventDefault(); setCode(input.value.trim()); onDone(); });
+  return wrap;
+}
+
+function generationPanel(word, { published }) {
+  const s = section('panel gen');
+  s.id = 'generate';
+  s.append(el('h2', published ? 'AI research draft' : 'Generate a research draft'),
+    el('p', published
+      ? 'You can also request an AI-generated draft for comparison. Drafts are unreviewed, private to this browser, and separate from published research.'
+      : `Request an AI-generated research draft for #${word}. Drafts are unreviewed, private to this browser, and separate from published research.`, 'muted'));
+  const previous = el('div');
+  const controls = el('div', null, 'gen-controls');
+  const status = el('div', null, 'gen-status');
+  status.id = 'gen-status';
+  status.setAttribute('role', 'status');
+  status.setAttribute('aria-live', 'polite');
+  s.append(previous, controls, status);
+
+  const render = async () => {
+    const mine = await state.drafts.forWord(word).catch(() => []);
+    previous.replaceChildren();
+    if (mine.length) {
+      previous.append(el('h3', `Your drafts for #${word}`));
+      const ul = el('ul');
+      for (const e of mine) { const li = el('li'); li.append(a(new Date(e.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) + (e.saved ? ' · saved' : ''), `#/draft/${encodeURIComponent(e.id)}`)); ul.append(li); }
+      previous.append(ul);
+    }
+    controls.replaceChildren();
+    if (state.generating?.word === word) { showProgress(status, state.generating); return; }
+    if (navigator.onLine === false) { controls.append(el('p', 'You are offline. New drafts need a connection; saved drafts stay readable.', 'notice')); controls.lastChild.dataset.state = 'offline'; return; }
+    controls.append(el('p', 'Checking the draft service…', 'muted'));
+    const h = await health();
+    controls.replaceChildren();
+    if (h.generation === 'disabled') { const n = el('p', 'Research draft generation is turned off on this server.', 'notice'); n.dataset.state = 'disabled'; controls.append(n); return; }
+    if (h.generation !== 'enabled') { const n = el('p', h.offline ? 'You are offline. New drafts need a connection.' : 'The research draft service is unavailable right now.', 'notice'); n.dataset.state = 'unavailable'; controls.append(n); return; }
+    if (h.accessRequired && !getCode()) { controls.append(accessCodeForm(render)); return; }
+    const b = el('button', mine.length ? 'Generate a new draft' : 'Generate research draft', 'primary');
+    b.type = 'button'; b.id = 'generate-draft';
+    b.addEventListener('click', () => startGeneration(word, { fresh: mine.length > 0, status, rerender: render }));
+    controls.append(b);
+    if (h.accessRequired) {
+      const forget = el('button', 'Forget access code'); forget.type = 'button';
+      forget.addEventListener('click', () => { setCode(''); render(); });
+      controls.append(forget);
+    }
+  };
+  render();
+  return s;
+}
+
+function showProgress(status, g) {
+  const box = el('div', null, 'notice info');
+  box.dataset.state = 'generating';
+  const text = el('p');
+  const bar = el('progress'); bar.setAttribute('aria-label', 'Generating research draft');
+  const cancel = el('button', 'Cancel'); cancel.type = 'button';
+  cancel.addEventListener('click', () => g.ctrl.abort());
+  box.append(text, bar, cancel);
+  status.replaceChildren(box);
+  const tick = () => {
+    if (!box.isConnected || state.generating !== g) return;
+    const secs = Math.round((Date.now() - g.startedAt) / 1000);
+    text.textContent = `Generating a research draft for #${g.word}… ${secs} s`;
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+async function startGeneration(word, { fresh, status, rerender }) {
+  if (state.generating) return;
+  const g = { word, startedAt: Date.now(), ctrl: new AbortController() };
+  state.generating = g;
+  rerender();
+  const result = await requestDraft(word, { code: getCode(), fresh, signal: g.ctrl.signal, schema: state.schema, registry: state.registry });
+  state.generating = null;
+  if (result.ok) {
+    const existing = await state.drafts.get(result.requestId);
+    if (!existing) await state.drafts.put({ id: result.requestId, word, createdAt: new Date().toISOString(), document: result.document });
+    if (location.hash.startsWith(`#/word/${word}`)) location.hash = `#/draft/${encodeURIComponent(result.requestId)}`;
+    else announce(`Research draft for #${word} is ready in Explore.`);
+    return;
+  }
+  if (result.code === 'access_denied' || result.code === 'access_required') setCode('');
+  if (!status.isConnected) { announce(`Draft for #${word} failed: ${result.message}`); return; }
+  await rerender();
+  const n = el('div', null, 'notice');
+  n.dataset.state = 'error';
+  n.dataset.code = result.code;
+  n.setAttribute('role', 'alert');
+  n.append(el('strong', result.kind === 'aborted' ? 'Cancelled.' : 'No draft was created.'), el('p', result.message));
+  if (result.retryAfter) n.append(el('p', `Try again in about ${result.retryAfter > 90 ? Math.ceil(result.retryAfter / 60) + ' minutes' : result.retryAfter + ' seconds'}.`, 'muted'));
+  status.replaceChildren(n);
+}
+
+function draftActions(entry) {
+  const box = el('div', null, 'draft-actions');
+  const save = el('button', null, 'save'); save.type = 'button';
+  const sync = (on) => { save.setAttribute('aria-pressed', String(on)); save.textContent = on ? '♥ Saved' : '♡ Save'; save.setAttribute('aria-label', on ? `Remove the #${entry.word} draft from saved` : `Save the #${entry.word} draft on this device`); };
+  sync(entry.saved);
+  save.addEventListener('click', async () => { entry.saved = !entry.saved; await state.drafts.setSaved(entry.id, entry.saved); sync(entry.saved); route(); });
+  const exp = el('button', 'Export JSON'); exp.type = 'button';
+  exp.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(entry.document, null, 2) + '\n'], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = `vss365-draft-${entry.word}-${entry.createdAt.slice(0, 10)}.json`;
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    announce('Draft exported as JSON.');
+  });
+  const del = el('button', 'Delete'); del.type = 'button';
+  let armed = false;
+  del.addEventListener('click', async () => {
+    if (!armed) { armed = true; del.textContent = 'Confirm delete'; del.classList.add('danger'); setTimeout(() => { armed = false; del.textContent = 'Delete'; del.classList.remove('danger'); }, 5000); return; }
+    await state.drafts.remove(entry.id);
+    announce(`Deleted the #${entry.word} draft.`);
+    location.hash = '#/explore';
+  });
+  box.append(save, exp, del);
+  return box;
+}
+
 // ---------- Router ----------
-function route() {
+async function route() {
+  const token = ++state.routeToken;
   const hash = location.hash || '#/today';
   const [, name = 'today', arg] = /^#\/([a-z]+)(?:\/([^?]*))?/.exec(hash) || [];
   let nodes;
   let tab = name;
   if (name === 'word') { nodes = views.word(decodeURIComponent(arg || '').toLowerCase()); tab = 'explore'; }
+  else if (name === 'draft') { nodes = await views.draft(decodeURIComponent(arg || '')); tab = 'explore'; }
   else if (views[name]) nodes = views[name]();
   else { nodes = views.today(); tab = 'today'; }
+  if (token !== state.routeToken) return; // a newer navigation won
   view.replaceChildren(...nodes);
   for (const t of document.querySelectorAll('.tabs a')) {
     if (t.dataset.tab === tab) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
@@ -394,8 +590,10 @@ if ('serviceWorker' in navigator) {
 // ---------- Start ----------
 (async () => {
   try { state.registry = await loadRegistry(); } catch (e) { console.warn('Model registry unavailable', e); }
+  try { state.drafts = await openDraftStore(); } catch (e) { console.warn('Draft storage unavailable', e); }
+  try { state.schema = await (await fetch('/app/schemas/word-exploration.v1.schema.json')).json(); } catch (e) { console.warn('Contract schema unavailable', e); }
   if (state.registry?.rejected.length) console.warn('Rejected model specs', state.registry.rejected);
   await refresh();
 })();
 
-window.vssApp = { state, version: APP_VERSION, refresh };
+window.vssApp = { state, version: APP_VERSION, refresh, route };

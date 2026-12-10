@@ -1,6 +1,6 @@
 // Trusted rendering for registry models. All text is inserted with textContent;
 // visual renderers are fixed functions selected by identifier.
-import { formatOutput } from './registry.js';
+import { formatOutput, resolveParams } from './registry.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const PURPLE = '#A477D4';
@@ -91,21 +91,99 @@ const VISUALS = {
       },
     };
   },
+  plot(spec, registry) {
+    const { svg, shape } = svgRoot('0 0 340 200', `Graph of ${spec.title}`);
+    const L = 40, R = 325, T = 12, B = 170;
+    const axisX = shape('line', { x1: L, x2: R, stroke: 'currentColor', 'stroke-opacity': '.35' });
+    const axisY = shape('line', { y1: T, y2: B, stroke: 'currentColor', 'stroke-opacity': '.35' });
+    shape('rect', { x: L, y: T, width: R - L, height: B - T, fill: 'none', stroke: 'currentColor', 'stroke-opacity': '.15' });
+    const curve = shape('polyline', { fill: 'none', stroke: PURPLE, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+    const marker = shape('circle', { r: 5, fill: PURPLE });
+    const xLabel = shape('text', { x: (L + R) / 2, y: 194, 'text-anchor': 'middle', 'font-size': 11, fill: 'currentColor' });
+    const yHi = shape('text', { x: L - 4, y: T + 9, 'text-anchor': 'end', 'font-size': 10, fill: 'currentColor' });
+    const yLo = shape('text', { x: L - 4, y: B, 'text-anchor': 'end', 'font-size': 10, fill: 'currentColor' });
+    const xParam = spec.parameters.find((p) => p.id === spec.plot.x);
+    const yOut = spec.outputs.find((o) => o.id === spec.plot.y);
+    xLabel.textContent = `${xParam.label} → ${yOut.label}`;
+    const short = (v) => (Math.abs(v) >= 1000 || (Math.abs(v) < 0.01 && v !== 0) ? v.toExponential(1) : String(Number(v.toFixed(2))));
+    return {
+      svg,
+      update(values) {
+        const pts = registry.sample(spec.id, values);
+        if (!pts.length) return;
+        const ys = pts.map((p) => p[1]);
+        let lo = Math.min(0, ...ys), hi = Math.max(0, ...ys);
+        if (hi === lo) hi = lo + 1;
+        const { from, to } = spec.plot;
+        const sx = (x) => L + ((x - from) / (to - from)) * (R - L);
+        const sy = (y) => B - ((y - lo) / (hi - lo)) * (B - T);
+        curve.setAttribute('points', pts.map(([x, y]) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`).join(' '));
+        const y0 = sy(0), x0 = from <= 0 && to >= 0 ? sx(0) : L;
+        axisX.setAttribute('y1', y0); axisX.setAttribute('y2', y0);
+        axisY.setAttribute('x1', x0); axisY.setAttribute('x2', x0);
+        yHi.textContent = short(hi); yLo.textContent = short(lo);
+        const xv = Math.min(to, Math.max(from, values[spec.plot.x]));
+        const yv = registry.compute(spec.id, { ...values, [spec.plot.x]: xv })[spec.plot.y];
+        marker.setAttribute('cx', sx(xv)); marker.setAttribute('cy', sy(yv));
+      },
+    };
+  },
+  reflection(spec) {
+    const { svg, shape } = svgRoot('0 0 340 190', 'Incident and reflected rays at a mirror');
+    shape('rect', { x: 20, y: 160, width: 300, height: 10, fill: 'currentColor', 'fill-opacity': '.25' });
+    shape('line', { x1: 170, x2: 170, y1: 20, y2: 160, stroke: 'currentColor', 'stroke-dasharray': '4 4', 'stroke-opacity': '.5' });
+    const inc = shape('line', { x2: 170, y2: 160, stroke: '#F2B84B', 'stroke-width': 3 });
+    const ref = shape('line', { x1: 170, y1: 160, stroke: PURPLE, 'stroke-width': 3 });
+    shape('text', { x: 174, y: 30, 'font-size': 11, fill: 'currentColor' }, 'normal');
+    return {
+      svg,
+      update({ incidenceDeg }) {
+        const a = (incidenceDeg * Math.PI) / 180, r = 135;
+        inc.setAttribute('x1', 170 - r * Math.sin(a)); inc.setAttribute('y1', 160 - r * Math.cos(a));
+        ref.setAttribute('x2', 170 + r * Math.sin(a)); ref.setAttribute('y2', 160 - r * Math.cos(a));
+      },
+    };
+  },
+  rotation() {
+    const { svg, shape } = svgRoot('0 0 220 220', 'Point rotated about the origin');
+    shape('line', { x1: 10, x2: 210, y1: 110, y2: 110, stroke: 'currentColor', 'stroke-opacity': '.3' });
+    shape('line', { x1: 110, x2: 110, y1: 10, y2: 210, stroke: 'currentColor', 'stroke-opacity': '.3' });
+    const circle = shape('circle', { cx: 110, cy: 110, fill: 'none', stroke: 'currentColor', 'stroke-opacity': '.2', 'stroke-dasharray': '3 3' });
+    const start = shape('line', { x1: 110, y1: 110, stroke: 'currentColor', 'stroke-opacity': '.5', 'stroke-width': 2 });
+    const end = shape('line', { x1: 110, y1: 110, stroke: PURPLE, 'stroke-width': 3 });
+    const dot = shape('circle', { r: 5, fill: PURPLE });
+    const k = 18;
+    return {
+      svg,
+      update({ x0, y0 }, out) {
+        circle.setAttribute('r', out.radius * k);
+        start.setAttribute('x2', 110 + x0 * k); start.setAttribute('y2', 110 - y0 * k);
+        end.setAttribute('x2', 110 + out.x * k); end.setAttribute('y2', 110 - out.y * k);
+        dot.setAttribute('cx', 110 + out.x * k); dot.setAttribute('cy', 110 - out.y * k);
+      },
+    };
+  },
   generic: () => null,
 };
 
 let uid = 0;
 
-/** Render an interactive panel for a registered model into container. */
-export function renderModel(registry, key, container) {
+const decimals = (p) => (p.integer ? 0 : Math.min(3, Math.max(0, Math.ceil(-Math.log10(p.step) - 1e-9))));
+
+/**
+ * Render an interactive panel for a registered model into container.
+ * options.params: initial values (validated against the spec; invalid values are ignored).
+ */
+export function renderModel(registry, key, container, options = {}) {
   const spec = registry.resolve(key);
   if (!spec) return false;
   const wrap = el('div', null, 'model');
   wrap.dataset.model = spec.id;
-  const visual = (VISUALS[spec.renderer] || VISUALS.generic)(spec);
+  const visual = (VISUALS[spec.renderer] || VISUALS.generic)(spec, registry);
   if (visual) wrap.append(visual.svg);
 
-  const values = Object.fromEntries(spec.parameters.map((p) => [p.id, p.default]));
+  let values = Object.fromEntries(spec.parameters.map((p) => [p.id, p.default]));
+  try { values = resolveParams(spec, options.params || {}); } catch { /* keep defaults */ }
   const counts = [];
   for (const p of spec.parameters.filter((p) => p.interactive)) {
     const id = `m${++uid}-${p.id}`;
@@ -113,7 +191,7 @@ export function renderModel(registry, key, container) {
     const label = el('label', `${p.label}${p.unit ? ` (${p.unit})` : ''}`);
     label.htmlFor = id;
     const input = el('input');
-    Object.assign(input, { type: 'range', id, min: p.min, max: p.max, step: p.step, value: p.default });
+    Object.assign(input, { type: 'range', id, min: p.min, max: p.max, step: p.step, value: values[p.id] });
     input.dataset.param = p.id;
     const count = el('output', null, 'model-value');
     count.htmlFor = id;
@@ -139,12 +217,12 @@ export function renderModel(registry, key, container) {
   const list = (title, items) => { details.append(el('h4', title)); const ul = el('ul'); items.forEach((t) => ul.append(el('li', t))); details.append(ul); };
   list('Assumptions', spec.assumptions);
   list('Limitations', spec.limitations);
-  details.append(el('p', `Claim kind: ${spec.claimKind.replace('-', ' ')} — a consequence of the written model, separate from physical records.`, 'muted'));
+  details.append(el('p', `Claim kind: ${spec.claimKind.replace('-', ' ')}. Outputs describe the written model; physical records come from measurement.`, 'muted'));
   wrap.append(details);
 
   function update() {
     const out = registry.compute(spec.id, values);
-    for (const [p, c] of counts) c.textContent = p.integer ? String(values[p.id]) : values[p.id].toFixed(1);
+    for (const [p, c] of counts) c.textContent = values[p.id].toFixed(decimals(p));
     for (const [o, dd] of fields) dd.textContent = formatOutput(o, out[o.id]);
     visual?.update(values, out);
   }

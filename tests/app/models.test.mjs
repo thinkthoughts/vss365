@@ -3,13 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createRegistry, validateModelSpec, resolveParams, formatOutput } from '../../app/models/registry.js';
-import { KERNELS } from '../../app/models/kernels.js';
+import { createRegistry, validateModelSpec, resolveParams, formatOutput } from '../../assets/models/registry.js';
+import { KERNELS } from '../../assets/models/kernels.js';
 
 const root = new URL('../../', import.meta.url);
 const read = (p) => JSON.parse(readFileSync(new URL(p, root), 'utf8'));
-const index = read('app/models/specs/index.json');
-const specs = index.specs.map((f) => read('app/models/specs/' + f));
+const index = read('assets/models/specs/index.json');
+const specs = index.specs.map((f) => read('assets/models/specs/' + f));
 const registry = createRegistry(specs);
 const research = read('research.json');
 const legacyJs = readFileSync(new URL('assets/research.js', root), 'utf8');
@@ -18,7 +18,10 @@ const steps = (min, max, step) => { const out = []; for (let i = 0; min + i * st
 
 test('all shipped specifications are valid and registered', () => {
   assert.deepEqual(registry.rejected, []);
-  assert.deepEqual(registry.ids().sort(), ['exponential-attenuation', 'geometric-deviation', 'signal-detection']);
+  assert.deepEqual(registry.ids().sort(), ['exponential-attenuation', 'exponential-change', 'geometric-deviation', 'inverse-square', 'linear-relationship',
+    'normal-distribution', 'oscillation', 'ratio-scaling', 'reflection', 'rotation', 'signal-detection']);
+  // Every kernel has a spec, and every spec file is listed in the index.
+  assert.deepEqual(Object.keys(KERNELS).sort(), specs.map((s) => s.kernel).sort());
 });
 
 test('every model key used in research.json resolves through the registry', () => {
@@ -42,8 +45,10 @@ test('specification correspondence matches the published records', () => {
   }
 });
 
-test('legacy page formulas are unchanged (registry mirrors them)', () => {
-  for (const f of ['Math.exp(-tau)', '2*Math.hypot(5,h)', '100/Math.sqrt(k)', 'Math.sqrt(k).toFixed(2)']) assert.ok(legacyJs.includes(f), `assets/research.js no longer contains ${f}`);
+test('website word pages compute through the shared kernels (one implementation)', () => {
+  assert.match(legacyJs, /import\("\/assets\/models\/kernels\.js"\)/);
+  for (const k of ['signal-detection@1', 'geometric-deviation@1', 'exponential-attenuation@1']) assert.ok(legacyJs.includes(`vssKernels["${k}"].compute`), k);
+  for (const f of ['Math.exp', 'Math.hypot', 'Math.sqrt']) assert.ok(!legacyJs.includes(f), `assets/research.js still computes with ${f}`);
 });
 
 test('signal-detection matches σ/√n and the published page output strings at every slider value', () => {
@@ -138,6 +143,12 @@ test('invalid specifications are rejected with reasons', () => {
     'non-finite bound': mutate((s) => { s.parameters[0].max = null; }),
     'duplicate parameter': mutate((s) => { s.parameters[1].id = 'tau'; }),
     'missing kernel parameter': mutate((s) => { s.parameters.pop(); }),
+    'parameter unknown to kernel': mutate((s) => { s.parameters.push({ ...s.parameters[1], id: 'extra' }); }),
+    'plot x not a parameter': mutate((s) => { s.plot = { x: 'nope', y: 'transmission', from: 0, to: 5, samples: 20 }; }),
+    'plot y not an output': mutate((s) => { s.plot = { x: 'tau', y: 'nope', from: 0, to: 5, samples: 20 }; }),
+    'plot outside parameter range': mutate((s) => { s.plot = { x: 'tau', y: 'transmission', from: 0, to: 50, samples: 20 }; }),
+    'plot too many samples': mutate((s) => { s.plot = { x: 'tau', y: 'transmission', from: 0, to: 5, samples: 5000 }; }),
+    'plot executable field': mutate((s) => { s.plot = { x: 'tau', y: 'transmission', from: 0, to: 5, samples: 20, fn: 'x=>x' }; }),
     'output not produced by kernel': mutate((s) => { s.outputs[0].id = 'magic'; }),
     'empty assumptions': mutate((s) => { s.assumptions = []; }),
     'missing limitations': mutate((s) => { delete s.limitations; }),
@@ -158,4 +169,80 @@ test('registered specifications are immutable', () => {
   const spec = registry.get('exponential-attenuation');
   assert.throws(() => { spec.parameters[0].max = 100; }, TypeError);
   assert.equal(Object.isFrozen(KERNELS), true);
+});
+
+// ---------- Additional reusable models (RLT-VSS-APP-002A) ----------
+const c = (id, params) => registry.compute(id, params);
+
+test('linear-relationship: y = m x + b', () => {
+  for (const m of [-5, -1.5, 0, 2.5, 5]) for (const b of [-10, 0, 3]) for (const x of [-10, -2, 0, 7, 10]) close(c('linear-relationship', { m, b, x }).y, m * x + b);
+  assert.equal(c('linear-relationship', { m: 0, b: 4, x: 9 }).y, 4);
+});
+
+test('exponential-change: growth, decay and the half-life point', () => {
+  close(c('exponential-change', { t: 0 }).n, 100);
+  close(c('exponential-change', { k: 0.5, t: 2 }).ratio, Math.E);
+  close(c('exponential-change', { k: -Math.LN2 / 5, t: 5 }).n, 50, 1e-2); // k rounded within its step is still accepted as a number
+  close(c('exponential-change', { k: -0.2, t: 5 }).n, 100 * Math.exp(-1));
+  assert.ok(c('exponential-change', { k: 0.3, t: 10 }).n > c('exponential-change', { k: 0.3, t: 5 }).n);
+  assert.ok(c('exponential-change', { k: -0.3, t: 10 }).n < c('exponential-change', { k: -0.3, t: 5 }).n);
+  close(c('exponential-change', { k: 0, t: 20 }).ratio, 1);
+});
+
+test('oscillation: period, phase and amplitude bounds', () => {
+  close(c('oscillation', { t: 0 }).x, 1);
+  close(c('oscillation', { t: 0.5, frequency: 1 }).x, -1);
+  close(c('oscillation', { t: 0.25, frequency: 1 }).x, 0, 1e-12);
+  close(c('oscillation', { t: 0, phaseDeg: 90 }).x, 0, 1e-12);
+  close(c('oscillation', { frequency: 4 }).period, 0.25);
+  close(c('oscillation', { frequency: 2 }).angularFrequency, 4 * Math.PI);
+  for (let t = 0; t <= 4; t += 0.05) assert.ok(Math.abs(c('oscillation', { t, amplitude: 3 }).x) <= 3 + 1e-12);
+  close(c('oscillation', { t: 1.3, frequency: 2 }).x, c('oscillation', { t: 1.8, frequency: 2 }).x, 1e-9); // periodic with T = 0.5
+});
+
+test('normal-distribution: density peak, symmetry and cumulative values', () => {
+  close(c('normal-distribution', { x: 0 }).density, 1 / Math.sqrt(2 * Math.PI));
+  close(c('normal-distribution', { x: 0 }).cumulative, 0.5, 1e-7);
+  close(c('normal-distribution', { x: 1 }).cumulative, 0.8413447460685429, 2e-7);
+  close(c('normal-distribution', { x: -1.96 }).cumulative, 0.024997895148220435, 2e-7);
+  close(c('normal-distribution', { x: 2, mu: 1, sigma: 2 }).z, 0.5);
+  close(c('normal-distribution', { x: 1.5, mu: 0.5 }).density, c('normal-distribution', { x: -0.5, mu: 0.5 }).density);
+  // Density integrates to ≈ 1 across the plotted range.
+  const pts = registry.sample('normal-distribution', {});
+  let area = 0; for (let i = 1; i < pts.length; i++) area += (pts[i][0] - pts[i - 1][0]) * (pts[i][1] + pts[i - 1][1]) / 2;
+  close(area, 1, 1e-3);
+});
+
+test('reflection: θr = θi and deviation 180° − 2θi', () => {
+  for (let a = 0; a <= 89; a++) { const o = c('reflection', { incidenceDeg: a }); assert.equal(o.reflectionDeg, a); assert.equal(o.deviationDeg, 180 - 2 * a); }
+  assert.throws(() => c('reflection', { incidenceDeg: 90 }), RangeError);
+});
+
+test('inverse-square: doubling distance quarters intensity', () => {
+  close(c('inverse-square', { r: 1, power: 4 * Math.PI }).intensity, 1);
+  for (const r of [0.5, 1, 2.5, 10]) close(c('inverse-square', { r: 2 * r }).intensity, c('inverse-square', { r }).intensity / 4);
+  close(c('inverse-square', { r: 2 }).relativeToUnit, 0.25);
+});
+
+test('ratio-scaling: the ratio is invariant under scaling', () => {
+  for (const scale of [0.1, 1, 2.5, 10]) {
+    const o = c('ratio-scaling', { a: 3, b: 2, scale });
+    close(o.scaledA / o.scaledB, 1.5); close(o.ratio, 1.5); close(o.scaledA, 3 * scale);
+  }
+  assert.throws(() => c('ratio-scaling', { b: 0 }), RangeError); // b must be positive
+});
+
+test('rotation: preserves radius; quarter turns map axes', () => {
+  const q = c('rotation', { angleDeg: 90, x0: 1, y0: 0 }); close(q.x, 0, 1e-12); close(q.y, 1);
+  const h = c('rotation', { angleDeg: 180, x0: 2, y0: 1 }); close(h.x, -2); close(h.y, -1);
+  for (let a = -360; a <= 360; a += 15) { const o = c('rotation', { angleDeg: a, x0: 3, y0: -4 }); close(Math.hypot(o.x, o.y), 5); close(o.radius, 5); }
+  const full = c('rotation', { angleDeg: 360, x0: 3, y0: -4 }); close(full.x, 3, 1e-12); close(full.y, -4, 1e-12);
+});
+
+test('plot sampling uses the kernel and respects held parameters', () => {
+  const pts = registry.sample('linear-relationship', { m: 2, b: 1 });
+  assert.equal(pts.length, 41);
+  assert.deepEqual(pts[0], [-10, -19]); close(pts[40][1], 21);
+  assert.deepEqual(registry.sample('reflection', {}), []); // no plot declared
+  assert.throws(() => registry.sample('inverse-square', { power: -1 }), RangeError);
 });

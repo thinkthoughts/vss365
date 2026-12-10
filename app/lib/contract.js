@@ -1,7 +1,7 @@
 // Validation for the word-exploration contract (vss.word-exploration/1).
 // Structural rules come from the JSON Schema file itself, interpreted by a
 // small subset validator; cross-field rules below encode editorial policy.
-import { resolveParams } from '../models/registry.js';
+import { resolveParams } from '../../assets/models/registry.js';
 
 export const CONTRACT = 'vss.word-exploration/1';
 
@@ -58,6 +58,14 @@ export function policyProblems(doc, { registry = null } = {}) {
   if (pub.state === 'published' && !['in-review', 'approved'].includes(doc.review.status)) e.push('publication requires editorial review (in-review or approved)');
   if (doc.review.status === 'approved' && (doc.review.reviewers.length === 0 || !doc.review.reviewedAt)) e.push('approved review requires reviewers and reviewedAt');
   if (doc.generation.method !== 'human-authored' && (!doc.generation.generator || !doc.generation.generatedAt)) e.push('AI-assisted or AI-generated entries record generator and generatedAt');
+  if (doc.generation.method !== 'human-authored') {
+    // AI output stays an unverified, unreviewed draft until an editor changes it.
+    const refs = [...doc.etymology.references, ...doc.definitions.flatMap((d) => d.references)];
+    if (refs.some((r) => r.reviewStatus !== 'suggested') && doc.review.status === 'draft') e.push('AI draft references must be marked suggested until checked by an editor');
+    if (doc.review.status === 'draft' && doc.mathematics.some((m) => m.verification.status !== 'unverified' || m.claimKind === 'proved-relationship')) e.push('AI draft mathematics must be an unverified written expression');
+    if (doc.review.status === 'draft' && doc.observations.length) e.push('AI drafts carry no physical records; use measurements for proposed measurable relationships');
+    if (doc.review.status === 'draft' && doc.pronunciation && doc.pronunciation.status !== 'unverified') e.push('AI draft pronunciation must be unverified');
+  }
   doc.mathematics.forEach((m, i) => {
     const v = m.verification;
     const kinds = new Set(v.evidence.map((x) => x.kind));

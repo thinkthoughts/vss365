@@ -1,0 +1,82 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "ratio-scaling",
+  "version": "1.0.0",
+  "title": "Ratio and proportion",
+  "kernel": "ratio-scaling@1",
+  "renderer": "generic",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "\\frac{a}{b} = \\frac{s\\,a}{s\\,b}",
+    "plain": "a/b = (s*a)/(s*b)"
+  },
+  "parameters": [
+    {
+      "id": "scale",
+      "symbol": "s",
+      "label": "Scale factor s",
+      "unit": null,
+      "integer": false,
+      "min": 0.1,
+      "max": 10,
+      "step": 0.1,
+      "default": 2,
+      "interactive": true
+    },
+    {
+      "id": "a",
+      "symbol": "a",
+      "label": "Quantity a",
+      "unit": null,
+      "integer": false,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 3,
+      "interactive": true
+    },
+    {
+      "id": "b",
+      "symbol": "b",
+      "label": "Quantity b",
+      "unit": null,
+      "integer": false,
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 2,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "scaledA",
+      "label": "Scaled a",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "scaledB",
+      "label": "Scaled b",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "ratio",
+      "label": "Ratio a/b (unchanged)",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    }
+  ],
+  "assumptions": [
+    "Both quantities are scaled by the same factor.",
+    "b is positive."
+  ],
+  "limitations": [
+    "Real recipes and mixtures may scale nonlinearly (e.g. cooking time, surface effects)."
+  ],
+  "correspondence": []
+}

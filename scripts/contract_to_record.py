@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Editorial publishing utility: convert an explicitly approved word-exploration
+contract document (vss.word-exploration/1) into an ordinary research.json record.
+
+Publication stays an intentional editorial action:
+  * the document must validate and have review.status "approved" with reviewers;
+  * etymology must cite at least one reference marked "checked";
+  * exactly three reading points (the published page shows three pairs);
+  * nothing is written to research.json unless --publish is given, which runs
+    the existing scripts/publish.py on the converted record.
+
+Usage (repository root):
+  python3 scripts/contract_to_record.py draft.json --date 2026-12-10 --zodiac "Sagittarius A (2026)" -o record.json
+  python3 scripts/publish.py record.json --check      # review
+  python3 scripts/publish.py record.json              # publish
+  # or in one step, after review:
+  python3 scripts/contract_to_record.py draft.json --date ... --zodiac ... -o record.json --publish
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import pathlib
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "api"))
+from vss_api.contract import Registry, load_schema, validate  # noqa: E402
+
+
+class NotApproved(Exception):
+    pass
+
+
+def convert(doc: dict, *, date: str, zodiac: str, status: str | None = None, root: pathlib.Path = ROOT) -> dict:
+    problems = validate(doc, load_schema(root), Registry(root))
+    if problems:
+        raise NotApproved("document is invalid: " + "; ".join(problems[:5]))
+    review = doc["review"]
+    if review["status"] != "approved" or not review["reviewers"] or not review["reviewedAt"]:
+        raise NotApproved("review.status must be 'approved' with reviewers and reviewedAt")
+    if doc["language"] != "en":
+        raise NotApproved("only English records are published at present")
+    datetime.date.fromisoformat(date)
+    checked = [r["url"] for r in doc["etymology"]["references"] if r["reviewStatus"] == "checked"]
+    if not checked:
+        raise NotApproved("etymology needs at least one reference marked 'checked'")
+    if len(doc["readingPoints"]) != 3:
+        raise NotApproved("exactly three reading points are required for a published record")
+    word = doc["word"]
+    record = {
+        "id": f"RLT-VSS-L-{date}",
+        "title": word[:1].upper() + word[1:],
+        "word": word,
+        "subject": "Language",
+        "date": date,
+        "zodiac": zodiac,
+        "status": status or "Editorially reviewed research",
+        "url": f"https://vss365.now/research/{word}/",
+        "description": doc.get("summary") or doc["definitions"][0]["text"],
+        "etymology": doc["etymology"]["text"],
+        "sources": checked,
+        "pairs": [[r["fiction"], r["nonfiction"]] for r in doc["readingPoints"]],
+        "definitions": [{"partOfSpeech": d["partOfSpeech"], "text": d["text"]} for d in doc["definitions"]],
+        "provenance": {
+            "contract": doc["contract"],
+            "generation": doc["generation"]["method"],
+            "generator": doc["generation"]["generator"],
+            "reviewers": review["reviewers"],
+            "reviewedAt": review["reviewedAt"],
+        },
+    }
+    if doc.get("pronunciation") and doc["pronunciation"]["status"] == "checked":
+        record["pronunciation"] = doc["pronunciation"]["ipa"]
+    math = []
+    for m in doc["mathematics"]:
+        notes = []
+        v = m["verification"]
+        if v["status"] == "formally-verified":
+            notes.append("Formally verified: " + ", ".join(e["reference"] for e in v["evidence"] if e["kind"] == "formal-proof") + ".")
+        elif v["status"] == "numerically-checked":
+            notes.append("Numerically checked.")
+        notes += m["limitations"]
+        entry = {"title": m["title"], "description": m["description"], "tex": m["tex"], "note": " ".join(notes) or "Illustrative model."}
+        if m["model"]:
+            entry["model"] = m["model"]["id"]
+        math.append(entry)
+    if math:
+        record["math"] = math
+    return record
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("document")
+    ap.add_argument("--date", required=True, help="publication date YYYY-MM-DD")
+    ap.add_argument("--zodiac", required=True, help='e.g. "Sagittarius A (2026)"')
+    ap.add_argument("--status")
+    ap.add_argument("-o", "--output", required=True, help="record JSON to write")
+    ap.add_argument("--publish", action="store_true", help="run scripts/publish.py on the record")
+    a = ap.parse_args(argv)
+    doc = json.loads(pathlib.Path(a.document).read_text())
+    try:
+        record = convert(doc, date=a.date, zodiac=a.zodiac, status=a.status)
+    except NotApproved as e:
+        print(f"Not converted: {e}", file=sys.stderr)
+        return 2
+    out = pathlib.Path(a.output)
+    out.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+    print(f"Wrote {out} for #{record['word']} ({record['date']}).")
+    subprocess.run([sys.executable, str(ROOT / "scripts/publish.py"), str(out), "--check"], check=True)
+    if a.publish:
+        subprocess.run([sys.executable, str(ROOT / "scripts/publish.py"), str(out)], check=True)
+        print("Published. Review the diff, then commit.")
+    else:
+        print("Checked only. Re-run with --publish (or run scripts/publish.py on the record) to publish.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,16 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "specs": [
+    "signal-detection.json",
+    "geometric-deviation.json",
+    "exponential-attenuation.json",
+    "linear-relationship.json",
+    "exponential-change.json",
+    "oscillation.json",
+    "normal-distribution.json",
+    "reflection.json",
+    "inverse-square.json",
+    "ratio-scaling.json",
+    "rotation.json"
+  ]
+}

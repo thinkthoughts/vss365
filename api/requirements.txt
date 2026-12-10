@@ -1,0 +1,3 @@
+# Runtime: the API itself uses only the Python standard library.
+# gunicorn serves it on the VPS.
+gunicorn==23.0.0

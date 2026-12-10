@@ -1,0 +1,29 @@
+# /etc/systemd/system/vss365-api.service — vss365 word-generation API (development host)
+[Unit]
+Description=vss365 word-generation API (dev.vss365.now)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=vss365-api
+Group=vss365-api
+WorkingDirectory=/var/www/vss365-dev/api
+# Credentials and settings live outside the repository and web root (mode 600).
+EnvironmentFile=/etc/vss365-api/env
+Environment=VSS_STATE_DIR=/var/lib/vss365-api
+Environment=VSS_REPO_ROOT=/var/www/vss365-dev
+# One worker keeps in-memory rate limits consistent; threads serve concurrent requests.
+ExecStart=/opt/vss365-api/venv/bin/gunicorn --workers 1 --threads 8 --timeout 120 \
+  --bind 127.0.0.1:8365 --access-logfile - vss_api.wsgi:application
+Restart=on-failure
+RestartSec=3
+StateDirectory=vss365-api
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/vss365-api
+
+[Install]
+WantedBy=multi-user.target

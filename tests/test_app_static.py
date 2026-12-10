@@ -52,9 +52,10 @@ class ServiceWorker(unittest.TestCase):
             runtime.add(p)
             for spec in re.findall(r"""^import .*? from '(\.[^']+)';""", p.read_text(), re.M):
                 todo.append((p.parent / spec).resolve())
-        runtime |= set((APP / "models/specs").glob("*.json")) | {APP / "app.css", APP / "manifest.webmanifest"}
-        self.assertIn(APP / "models/render.js", runtime)
-        self.assertNotIn(APP / "lib/contract.js", runtime)
+        runtime |= set((ROOT / "assets/models/specs").glob("*.json")) | {APP / "app.css", APP / "manifest.webmanifest",
+                                                                          APP / "schemas/word-exploration.v1.schema.json"}
+        self.assertIn(ROOT / "assets/models/render.js", runtime)
+        self.assertIn(APP / "lib/contract.js", runtime)  # drafts are validated in the browser too
         for p in sorted(runtime):
             self.assertIn("/" + str(p.relative_to(ROOT)), shell, f"{p} missing from SHELL (offline would break)")
 
@@ -69,9 +70,40 @@ class ServiceWorker(unittest.TestCase):
                 continue
             self.assertNotIn("serviceWorker", p.read_text(), f"{p} registers a worker outside /app/")
 
+    def test_mathjax_is_vendored_and_precached(self):
+        base = ROOT / "assets/vendor/mathjax/3.2.2"
+        listed = set(re.findall(r"MATHJAX \+ '([^']+)'", self.sw))
+        on_disk = {str(p.relative_to(base)) for p in base.rglob("*") if p.is_file() and p.suffix in (".js", ".woff")}
+        self.assertEqual(listed, on_disk)
+        self.assertTrue((base / "LICENSE").is_file())
+        size = sum(p.stat().st_size for p in base.rglob("*") if p.is_file())
+        self.assertLess(size, 2_000_000, "keep the vendored MathJax subset small")
+        for f in (ROOT / "assets/site.js", APP / "app.js"):
+            self.assertIn("/assets/vendor/mathjax/3.2.2/tex-chtml.js", f.read_text())
+
+    def test_api_requests_bypass_the_cache(self):
+        self.assertIn("if (url.pathname.startsWith('/api/')) return;", self.sw)
+
     def test_versioned_caches_are_cleaned(self):
         self.assertRegex(self.sw, r"const VERSION = 'app-\d{3}-v\d+';")
         self.assertIn("caches.delete(key)", self.sw)
+
+
+class Secrets(unittest.TestCase):
+    def test_no_credentials_in_repository_files(self):
+        pattern = re.compile(r"(sk-[A-Za-z0-9_-]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16})")
+        for p in ROOT.rglob("*"):
+            if p.is_file() and ".git" not in p.parts and "vendor" not in p.parts and p.suffix in (".py", ".js", ".json", ".md", ".env", ".example", ".conf", ".service", ".txt", ".html", ".sh"):
+                self.assertIsNone(pattern.search(p.read_text(errors="ignore")), p)
+        self.assertFalse(any(p.name == ".env" for p in ROOT.rglob(".env")))
+
+    def test_browser_code_never_references_provider_credentials(self):
+        for p in list(APP.rglob("*.js")) + list((ROOT / "assets").rglob("*.js")):
+            if "vendor" in p.parts:
+                continue
+            text = p.read_text()
+            for marker in ("OPENAI", "ANTHROPIC", "api.openai.com", "api.anthropic.com", "x-api-key"):
+                self.assertNotIn(marker, text, p)
 
 
 class SingleSource(unittest.TestCase):
@@ -114,7 +146,7 @@ class Contract(unittest.TestCase):
         self.assertTrue(list(v.iter_errors(bad)))
 
     def test_model_specs_are_strict_json(self):
-        for p in (APP / "models/specs").glob("*.json"):
+        for p in (ROOT / "assets/models/specs").glob("*.json"):
             json.loads(p.read_text())
 
 

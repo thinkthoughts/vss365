@@ -1,0 +1,51 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "reflection",
+  "version": "1.0.0",
+  "title": "Law of reflection",
+  "kernel": "reflection@1",
+  "renderer": "reflection",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "\\theta_r = \\theta_i",
+    "plain": "theta_r = theta_i"
+  },
+  "parameters": [
+    {
+      "id": "incidenceDeg",
+      "symbol": "\\theta_i",
+      "label": "Angle of incidence θᵢ (from the normal)",
+      "unit": "°",
+      "integer": false,
+      "min": 0,
+      "max": 89,
+      "step": 1,
+      "default": 35,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "reflectionDeg",
+      "label": "Angle of reflection θᵣ",
+      "unit": "°",
+      "scale": 1,
+      "digits": 0
+    },
+    {
+      "id": "deviationDeg",
+      "label": "Deviation of the ray",
+      "unit": "°",
+      "scale": 1,
+      "digits": 0
+    }
+  ],
+  "assumptions": [
+    "Specular reflection from a flat, smooth surface.",
+    "Angles measured from the surface normal in one plane."
+  ],
+  "limitations": [
+    "Rough surfaces scatter light diffusely; the model omits how much light is reflected."
+  ],
+  "correspondence": []
+}
