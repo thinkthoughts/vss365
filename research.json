@@ -1,5 +1,93 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-10",
+    "title": "Flicker",
+    "word": "flicker",
+    "subject": "Language",
+    "date": "2026-12-10",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/flicker/",
+    "description": "A brief or fluctuating light or movement; investigate frequency and temporal variation.",
+    "etymology": "From Middle English flikeren, from Old English flicorian, associated with fluttering or rapid movement. Its later use for fluctuating light connects distinct physical relationships through a written expression. Flicker also names a North American woodpecker.",
+    "sources": [
+      "https://www.etymonline.com/word/flicker",
+      "https://www.merriam-webster.com/dictionary/flicker"
+    ],
+    "pairs": [
+      [
+        "A flicker of hope illuminated tomorrow.",
+        "The intensity of a candle flame can fluctuate over time."
+      ],
+      [
+        "Her memories flickered like distant stars.",
+        "Atmospheric turbulence can cause variations in a star's apparent brightness."
+      ],
+      [
+        "Time flickered between two forgotten dreams.",
+        "Discrete measurements can fail to capture variations between sampling times."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A brief or fluctuating light, movement or indication."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To shine unsteadily, fluctuate or move with small, rapid movements."
+      }
+    ],
+    "shortIdeas": [
+      "Flicker, flutter, shimmer.",
+      "A flicker of recognition.",
+      "A flicker of resistance.",
+      "Between illumination and darkness.",
+      "Intermittent and continuous.",
+      "Frequency and intensity.",
+      "Motion without net displacement over a complete cycle.",
+      "The interval between observations."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "A flicker invites an observation of time rather than merely an observation of light. Variation and average describe different mathematical relationships."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify intensity, time and sampling intervals; register an oscillation model; derive its period and mean over complete cycles; compare with time-indexed physical measurements."
+      },
+      {
+        "label": "#hollow",
+        "url": "/research/hollow/",
+        "text": "Oscillation and resonance."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Signal and detection."
+      },
+      {
+        "label": "#veil",
+        "url": "/research/veil/",
+        "text": "Visibility and attenuation."
+      }
+    ],
+    "math": [
+      {
+        "title": "Measuring a flicker",
+        "description": "A sinusoidal model of relative light intensity separates oscillation frequency f from modulation depth a. For positive baseline intensity I₀, frequency f > 0 and 0 ≤ a ≤ 1, the mean intensity over a complete cycle is I₀. The minimum and maximum are I₀(1−a) and I₀(1+a). At a=0 the intensity is constant.",
+        "tex": "I(t)=I_0[1+a\\sin(2\\pi ft)],\\qquad T=\\frac{1}{f}",
+        "note": "Illustrative periodic model, not a physical observation. Actual candlelight need not fluctuate periodically. The period T describes the underlying sinusoid; at zero modulation the intensity has no unique fundamental period. The diagram is static to avoid flashing imagery.",
+        "model": "sinusoidal-intensity"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-09",
     "title": "Veil",
     "word": "veil",
