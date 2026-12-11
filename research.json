@@ -1,5 +1,88 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-11",
+    "title": "Porcelain",
+    "word": "porcelain",
+    "subject": "Language",
+    "date": "2026-12-11",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/porcelain/",
+    "description": "A hard, often translucent ceramic; investigate porosity, water absorption and material structure.",
+    "etymology": "From French porcelaine and Italian porcellana, originally a name for the cowrie shell. The glossy appearance of the shell suggested a name for the ceramic. The linguistic resemblance does not establish identical material composition.",
+    "sources": [
+      "https://www.etymonline.com/word/porcelain",
+      "https://samlibraries.omeka.net/exhibits/show/fritzsche-porcelain-collection/porcelain_defined",
+      "https://en.wikipedia.org/wiki/Porcelain"
+    ],
+    "pairs": [
+      [
+        "She kept her porcelain moon in a cupboard of forgotten dreams.",
+        "Thin porcelain can transmit some visible light."
+      ],
+      [
+        "A porcelain silence fractured between them.",
+        "A ceramic specimen can fracture under applied mechanical stress."
+      ],
+      [
+        "The cup remembered every ocean it had never crossed.",
+        "Water uptake can be investigated by weighing a dry ceramic specimen and weighing it again after a specified soaking and surface-drying procedure."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A hard ceramic material, often white and translucent, or objects made from it."
+      }
+    ],
+    "shortIdeas": [
+      "Porcelain, shell, glaze.",
+      "A porcelain moon.",
+      "Fragility and strength.",
+      "Surface and interior.",
+      "A cup and its capacity.",
+      "Absorption and adsorption.",
+      "Mass before and after immersion.",
+      "Resemblance without material identity."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "A glossy shell and a glossy ceramic can resemble one another without sharing composition. Specify the relationship being compared."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Distinguish the written mass-ratio expression, its algebraic consequences and an independently recorded pair of mass measurements."
+      },
+      {
+        "label": "#veil",
+        "url": "/research/veil/",
+        "text": "Transmission and visibility."
+      },
+      {
+        "label": "#velvet",
+        "url": "/research/velvet/",
+        "text": "Surface structure and physical properties."
+      },
+      {
+        "label": "#hollow",
+        "url": "/research/hollow/",
+        "text": "Interior space and boundaries."
+      }
+    ],
+    "math": [
+      {
+        "title": "Water absorption by mass",
+        "description": "Let m_d > 0 be the dry mass of a specimen and m_w be its mass after a specified water exposure and removal of surface water. Assuming no loss of solid material, the relative mass gain A is expressed as a percentage of dry mass. For an illustrative dry mass of 100 g and wet mass of 100.5 g, A = 0.5%.",
+        "tex": "A=100\\frac{m_w-m_d}{m_d}\\%,\\qquad m_w=m_d\\left(1+\\frac{A_{\\mathrm{num}}}{100}\\right)",
+        "note": "A_num is the numerical percentage value. The example is hypothetical, not a measured porcelain specimen or a classification threshold. Mass gain is not identical to volumetric porosity; a measurement protocol and additional information are needed."
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-10",
     "title": "Flicker",
     "word": "flicker",
