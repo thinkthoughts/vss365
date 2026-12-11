@@ -12,7 +12,9 @@ export function recordProblem(r) {
   if (r === null || typeof r !== 'object' || Array.isArray(r)) return 'record must be an object';
   for (const k of ['id', 'title', 'subject', 'url']) if (!isText(r[k])) return `missing ${k}`;
   try { new URL(r.url); } catch { return 'url must be absolute'; }
-  if (r.subject === 'Language') {
+  if (r.collection !== undefined && !['daily', 'beyond'].includes(r.collection)) return 'unknown collection';
+  if (r.subjects !== undefined && !(Array.isArray(r.subjects) && r.subjects.length && r.subjects.every(isText))) return 'invalid subjects';
+  if (r.subject === 'Language' || r.collection === 'beyond') {
     if (!(typeof r.word === 'string' && WORD.test(r.word))) return 'invalid word';
     if (!(typeof r.date === 'string' && DATE.test(r.date) && !Number.isNaN(Date.parse(r.date + 'T00:00:00Z')))) return 'invalid date';
     if (r.pairs !== undefined && !(Array.isArray(r.pairs) && r.pairs.every((p) => Array.isArray(p) && p.length === 2 && p.every(isText)))) return 'invalid pairs';
@@ -32,26 +34,48 @@ export function normalizeRecords(data) {
     if (problem) rejected.push({ index, id: r?.id ?? null, reason: problem });
     else { seen.add(r.id); records.push(r); }
   });
-  if (!records.some((r) => r.subject === 'Language')) throw new TypeError('research collection holds no usable Language records');
+  if (!records.some(isDaily)) throw new TypeError('research collection holds no usable Language records');
   return { records, rejected };
 }
 
-export const words = (records) => records.filter((r) => r.subject === 'Language').sort((a, b) => b.date.localeCompare(a.date) || a.word.localeCompare(b.word));
-export const latest = (records) => words(records)[0] ?? null;
-export const findWord = (records, word) => records.find((r) => r.subject === 'Language' && r.word === word) ?? null;
-export const otherResearch = (records) => records.filter((r) => r.subject !== 'Language');
+// Collections (collections.json): daily = Daily #vss365 (default for Language words),
+// beyond = Beyond #vss365 (independent research). Other records (Literacy, Verification) have no word.
+export const origin = (r) => (r.collection === 'beyond' ? 'beyond' : r.subject === 'Language' && r.word ? 'daily' : 'other');
+export const isDaily = (r) => origin(r) === 'daily';
+export const isBeyond = (r) => origin(r) === 'beyond';
+export const subjectsOf = (r) => (Array.isArray(r.subjects) && r.subjects.length ? r.subjects : [r.subject]);
+export const ORIGIN_NAMES = Object.freeze({ daily: 'Daily #vss365', beyond: 'Beyond #vss365', other: 'Research' });
+const byDate = (a, b) => b.date.localeCompare(a.date) || a.word.localeCompare(b.word);
+
+/** All published words (daily and beyond), newest first. */
+export const words = (records) => records.filter((r) => origin(r) !== 'other').sort(byDate);
+export const dailyWords = (records) => records.filter(isDaily).sort(byDate);
+export const beyondWords = (records) => records.filter(isBeyond).sort(byDate);
+/** Today: the latest Daily #vss365 word; independent research never replaces it. */
+export const latest = (records) => dailyWords(records)[0] ?? null;
+export const findWord = (records, word) => records.find((r) => origin(r) !== 'other' && r.word === word) ?? null;
+export const otherResearch = (records) => records.filter((r) => origin(r) === 'other');
+
+/** Library filtering: collection (all|daily|beyond|other), subject, free-text query, order. */
+export function filterLibrary(records, { collection = 'all', subject = '', query = '', order = 'chronological' } = {}) {
+  let list = collection === 'daily' ? dailyWords(records) : collection === 'beyond' ? beyondWords(records)
+    : collection === 'other' ? otherResearch(records) : [...words(records), ...otherResearch(records)];
+  if (subject) list = list.filter((r) => subjectsOf(r).includes(subject));
+  if (query.trim()) { const found = new Set(search(records, query)); list = list.filter((r) => found.has(r)); }
+  const key = (r) => (r.word || r.title).toLowerCase();
+  if (order === 'alphabetical') return [...list].sort((a, b) => key(a).localeCompare(key(b)));
+  return [...list].sort((a, b) => (b.date || '').localeCompare(a.date || '') || key(a).localeCompare(key(b)));
+}
 
 export function sortWords(records, order) {
-  const list = words(records);
-  if (order === 'alphabetical') return list.sort((a, b) => a.word.localeCompare(b.word) || b.date.localeCompare(a.date));
-  return list;
+  return filterLibrary(records, { collection: 'daily', order });
 }
 
 /** Path on the current origin for a record's canonical URL (keeps local/VPS hosts working). */
 export const pathOf = (r) => new URL(r.url).pathname;
 
 function haystack(r) {
-  const parts = [r.word, r.title, r.description, r.etymology, r.date, r.subject, r.zodiac, r.status];
+  const parts = [r.word, r.title, r.description, r.etymology, r.date, r.subject, ...subjectsOf(r), ORIGIN_NAMES[origin(r)], r.zodiac, r.status];
   for (const p of r.pairs || []) parts.push(...p);
   for (const u of r.usage || []) parts.push(u.label, u.text);
   for (const s of r.shortIdeas || []) parts.push(s);

@@ -33,11 +33,11 @@ class Converter(unittest.TestCase):
             else:
                 d = case
             with self.assertRaises(NotApproved, msg=msg) as cm:
-                convert(d, date="2026-12-10", zodiac="Sagittarius A (2026)")
+                convert(d, date="2026-12-10", collection="daily", zodiac="Sagittarius A (2026)")
             self.assertIn(msg, str(cm.exception))
 
     def test_record_passes_publish_validation(self):
-        r = convert(approved(), date="2026-12-10", zodiac="Sagittarius A (2026)")
+        r = convert(approved(), date="2026-12-10", collection="daily", zodiac="Sagittarius A (2026)")
         sys.path.insert(0, str(ROOT / "scripts"))
         import publish
         publish.validate(r)
@@ -57,12 +57,12 @@ class Converter(unittest.TestCase):
             out = pathlib.Path(tmp) / "record.json"
             cmd = [sys.executable, str(root / "scripts/contract_to_record.py")]
             before = (root / "research.json").read_text()
-            r = subprocess.run(cmd + [str(unapproved), "--date", "2099-01-01", "--zodiac", "Capricorn A (2099)", "-o", str(out)], capture_output=True, text=True)
+            r = subprocess.run(cmd + [str(unapproved), "--collection", "daily", "--date", "2099-01-01", "--zodiac", "Capricorn A (2099)", "-o", str(out)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 2)
             self.assertFalse(out.exists())
-            subprocess.run(cmd + [str(doc), "--date", "2099-01-01", "--zodiac", "Capricorn A (2099)", "-o", str(out)], check=True, capture_output=True)
+            subprocess.run(cmd + [str(doc), "--collection", "daily", "--date", "2099-01-01", "--zodiac", "Capricorn A (2099)", "-o", str(out)], check=True, capture_output=True)
             self.assertEqual((root / "research.json").read_text(), before)  # check only: nothing published
-            subprocess.run(cmd + [str(doc), "--date", "2099-01-01", "--zodiac", "Capricorn A (2099)", "-o", str(out), "--publish"], check=True, capture_output=True)
+            subprocess.run(cmd + [str(doc), "--collection", "daily", "--date", "2099-01-01", "--zodiac", "Capricorn A (2099)", "-o", str(out), "--publish"], check=True, capture_output=True)
             rows = json.loads((root / "research.json").read_text())
             self.assertEqual(rows[0]["word"], "ripple")
             self.assertTrue((root / "research/ripple/index.html").is_file())
@@ -79,11 +79,11 @@ class ConverterApp003(unittest.TestCase):
         d["review"] = {"status": "approved", "reviewers": ["thinkthoughts"], "reviewedAt": "2026-12-10T09:00:00Z", "notes": None}
         d["etymology"]["references"][0]["reviewStatus"] = "checked"
         with self.assertRaises(NotApproved) as cm:
-            convert(d, date="2026-12-10", zodiac="Sagittarius A (2026)")
+            convert(d, date="2026-12-10", collection="daily", zodiac="Sagittarius A (2026)")
         self.assertIn("retrievedData", str(cm.exception))
         for x in d["retrievedData"]:
             x["reference"]["reviewStatus"] = "checked"
-        r = convert(d, date="2026-12-10", zodiac="Sagittarius A (2026)")
+        r = convert(d, date="2026-12-10", collection="daily", zodiac="Sagittarius A (2026)")
         self.assertEqual([m["model"] for m in r["math"]], ["molecular-composition", "mass-molar-concentration"])
         self.assertEqual(r["math"][0]["modelInputs"], {"formula": "C19H28O2", "substance": "testosterone"})
         self.assertEqual(r["math"][1]["modelParameters"]["molarMass"], 288.43)

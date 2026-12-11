@@ -300,12 +300,14 @@ class AppBrowser(unittest.TestCase):
     def test_library_orders(self):
         _, pg = self.page()
         self.open_app(pg, "#/library")
+        pg.select_option("#library-collection", "daily")
         words = sorted((r for r in RECORDS if r["subject"] == "Language"), key=lambda r: r["date"], reverse=True)
         titles = pg.eval_on_selector_all("#library-list h3", "e=>e.map(x=>x.textContent)")
         self.assertEqual(titles, ["#" + r["word"] for r in words])
         pg.select_option("#library-order", "alphabetical")
         titles = pg.eval_on_selector_all("#library-list h3", "e=>e.map(x=>x.textContent)")
         self.assertEqual(titles, sorted("#" + r["word"] for r in words))
+        pg.select_option("#library-collection", "other")
         self.assertIn("Claim correspondence", pg.inner_text("#view"))
 
     def test_saved_words_persist_across_reloads(self):
@@ -365,11 +367,11 @@ class AppBrowser(unittest.TestCase):
         _, pg = self.page()
         self.open_app(pg)
         self.wait_controlled(pg)
-        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-004-v1'))")
-        sw = (ROOT / "app/sw.js").read_text().replace("'app-004-v1'", "'app-004-v2'")
+        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-004-v2'))")
+        sw = (ROOT / "app/sw.js").read_text().replace("'app-004-v2'", "'app-004-v3'")
         OVERRIDES.set("/app/sw.js", sw, ctype="text/javascript")
         pg.evaluate("navigator.serviceWorker.getRegistration('/app/').then(r=>r.update())")
-        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-004-v2') && !k.includes('vss-app-shell-app-004-v1'))", timeout=15000)
+        pg.wait_for_function("caches.keys().then(k=>k.includes('vss-app-shell-app-004-v3') && !k.includes('vss-app-shell-app-004-v2'))", timeout=15000)
         self.assertIn("vss-app-data-v1", pg.evaluate("caches.keys()"))  # research cache survives app updates
 
     # ---------- malformed / unavailable data ----------
@@ -539,7 +541,7 @@ class AppBrowser(unittest.TestCase):
     def test_published_research_is_offered_first(self):
         _, pg = self.page()
         self.open_app(pg, "#/word/veil")
-        self.assertEqual(pg.eval_on_selector_all("#view > .badges [data-badge]", "e=>e.map(x=>x.dataset.badge)"), ["published"])
+        self.assertEqual(pg.eval_on_selector_all("#view > .badges [data-badge]", "e=>e.map(x=>x.dataset.badge)"), ["published", "daily"])
         pg.wait_for_selector("#generate-draft")
         self.assertIn("AI research draft", pg.inner_text("#generate h2"))
         draft = self.generate(pg, "veil")
@@ -741,6 +743,278 @@ class AppBrowser(unittest.TestCase):
                 pg.add_script_tag(content=axe)
                 result = pg.evaluate("axe.run(document,{resultTypes:['violations']}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,t:v.nodes[0].target})))")
                 self.assertEqual([v for v in result if v["impact"] in ("serious", "critical")], [], theme)
+
+    # ---------- RLT-VSS-APP-004: collections, modes, personal research, sharing, editorial ----------
+    BEYOND = [
+        {"id": "RLT-VSS-B-2099-01-01-resonance", "title": "Resonance", "word": "resonance", "subject": "Physics", "subjects": ["Physics", "Mathematics"],
+         "collection": "beyond", "date": "2099-01-01", "status": "Editorially reviewed research", "url": "https://vss365.now/research/resonance/",
+         "description": "Large responses when a driving frequency matches a natural frequency.", "etymology": "From Latin resonare.",
+         "sources": ["https://www.etymonline.com/word/resonance"], "pairs": [["a", "b"], ["c", "d"], ["e", "f"]]},
+        {"id": "RLT-VSS-B-2099-01-01-imagination", "title": "Imagination", "word": "imagination", "subject": "Language", "collection": "beyond",
+         "date": "2099-01-01", "status": "Editorially reviewed research", "url": "https://vss365.now/research/imagination/",
+         "description": "Forming images and ideas.", "etymology": "From Latin imaginatio.", "sources": [], "pairs": [["a", "b"], ["c", "d"], ["e", "f"]]},
+        {"id": "RLT-VSS-B-2026-12-11-geometry", "title": "Geometry", "word": "geometry", "subject": "Geometry", "subjects": ["Geometry", "Mathematics"],
+         "collection": "beyond", "date": "2026-12-11", "status": "Editorially reviewed research", "url": "https://vss365.now/research/geometry/",
+         "description": "Measuring the earth.", "etymology": "From Greek geōmetria.", "sources": [], "pairs": [["a", "b"], ["c", "d"], ["e", "f"]]},
+    ]
+
+    def with_beyond(self):
+        OVERRIDES.set("/research.json", json.dumps(RECORDS + self.BEYOND))
+        template = (ROOT / "templates/word.html").read_text()
+        for r in self.BEYOND:
+            OVERRIDES.set(f"/research/{r['word']}/", template.replace("{{WORD}}", r["word"]), ctype="text/html")
+
+    def public_mode(self):
+        OVERRIDES.set("/app/config.json", json.dumps({"mode": "public"}))
+
+    def test_public_mode_never_calls_the_generation_api(self):
+        self.public_mode()
+        ctx, pg = self.page()
+        api_requests = []
+        pg.on("request", lambda r: api_requests.append(r.url) if "/api/" in r.url else None)
+        self.open_app(pg)
+        self.assertEqual(pg.locator("#app-mode").count(), 0)
+        self.assertEqual(pg.inner_text("#view h1"), "#" + LATEST)
+        for route in ["#/explore", "#/word/veil", "#/word/lantern", "#/library", "#/saved"]:
+            pg.goto(self.base + "/app/" + route)
+            pg.wait_for_selector("#view h1")
+            pg.wait_for_timeout(200)
+            self.assertEqual(pg.locator("#generate, #generate-draft").count(), 0, route)
+        pg.goto(self.base + "/app/#/word/lantern")
+        pg.wait_for_selector('[data-state="not-published"]')
+        self.assertNotIn("AI-generated draft below", pg.inner_text("#view"))
+        # Offline public reading.
+        self.wait_controlled(pg)
+        pg.wait_for_function("caches.open('vss-app-data-v1').then(c=>c.match('/research.json')).then(Boolean)")
+        ctx.set_offline(True)
+        pg.reload()
+        self.open_app(pg, "#/word/veil")
+        self.assertEqual(pg.inner_text("#view h1"), "#veil")
+        ctx.set_offline(False)
+        self.assertEqual(api_requests, [])
+
+    def test_editorial_mode_indicator_and_generation(self):
+        _, pg = self.page()
+        self.open_app(pg)
+        self.assertIn("Editorial mode", pg.inner_text("#app-mode"))  # localhost defaults to editorial
+        self.generate(pg, "ripple")
+        OVERRIDES.set("/app/config.json", json.dumps({"mode": "public"}))
+        pg.reload()
+        pg.wait_for_selector("#view h1")
+        self.assertEqual(pg.locator("#editorial").count(), 0)  # drafts stay readable; editorial tools hidden
+
+    def test_beyond_words_in_app_and_site_keep_the_daily_word(self):
+        self.with_beyond()
+        _, pg = self.page()
+        self.open_app(pg)
+        self.assertEqual(pg.inner_text("#view h1"), "#" + LATEST)  # 2099 Beyond words never replace Today
+        pg.wait_for_selector("#today-beyond")
+        self.assertEqual(pg.eval_on_selector_all("#today-beyond h3", "e=>e.map(x=>x.textContent)"), ["#imagination", "#resonance", "#geometry"])
+        pg.goto(self.base + "/app/#/library")
+        pg.wait_for_selector("#library-collection")
+        pg.select_option("#library-collection", "beyond")
+        pg.select_option("#library-subject", "Mathematics")
+        self.assertEqual(pg.eval_on_selector_all("#library-list h3", "e=>e.map(x=>x.textContent)"), ["#resonance", "#geometry"])
+        pg.select_option("#library-subject", "")
+        pg.select_option("#library-order", "alphabetical")
+        self.assertEqual(pg.eval_on_selector_all("#library-list h3", "e=>e.map(x=>x.textContent)"), ["#geometry", "#imagination", "#resonance"])
+        pg.fill("#library-query", "natural frequency")
+        self.assertEqual(pg.eval_on_selector_all("#library-list h3", "e=>e.map(x=>x.textContent)"), ["#resonance"])
+        pg.goto(self.base + "/app/#/word/resonance")
+        pg.wait_for_function("document.querySelector('#view h1').textContent === '#resonance'")
+        self.assertEqual(pg.eval_on_selector_all("#view > .badges [data-badge]", "e=>e.map(x=>x.textContent)"), ["Published research", "Beyond #vss365", "Physics", "Mathematics"])
+        pg.goto(self.base + "/app/#/explore")
+        pg.fill("#search", "beyond #vss365")
+        self.assertGreaterEqual(pg.locator("#view .cards h3").count(), 3)
+        # Website: daily word unchanged, Beyond filter, library section, word page.
+        pg.goto(self.base + "/")
+        pg.wait_for_function(f"document.querySelector('#daily-word').textContent === '#{LATEST}'")
+        pg.select_option("#subject", "Beyond #vss365")
+        self.assertEqual(pg.locator("#research-cards .tile").count(), 3)
+        pg.goto(self.base + "/library/")
+        pg.wait_for_selector("#beyond-records .tile")
+        self.assertEqual(pg.locator("#beyond-records .tile").count(), 3)
+        self.assertFalse(pg.is_hidden("#beyond-section"))
+        pg.goto(self.base + "/research/resonance/")
+        pg.wait_for_function("document.querySelector('#word-record').textContent.includes('Beyond #vss365 · Physics, Mathematics · 2099-01-01')")
+
+    def test_personal_collections_persist(self):
+        _, pg = self.page()
+        self.open_app(pg, "#/saved")
+        pg.click("text=Create")
+        self.assertIn("Enter a collection name", pg.inner_text("#my-collections"))
+        pg.fill("#new-collection", "Light and sound")
+        pg.click("text=Create")
+        pg.wait_for_selector('[data-list="collections"] h3')
+        pg.goto(self.base + "/app/#/word/veil")
+        pg.wait_for_function("document.querySelector('#view h1').textContent === '#veil'")
+        pg.click('button[aria-label="Add #veil to a personal collection"]')
+        pg.click(".add-collection-panel button[type=submit]")
+        pg.wait_for_function("document.querySelector('#status').textContent.includes('Added #veil')")
+        draft = self.generate(pg, "ripple")
+        pg.click('button[aria-label="Add #ripple to a personal collection"]')
+        pg.click(".add-collection-panel button[type=submit]")
+        pg.wait_for_function("document.querySelector('#status').textContent.includes('Added #ripple')")
+        pg.reload()
+        self.open_app(pg, "#/saved")
+        pg.click('[data-list="collections"] h3 a')
+        pg.wait_for_selector('[data-list="collection-items"]')
+        self.assertEqual(pg.eval_on_selector_all('[data-list="collection-items"] h3', "e=>e.map(x=>x.textContent)"), ["#veil", "#ripple"])
+        pg.click("text=Rename")
+        pg.fill("#collection-name", "Waves")
+        pg.click("text=Save name")
+        pg.wait_for_function("document.querySelector('#view h1').textContent === 'Waves'")
+        pg.click('button[aria-label="Remove #veil from Waves"]')
+        pg.wait_for_function("document.querySelectorAll('[data-list=\"collection-items\"] h3').length === 1")
+        pg.click("text=Delete collection")
+        pg.click("text=Confirm delete")
+        pg.wait_for_url("**/#/saved")
+        pg.wait_for_selector("#my-collections p")
+        self.assertEqual(pg.locator('[data-list="collections"]').count(), 0)
+        self.assertEqual(self.draft_count(pg), 1)  # deleting a collection keeps its research
+
+    def test_personal_export_and_import_between_devices(self):
+        _, a = self.page()
+        self.open_app(a, "#/word/veil")
+        a.click("#view .save")
+        draft = self.generate(a, "lantern")
+        a.click('button[aria-label^="Save the #lantern draft"]')
+        a.click('button[aria-label="Add #lantern to a personal collection"]')
+        a.fill(".add-collection-panel input", "Light")
+        a.click(".add-collection-panel button[type=submit]")
+        a.wait_for_function("document.querySelector('#status').textContent.includes('Added #lantern')")
+        a.goto(self.base + "/app/#/saved")
+        a.wait_for_selector("#personal-data")
+        with a.expect_download() as dl:
+            a.click("text=Export personal research")
+        path = dl.value.path()
+        exported = json.loads(pathlib.Path(path).read_text())
+        self.assertEqual((exported["format"], len(exported["savedWords"]), len(exported["drafts"]), len(exported["collections"])), ("vss365.personal/1", 1, 1, 1))
+        _, b = self.page()  # a second device: separate browser profile
+        self.open_app(b, "#/saved")
+        b.set_input_files("#import-file", path)
+        b.wait_for_function("document.querySelector('#import-result').textContent.includes('Imported 1 saved words, 1 drafts and 1 collections')")
+        b.wait_for_selector('[data-list="collections"] h3')
+        self.assertEqual(b.inner_text('[data-list="collections"] h3'), "Light")
+        b.goto(self.base + f"/app/#/draft/{draft}")
+        b.wait_for_selector('[data-model="inverse-square"]')
+        bad = pathlib.Path(tempfile.mkdtemp(dir=STATE.name)) / "bad.json"
+        bad.write_text('{"format":"something-else"}')
+        b.goto(self.base + "/app/#/saved")
+        b.wait_for_selector("#import-file")
+        b.set_input_files("#import-file", str(bad))
+        b.wait_for_function("document.querySelector('#import-result').textContent.includes('not a vss365 personal research export')")
+
+    def test_indexeddb_upgrade_keeps_app_002_drafts(self):
+        _, pg = self.page()
+        doc = json.loads((ROOT / "app/examples/word-exploration.generated-ripple.json").read_text())
+        pg.goto(self.base + "/about/")
+        pg.evaluate("""doc => new Promise((resolve, reject) => {
+            const open = indexedDB.open('vss-app', 1);
+            open.onupgradeneeded = () => open.result.createObjectStore('drafts', { keyPath: 'id' }).createIndex('word', 'word');
+            open.onsuccess = () => { const db = open.result; const t = db.transaction('drafts', 'readwrite');
+              t.objectStore('drafts').put({ id: 'legacy1', word: 'ripple', createdAt: '2026-12-09T12:00:00Z', saved: true, savedAt: '2026-12-09T12:00:00Z', document: doc });
+              t.oncomplete = () => { db.close(); resolve(); }; t.onerror = () => reject(t.error); };
+            open.onerror = () => reject(open.error); })""", doc)
+        self.open_app(pg, "#/saved")
+        pg.wait_for_selector('[data-list="drafts"] h3')
+        self.assertEqual(pg.inner_text('[data-list="drafts"] h3'), "#ripple")
+        pg.fill("#new-collection", "Upgraded")
+        pg.click("text=Create")
+        pg.wait_for_selector('[data-list="collections"] h3')
+        self.assertEqual(pg.evaluate("new Promise(r=>{const o=indexedDB.open('vss-app');o.onsuccess=()=>{r([o.result.version,[...o.result.objectStoreNames]]);o.result.close()}})"), [2, ["collections", "drafts"]])
+
+    def test_sharing_published_research(self):
+        _, pg = self.page()
+        pg.add_init_script("window.__shared=[];navigator.share=async d=>{window.__shared.push(d)}")
+        self.open_app(pg, "#/word/veil")
+        pg.click('button[aria-label="Share #veil"]')
+        self.assertEqual(pg.evaluate("window.__shared[0].url"), "https://vss365.now/research/veil/")
+        _, pg2 = self.page()
+        pg2.add_init_script("delete Navigator.prototype.share;window.__copied=[];Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__copied.push(t)}}})")
+        self.open_app(pg2, "#/word/veil")
+        pg2.click('button[aria-label="Share #veil"]')
+        pg2.wait_for_function("document.querySelector('#status').textContent.includes('Link copied')")
+        self.assertEqual(pg2.evaluate("window.__copied"), ["https://vss365.now/research/veil/"])
+        _, pg3 = self.page()
+        pg3.add_init_script("delete Navigator.prototype.share;Object.defineProperty(navigator,'clipboard',{value:{writeText:async()=>{throw new Error('denied')}}})")
+        self.open_app(pg3, "#/word/veil")
+        pg3.click('button[aria-label="Share #veil"]')
+        pg3.wait_for_selector('[data-state="share-link"] input')
+        self.assertEqual(pg3.input_value('[data-state="share-link"] input'), "https://vss365.now/research/veil/")
+        self.generate(pg3, "ripple")
+        self.assertEqual(pg3.locator('button[aria-label^="Share"]').count(), 0)  # drafts have no public URL
+
+    def test_editorial_publishing_workflow(self):
+        _, pg = self.page()
+        self.open_app(pg)
+        self.generate(pg, "testosterone")
+        pg.wait_for_selector('[data-model="molecular-composition"]')
+        pg.click("#editorial summary")
+        pg.click("text=Preview published research")
+        self.assertIn("approved", pg.inner_text('[data-state="not-ready"]'))
+        pg.click("text=Approve this document")
+        self.assertIn("Enter the reviewer name", pg.inner_text("#editorial"))
+        for box in pg.locator("#editorial .ed-step:nth-of-type(3) input[type=checkbox]").all():
+            box.check()
+        pg.fill('#editorial input[autocomplete="name"]', "thinkthoughts")
+        pg.click("text=Approve this document")
+        pg.wait_for_function("document.querySelector('#view').textContent.includes('Approved by thinkthoughts')")
+        self.assertIn("Editorially reviewed", pg.inner_text("#view > .badges"))
+        if not pg.evaluate("document.getElementById('editorial').open"):
+            pg.click("#editorial summary")
+        pg.fill('#editorial input[type=date]', "2026-12-11")
+        pg.check('#editorial .ed-subjects input[value="Chemistry"]')
+        pg.check('#editorial .ed-subjects input[value="Biology"]')
+        pg.click("text=Preview published research")
+        pg.wait_for_selector(".ed-preview-frame")
+        frame = pg.inner_text(".ed-preview-frame")
+        self.assertIn("Preview — not published · Beyond #vss365 · /research/testosterone/", frame)
+        self.assertIn("Beyond #vss365", frame)
+        self.assertEqual(pg.locator(".ed-preview-frame .draft-actions").count(), 0)
+        pg.wait_for_selector('.ed-preview-frame [data-model="molecular-composition"]')
+        cmd = pg.inner_text("#ed-command")
+        self.assertIn("--collection beyond --date 2026-12-11 --subjects 'Chemistry,Biology'", cmd)
+        with pg.expect_download() as d1:
+            pg.click("text=Download approved-testosterone.json")
+        with pg.expect_download() as d2:
+            pg.click("text=Download record-testosterone.json")
+        approved = json.loads(pathlib.Path(d1.value.path()).read_text())
+        record = json.loads(pathlib.Path(d2.value.path()).read_text())
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from contract_to_record import convert
+        self.assertEqual(convert(approved, date="2026-12-11", collection="beyond", subjects=["Chemistry", "Biology"]), record)  # browser preview = repository workflow
+        pg.select_option("#editorial select", "daily")
+        pg.click("text=Preview published research")
+        self.assertIn("zodiac", pg.inner_text('[data-state="not-ready"]'))
+
+    def test_new_views_layout_and_accessibility(self):
+        self.with_beyond()
+        _, pg = self.page(320, 640)
+        self.open_app(pg, "#/saved")
+        pg.fill("#new-collection", "Waves")
+        pg.click("text=Create")
+        pg.wait_for_selector('[data-list="collections"] h3 a')
+        coll = pg.get_attribute('[data-list="collections"] h3 a', "href")
+        draft = self.generate(pg, "testosterone")
+        pg.click("#editorial summary")
+        routes = [f"#/draft/{draft}", "#/saved", coll, "#/library", "#/word/resonance", "#/today"]
+        axe = pathlib.Path(AXE).read_text() if os.path.exists(AXE) else None
+        for theme in ["light", "dark"]:
+            pg.evaluate(f"localStorage.setItem('vss-theme','{theme}')")
+            for route in routes:
+                pg.goto(self.base + "/app/" + route)
+                pg.reload()
+                pg.wait_for_selector("#view h1")
+                if route.startswith("#/draft"):
+                    pg.click("#editorial summary")
+                    pg.click('button[aria-label="Add #testosterone to a personal collection"]')
+                pg.wait_for_timeout(400)
+                self.assertLessEqual(pg.evaluate("document.documentElement.scrollWidth - window.innerWidth"), 0, f"{theme} {route}")
+                if axe:
+                    pg.add_script_tag(content=axe)
+                    result = pg.evaluate("axe.run(document,{resultTypes:['violations']}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,t:v.nodes[0].target})))")
+                    self.assertEqual([v for v in result if v["impact"] in ("serious", "critical")], [], f"{theme} {route}")
 
 
 if __name__ == "__main__":

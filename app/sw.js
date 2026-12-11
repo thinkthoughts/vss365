@@ -2,7 +2,7 @@
  * It controls only /app/ pages, so the production website keeps its normal
  * network behaviour. Strategy: network first with cache fallback, so daily
  * research and app files update without rebuilding or reinstalling. */
-const VERSION = 'app-004-v1';
+const VERSION = 'app-004-v2';
 const SHELL_CACHE = `vss-app-shell-${VERSION}`;
 const DATA_CACHE = 'vss-app-data-v1';
 const VENDOR_CACHE = 'vss-app-vendor-mathjax-3.2.2';
@@ -43,6 +43,13 @@ const SHELL = [
   '/assets/models/specs/unit-conversion.json',
   '/assets/models/specs/mass-molar-concentration.json',
   '/assets/models/specs/sinusoidal-intensity.json',
+  '/app/editorial.js',
+  '/app/lib/config.js',
+  '/app/lib/db.js',
+  '/app/lib/personal.js',
+  '/app/lib/personal-io.js',
+  '/app/lib/publish-prep.js',
+  '/collections.json',
   '/app/manifest.webmanifest',
   '/app/icons/icon.svg',
   '/app/icons/icon-192.png',
@@ -147,13 +154,13 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.pathname.startsWith('/api/')) return; // generation API: always network, never cached
-  const inShell = url.pathname.startsWith('/app/') || SHELL.includes(url.pathname);
+  const inShell = url.pathname.startsWith('/app/') || SHELL.includes(url.pathname); // includes /collections.json
   if (!inShell) return;
   event.respondWith((async () => {
     const cache = await caches.open(SHELL_CACHE);
     try {
       const res = await withTimeout(fetch(req), NETWORK_TIMEOUT_MS);
-      if (res.ok && SHELL.includes(url.pathname)) event.waitUntil(cache.put(url.pathname, res.clone()));
+      if (res.ok && (SHELL.includes(url.pathname) || url.pathname === '/app/config.json')) event.waitUntil(cache.put(url.pathname, res.clone()));
       return res;
     } catch {
       const key = req.mode === 'navigate' ? '/app/' : url.pathname;

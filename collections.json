@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "collections": [
+    {
+      "id": "daily",
+      "name": "Daily #vss365",
+      "description": "Official daily writing prompt words, one per date, in chronological and zodiac order.",
+      "feed": "/feed.xml"
+    },
+    {
+      "id": "beyond",
+      "name": "Beyond #vss365",
+      "description": "Independently selected research words, not restricted to daily prompts; several may share a date.",
+      "feed": "/beyond/feed.xml"
+    }
+  ],
+  "subjects": ["Language", "Mathematics", "Physics", "Chemistry", "Biology", "Computing", "Geometry", "Literacy", "Verification"],
+  "curated": []
+}

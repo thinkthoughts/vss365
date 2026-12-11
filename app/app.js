@@ -1,7 +1,7 @@
 // vss365 app — Today, Explore, Library, Saved.
 // Content comes from /research.json (authoritative) and model specs; all
 // rendering uses textContent and trusted renderers.
-import { words, latest, findWord, otherResearch, sortWords, pathOf, search, parseWordInput, newPublications } from './lib/records.js';
+import { words, latest, findWord, otherResearch, pathOf, search, parseWordInput, newPublications, dailyWords, beyondWords, filterLibrary, origin, subjectsOf, ORIGIN_NAMES } from './lib/records.js';
 import { loadResearch, freshness } from './lib/data.js';
 import { createSavedStore } from './lib/saved.js';
 import { loadRegistry } from '../assets/models/registry.js';
@@ -9,8 +9,13 @@ import { renderModel } from '../assets/models/render.js';
 import { openDraftStore, createMemoryDraftStore } from './lib/drafts.js';
 import { checkHealth, requestDraft } from './lib/generate.js';
 import { renderDraft, badge } from './draft-view.js';
+import { loadConfig, resolveConfig } from './lib/config.js';
+import { openCollectionsStore, createMemoryCollectionsStore, nameProblem } from './lib/personal.js';
+import { exportPersonal, importPersonal, MAX_IMPORT_BYTES } from './lib/personal-io.js';
+import { validateWordExploration } from './lib/contract.js';
+import { editorialPanel } from './editorial.js';
 
-export const APP_VERSION = '0.3.0';
+export const APP_VERSION = '0.4.0';
 const SEEN_KEY = 'vss-app-seen-ids-v1';
 const $ = (s) => document.querySelector(s);
 const view = $('#view');
@@ -19,7 +24,10 @@ const store = (() => { try { return window.localStorage; } catch { return null; 
 const saved = createSavedStore(store);
 
 const state = { result: null, registry: null, fresh: [], libraryOrder: 'chronological', query: '', lookup: null, loading: false, firstRender: true,
-  drafts: createMemoryDraftStore(), schema: null, health: null, healthAt: 0, generating: null, routeToken: 0 };
+  drafts: createMemoryDraftStore(), schema: null, health: null, healthAt: 0, generating: null, routeToken: 0,
+  config: resolveConfig(null, location.hostname), collections: createMemoryCollectionsStore(),
+  site: { collections: [{ id: 'daily', name: 'Daily #vss365' }, { id: 'beyond', name: 'Beyond #vss365' }], subjects: [], curated: [] },
+  library: { collection: 'all', subject: '', query: '' } };
 const CODE_KEY = 'vss-app-access-code';
 const getCode = () => { try { return store?.getItem(CODE_KEY) || ''; } catch { return ''; } };
 const setCode = (c) => { try { if (c) store?.setItem(CODE_KEY, c); else store?.removeItem(CODE_KEY); } catch { /* ignore */ } };
@@ -141,10 +149,15 @@ function renderRecord(r) {
   const head = el('div', null, 'record-head');
   const titleBox = el('div');
   titleBox.append(el('div', [r.subject, zodiac(r), r.date && longDate(r.date)].filter(Boolean).join(' · '), 'eyebrow'), el('h1', r.word ? `#${r.word}` : r.title));
-  head.append(titleBox, saveButton(r));
+  const actions = el('div', null, 'draft-actions');
+  actions.append(saveButton(r));
+  if (r.word) actions.append(shareButton(r), addToCollectionButton({ kind: 'published', ref: r.id, word: r.word }));
+  head.append(titleBox, actions);
   nodes.push(head);
   const badges = el('p', null, 'badges');
   badges.append(badge('Published research', 'published'));
+  if (origin(r) !== 'other') badges.append(badge(ORIGIN_NAMES[origin(r)], origin(r)));
+  for (const sub of subjectsOf(r)) if (sub !== 'Language' || origin(r) === 'beyond') badges.append(badge(sub, 'kind'));
   if (saved.has(r.id)) badges.append(badge('Saved on this device', 'saved'));
   nodes.push(badges);
   if (r.description) nodes.push(el('p', r.description, 'lead'));
@@ -193,6 +206,7 @@ function card(r, { note } = {}) {
   const h = el('h3');
   h.append(a(r.word ? `#${r.word}` : r.title, r.word ? `#/word/${r.word}` : pathOf(r)));
   t.append(el('div', [r.date ? longDate(r.date) : r.subject, zodiac(r)].filter(Boolean).join(' · '), 'eyebrow'), h);
+  if (origin(r) !== 'other') { const b = el('p', null, 'badges'); b.append(badge(ORIGIN_NAMES[origin(r)], origin(r))); subjectsOf(r).filter((x) => x !== 'Language').forEach((x) => b.append(badge(x, 'kind'))); t.append(b); }
   if (r.description) t.append(el('p', r.description));
   if (note) t.append(el('p', note, 'date'));
   li.append(t);
@@ -219,19 +233,25 @@ const views = {
       nodes.push(n);
     }
     nodes.push(el('div', 'Today’s word', 'eyebrow'), ...renderRecord(r));
-    const recent = words(recs).slice(1, 5);
-    if (recent.length) nodes.push(section('', el('h2', 'Recent words'), cardList(recent)));
+    const recent = dailyWords(recs).slice(1, 5);
+    if (recent.length) nodes.push(section('', el('h2', 'Recent daily words'), cardList(recent)));
+    const beyond = beyondWords(recs).slice(0, 3);
+    if (beyond.length) {
+      const s = section('beyond-today', el('h2', 'Recent from Beyond #vss365'), el('p', 'Independently selected research words.', 'muted'), cardList(beyond));
+      s.id = 'today-beyond';
+      nodes.push(s);
+    }
     return nodes;
   },
 
   word(word) {
     const recs = state.result?.records ?? [];
     const r = findWord(recs, word);
-    if (r) { document.title = `#${r.word} — vss365`; return [...renderRecord(r), generationPanel(word, { published: true })]; }
+    if (r) { document.title = `#${r.word} — vss365`; return [...renderRecord(r), ...(state.config.generation ? [generationPanel(word, { published: true })] : [])]; }
     const s = saved.list().find((i) => i.word === word);
     if (s) { document.title = `#${word} — vss365`; return [section('notice', el('p', 'Showing your saved copy; the live record is currently unavailable.')), ...renderRecord(s.record)]; }
     document.title = `#${word} — vss365`;
-    return [notPublished(word), generationPanel(word, { published: false })];
+    return [notPublished(word), ...(state.config.generation ? [generationPanel(word, { published: false })] : [])];
   },
 
   async draft(id) {
@@ -242,7 +262,9 @@ const views = {
     }
     document.title = `#${entry.word} (draft) — vss365`;
     const published = findWord(state.result?.records ?? [], entry.word);
-    return renderDraft(entry, { registry: state.registry, saved: entry.saved, actions: draftActions(entry), publishedRecord: published });
+    const nodes = renderDraft(entry, { registry: state.registry, saved: entry.saved, actions: draftActions(entry), publishedRecord: published });
+    if (state.config.mode === 'editorial') nodes.splice(nodes.length - 1, 0, editorialPanel(entry, editorialContext()));
+    return nodes;
   },
 
   explore() {
@@ -288,7 +310,7 @@ const views = {
     };
     q.addEventListener('input', run);
     run();
-    nodes.push(bar, count, results, draftsSection('Your research drafts', () => true, 'Generated drafts appear here. Look up a word that is not yet published to request one.'));
+    nodes.push(bar, count, results, draftsSection('Your research drafts', () => true, state.config.generation ? 'Generated drafts appear here. Look up a word that is not yet published to request one.' : 'Private drafts you import appear here.'));
     return nodes;
   },
 
@@ -297,28 +319,42 @@ const views = {
     const recs = state.result?.records ?? [];
     const nodes = [el('h1', 'Library')];
     if (!recs.length) return [...nodes, unavailable()];
-    const label = el('label', 'Order');
-    const sel = el('select'); sel.id = 'library-order';
-    for (const [v, t] of [['chronological', 'Chronological (newest first)'], ['alphabetical', 'Alphabetical']]) { const o = el('option', t); o.value = v; sel.append(o); }
-    sel.value = state.libraryOrder;
-    label.append(sel);
-    const bar = el('div', null, 'toolbar'); bar.append(label);
+    const f = state.library;
+    const select = (id, text, options, value) => {
+      const label = el('label', text); const sel = el('select'); sel.id = id;
+      for (const [v, t] of options) { const o = el('option', t); o.value = v; sel.append(o); }
+      sel.value = value; label.append(sel); return [label, sel];
+    };
+    const [cLabel, cSel] = select('library-collection', 'Collection', [['all', 'All published research'], ['daily', 'Daily #vss365'], ['beyond', 'Beyond #vss365'], ['other', 'Literacy and Verification']], f.collection);
+    const [sLabel, sSel] = select('library-subject', 'Subject', [['', 'All subjects'], ...state.site.subjects.map((x) => [x, x])], f.subject);
+    const [oLabel, oSel] = select('library-order', 'Order', [['chronological', 'Chronological (newest first)'], ['alphabetical', 'Alphabetical']], state.libraryOrder);
+    const qLabel = el('label', 'Find a word'); const q = el('input'); Object.assign(q, { type: 'search', id: 'library-query', value: f.query }); qLabel.append(q);
+    const bar = el('div', null, 'toolbar'); bar.append(cLabel, sLabel, oLabel, qLabel);
+    const count = el('p', null, 'muted'); count.id = 'library-count'; count.setAttribute('aria-live', 'polite');
     const list = el('div'); list.id = 'library-list';
-    const render = () => { state.libraryOrder = sel.value; list.replaceChildren(cardList(sortWords(recs, sel.value))); };
-    sel.addEventListener('change', render);
+    const render = () => {
+      Object.assign(f, { collection: cSel.value, subject: sSel.value, query: q.value }); state.libraryOrder = oSel.value;
+      const found = filterLibrary(recs, { ...f, order: oSel.value });
+      count.textContent = found.length === 1 ? '1 entry' : `${found.length} entries`;
+      list.replaceChildren(found.length ? cardList(found) : el('p', f.collection === 'beyond' && !beyondWords(recs).length ? 'Beyond #vss365 begins with the first independent publication.' : 'No published research matches these filters.'));
+    };
+    for (const x of [cSel, sSel, oSel]) x.addEventListener('change', render);
+    q.addEventListener('input', render);
     render();
-    nodes.push(bar, list);
-    const other = otherResearch(recs);
-    if (other.length) nodes.push(section('', el('h2', 'Literacy and Verification'), cardList(other)));
+    nodes.push(bar, count, list);
+    for (const c of state.site.curated || []) {
+      const members = (c.words || []).map((w) => findWord(recs, w)).filter(Boolean);
+      if (members.length) nodes.push(section('', el('h2', c.name), c.description ? el('p', c.description, 'muted') : null, cardList(members)));
+    }
     return nodes;
   },
 
   saved() {
     document.title = 'Saved — vss365';
     const items = saved.list();
-    const nodes = [el('h1', 'Saved'), el('p', 'Saved on this device only — no account required. Clearing site data removes saved words and drafts.', 'muted'), el('h2', 'Published words')];
+    const nodes = [el('h1', 'Saved'), el('p', 'Personal research stays on this device unless you export it. No account required; clearing site data removes it.', 'muted'), collectionsSection(), el('h2', 'Saved published words')];
     const draftList = draftsSection('Saved research drafts', (e) => e.saved, 'Saved AI drafts appear here. Use ♡ Save on a draft.');
-    if (!items.length) { nodes.push(el('p', 'Saved words appear here. Use ♡ Save on any word.'), draftList); return nodes; }
+    if (!items.length) { nodes.push(el('p', 'Saved words appear here. Use ♡ Save on any word.'), draftList, personalDataSection()); return nodes; }
     const recs = state.result?.records ?? [];
     const ul = el('ul', null, 'cards');
     for (const i of items) {
@@ -330,16 +366,178 @@ const views = {
       li.firstChild.append(rm);
       ul.append(li);
     }
-    nodes.push(ul, draftList);
+    nodes.push(ul, draftList, personalDataSection());
+    return nodes;
+  },
+
+  async collection(id) {
+    const c = await state.collections.get(id);
+    if (!c) { document.title = 'Collection not found — vss365'; return [el('h1', 'Collection not found'), el('p', 'This collection is not stored on this device.')]; }
+    document.title = `${c.name} — vss365`;
+    const recs = state.result?.records ?? [];
+    const nodes = [el('div', 'Personal collection · private to this device', 'eyebrow'), el('h1', c.name)];
+    const tools = el('div', null, 'draft-actions');
+    const renameForm = el('form', null, 'inline-form'); renameForm.hidden = true;
+    const rLabel = el('label', 'New name'); const rIn = el('input'); Object.assign(rIn, { id: 'collection-name', value: c.name, maxLength: 60 }); rLabel.append(rIn);
+    const rOk = el('button', 'Save name'); rOk.type = 'submit';
+    const rErr = el('p', null, 'field-error'); rErr.hidden = true; rErr.setAttribute('role', 'alert');
+    renameForm.append(rLabel, rOk, rErr);
+    renameForm.addEventListener('submit', async (ev) => { ev.preventDefault(); const p = nameProblem(rIn.value); if (p) { rErr.textContent = p; rErr.hidden = false; return; } await state.collections.rename(c.id, rIn.value); announce('Collection renamed.'); route(); });
+    const rename = el('button', 'Rename'); rename.type = 'button'; rename.addEventListener('click', () => { renameForm.hidden = !renameForm.hidden; if (!renameForm.hidden) rIn.focus(); });
+    const del = el('button', 'Delete collection'); del.type = 'button';
+    let armed = false;
+    del.addEventListener('click', async () => {
+      if (!armed) { armed = true; del.textContent = 'Confirm delete'; del.classList.add('danger'); setTimeout(() => { armed = false; del.textContent = 'Delete collection'; del.classList.remove('danger'); }, 5000); return; }
+      await state.collections.remove(c.id); announce(`Deleted “${c.name}”. Its words and drafts remain available.`); location.hash = '#/saved';
+    });
+    tools.append(rename, del);
+    nodes.push(tools, renameForm);
+    if (!c.items.length) { nodes.push(el('p', 'Add published words or drafts with “+ Collection” on any word or draft.', 'muted')); return nodes; }
+    const ul = el('ul', null, 'cards'); ul.dataset.list = 'collection-items';
+    for (const item of c.items) {
+      let li;
+      if (item.kind === 'published') {
+        const r = recs.find((x) => x.id === item.ref) || saved.list().find((x) => x.id === item.ref)?.record;
+        li = r ? card(r) : (() => { const l = el('li'); const t = el('article', null, 'tile'); t.append(el('h3', `#${item.word}`), el('p', 'This published entry is currently unavailable.', 'muted')); l.append(t); return l; })();
+      } else {
+        const d = await state.drafts.get(item.ref);
+        li = el('li'); const t = el('article', null, 'tile'); const h = el('h3');
+        h.append(d ? a(`#${item.word}`, `#/draft/${encodeURIComponent(item.ref)}`) : document.createTextNode(`#${item.word}`));
+        const b = el('p', null, 'badges'); b.append(badge('AI-generated draft', 'draft'));
+        t.append(h, b, el('p', d ? d.document.summary || '' : 'This draft is no longer stored on this device.', d ? '' : 'muted')); li.append(t);
+      }
+      const rm = el('button', 'Remove from collection'); rm.type = 'button';
+      rm.setAttribute('aria-label', `Remove #${item.word} from ${c.name}`);
+      rm.addEventListener('click', async () => { await state.collections.removeItem(c.id, item.kind, item.ref); route(); });
+      li.firstChild.append(rm);
+      ul.append(li);
+    }
+    nodes.push(ul);
     return nodes;
   },
 };
+
+// ---------- Personal collections, sharing, personal data ----------
+function collectionsSection() {
+  const s = section('', el('h2', 'My collections'));
+  s.id = 'my-collections';
+  const body = el('div');
+  const form = el('form', null, 'inline-form');
+  const label = el('label', 'New collection'); const input = el('input'); Object.assign(input, { id: 'new-collection', maxLength: 60, placeholder: 'e.g. Light and sound' }); label.append(input);
+  const b = el('button', 'Create'); b.type = 'submit';
+  const err = el('p', null, 'field-error'); err.hidden = true; err.setAttribute('role', 'alert');
+  form.append(label, b, err);
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const p = nameProblem(input.value); if (p) { err.textContent = p; err.hidden = false; return; }
+    await state.collections.create(input.value); announce(`Created “${input.value.trim()}”.`); route();
+  });
+  s.append(body, form);
+  state.collections.list().then((list) => {
+    if (!list.length) { body.replaceChildren(el('p', 'Group published words and private drafts into your own collections.', 'muted')); return; }
+    const ul = el('ul', null, 'cards'); ul.dataset.list = 'collections';
+    for (const c of list) { const li = el('li'); const t = el('article', null, 'tile'); const h = el('h3'); h.append(a(c.name, `#/collection/${encodeURIComponent(c.id)}`)); t.append(h, el('p', c.items.length === 1 ? '1 entry' : `${c.items.length} entries`, 'muted')); li.append(t); ul.append(li); }
+    body.replaceChildren(ul);
+  });
+  return s;
+}
+
+function addToCollectionButton(item) {
+  const wrap = el('div', null, 'add-collection');
+  const b = el('button', '+ Collection'); b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+  b.setAttribute('aria-label', `Add #${item.word} to a personal collection`);
+  const panel = el('div', null, 'add-collection-panel'); panel.hidden = true;
+  b.addEventListener('click', async () => {
+    panel.hidden = !panel.hidden; b.setAttribute('aria-expanded', String(!panel.hidden));
+    if (panel.hidden) return;
+    const list = await state.collections.list();
+    const inside = new Set((await state.collections.containing(item.kind, item.ref)).map((c) => c.id));
+    panel.replaceChildren();
+    const form = el('form', null, 'inline-form');
+    const label = el('label', 'Collection'); const sel = el('select'); sel.id = `add-to-${item.ref}`.replace(/[^A-Za-z0-9_-]/g, '');
+    for (const c of list) { const o = el('option', c.name + (inside.has(c.id) ? ' (added)' : '')); o.value = c.id; sel.append(o); }
+    const o = el('option', 'New collection…'); o.value = '__new'; sel.append(o);
+    label.append(sel);
+    const nLabel = el('label', 'Name'); const nIn = el('input'); nIn.maxLength = 60; nLabel.append(nIn);
+    nLabel.hidden = list.length > 0;
+    sel.addEventListener('change', () => { nLabel.hidden = sel.value !== '__new'; });
+    const ok = el('button', 'Add'); ok.type = 'submit';
+    const err = el('p', null, 'field-error'); err.hidden = true; err.setAttribute('role', 'alert');
+    form.append(label, nLabel, ok, err);
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      let id = sel.value;
+      if (id === '__new') { const p = nameProblem(nIn.value); if (p) { err.textContent = p; err.hidden = false; return; } id = (await state.collections.create(nIn.value)).id; }
+      await state.collections.add(id, item);
+      panel.hidden = true; b.setAttribute('aria-expanded', 'false');
+      announce(`Added #${item.word} to “${(await state.collections.get(id)).name}”.`);
+    });
+    panel.append(form);
+    if (!list.length) sel.value = '__new';
+  });
+  wrap.append(b, panel);
+  return wrap;
+}
+
+/** Share a published entry: native share sheet where available, copy-link fallback. Drafts have no public URL. */
+function shareButton(r) {
+  const b = el('button', 'Share'); b.type = 'button';
+  b.setAttribute('aria-label', `Share #${r.word}`);
+  b.addEventListener('click', async () => {
+    const url = state.config.canonicalBase + new URL(r.url).pathname;
+    const data = { title: `#${r.word} — vss365.now`, text: r.description || `#${r.word}`, url };
+    if (navigator.share) {
+      try { await navigator.share(data); return; } catch (e) { if (e?.name === 'AbortError') return; }
+    }
+    try { await navigator.clipboard.writeText(url); announce(`Link copied: ${url}`); }
+    catch {
+      const box = el('p', null, 'notice info'); box.dataset.state = 'share-link';
+      const input = el('input'); Object.assign(input, { value: url, readOnly: true }); input.setAttribute('aria-label', 'Link to share');
+      box.append(document.createTextNode('Copy this link: '), input);
+      b.closest('.record-head')?.after(box); input.select();
+    }
+  });
+  return b;
+}
+
+function personalDataSection() {
+  const s = section('panel', el('h2', 'Personal data'), el('p', 'Export saved words, drafts and collections as a file, or import a file from another device. Nothing is uploaded.', 'muted'));
+  s.id = 'personal-data';
+  const exp = el('button', 'Export personal research'); exp.type = 'button';
+  exp.addEventListener('click', async () => {
+    const data = await exportPersonal({ saved, drafts: state.drafts, collections: state.collections });
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }));
+    const link = document.createElement('a'); link.href = url; link.download = `vss365-personal-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    announce('Personal research exported.');
+  });
+  const label = el('label', 'Import a file'); const file = el('input'); Object.assign(file, { type: 'file', accept: 'application/json,.json', id: 'import-file' }); label.append(file);
+  const result = el('p', null, 'muted'); result.id = 'import-result'; result.setAttribute('role', 'status');
+  file.addEventListener('change', async () => {
+    const f = file.files?.[0]; if (!f) return;
+    if (f.size > MAX_IMPORT_BYTES) { result.textContent = 'This file is larger than 5 MB.'; return; }
+    try {
+      const data = JSON.parse(await f.text());
+      const r = await importPersonal(data, { saved, drafts: state.drafts, collections: state.collections }, { validateDraft: (doc) => (state.schema ? validateWordExploration(doc, state.schema, { registry: state.registry }) : ['schema unavailable']) });
+      result.textContent = `Imported ${r.savedWords.added} saved words, ${r.drafts.added} drafts and ${r.collections.added + r.collections.merged} collections` +
+        ([r.savedWords.rejected, r.drafts.rejected, r.collections.rejected].some(Boolean) ? `; ${r.savedWords.rejected + r.drafts.rejected + r.collections.rejected} invalid entries were skipped.` : '.');
+      setTimeout(route, 1500);
+    } catch (e) { result.textContent = e instanceof TypeError ? e.message : 'This file could not be read as JSON.'; }
+  });
+  const row = el('div', null, 'toolbar'); row.append(exp, label);
+  s.append(row, result);
+  return s;
+}
+
+function editorialContext() {
+  return { config: state.site, schema: state.schema, registry: state.registry, drafts: state.drafts, announce, route, renderRecord, typeset };
+}
 
 function notPublished(word) {
   const s = section('notice');
   s.dataset.state = 'not-published';
   s.append(el('h1', '#' + word), el('p', `#${word} is not yet published on vss365.now.`, 'lead'),
-    el('p', 'Published research appears here after editorial review. You can request an AI-generated draft below; drafts stay private to this browser and separate from published research.'));
+    el('p', state.config.generation ? 'Published research appears here after editorial review. You can request an AI-generated draft below; drafts stay private to this browser and separate from published research.' : 'Published research appears here after editorial review.'));
   const p = el('p'); p.append(a('Search published research →', '#/explore')); s.append(p);
   return s;
 }
@@ -504,7 +702,7 @@ function draftActions(entry) {
     announce(`Deleted the #${entry.word} draft.`);
     location.hash = '#/explore';
   });
-  box.append(save, exp, del);
+  box.append(save, exp, del, addToCollectionButton({ kind: 'draft', ref: entry.id, word: entry.word }));
   return box;
 }
 
@@ -517,6 +715,7 @@ async function route() {
   let tab = name;
   if (name === 'word') { nodes = views.word(decodeURIComponent(arg || '').toLowerCase()); tab = 'explore'; }
   else if (name === 'draft') { nodes = await views.draft(decodeURIComponent(arg || '')); tab = 'explore'; }
+  else if (name === 'collection') { nodes = await views.collection(decodeURIComponent(arg || '')); tab = 'saved'; }
   else if (views[name]) nodes = views[name]();
   else { nodes = views.today(); tab = 'today'; }
   if (token !== state.routeToken) return; // a newer navigation won
@@ -552,7 +751,7 @@ function renderStatus() {
 // ---------- Data ----------
 async function refresh() {
   state.loading = true;
-  const result = await loadResearch({ storage: store });
+  const result = await loadResearch({ storage: store, url: state.config.researchUrl });
   state.loading = false;
   if (result.source === 'none' && state.result?.records?.length) {
     state.result = { ...state.result, source: state.result.source === 'network' ? 'local-snapshot' : state.result.source };
@@ -589,6 +788,10 @@ if ('serviceWorker' in navigator) {
 
 // ---------- Start ----------
 (async () => {
+  state.config = await loadConfig();
+  if (state.config.mode === 'editorial') { const m = el('p', 'Editorial mode · generation and publishing preparation', 'app-mode'); m.id = 'app-mode'; document.querySelector('.app-bar')?.after(m); }
+  try { state.site = { ...state.site, ...(await (await fetch(state.config.collectionsUrl)).json()) }; } catch (e) { console.warn('Collections configuration unavailable', e); }
+  try { state.collections = await openCollectionsStore(); } catch (e) { console.warn('Collection storage unavailable', e); }
   try { state.registry = await loadRegistry(); } catch (e) { console.warn('Model registry unavailable', e); }
   try { state.drafts = await openDraftStore(); } catch (e) { console.warn('Draft storage unavailable', e); }
   try { state.schema = await (await fetch('/app/schemas/word-exploration.v1.schema.json')).json(); } catch (e) { console.warn('Contract schema unavailable', e); }

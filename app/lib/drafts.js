@@ -2,16 +2,10 @@
 // Entries: { id, word, createdAt, saved, savedAt, document }.
 // Unsaved drafts form a recent history (pruned); saved drafts are kept until deleted.
 
-export const DB_NAME = 'vss-app';
+import { openDb, storeBackend, memoryBackend } from './db.js';
+
 export const STORE = 'drafts';
 export const HISTORY_LIMIT = 30;
-
-function promisify(req) {
-  return new Promise((resolve, reject) => {
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
-  });
-}
 
 function api(backend) {
   const sortNewest = (list) => list.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -40,44 +34,15 @@ function api(backend) {
   };
 }
 
-/** In-memory backend: tests, and browsers that block IndexedDB (drafts last for this session only). */
+/** In-memory store: tests, and browsers that block IndexedDB (drafts last for this session only). */
 export function createMemoryDraftStore() {
-  const m = new Map();
-  const clone = (v) => (v === undefined ? null : JSON.parse(JSON.stringify(v)));
-  return api({
-    persistent: false,
-    all: async () => [...m.values()].map(clone),
-    get: async (id) => clone(m.get(id)),
-    put: async (e) => { m.set(e.id, clone(e)); },
-    remove: async (id) => { m.delete(id); },
-  });
+  return api(memoryBackend());
 }
 
 export async function openDraftStore(idb = globalThis.indexedDB) {
   if (!idb) return createMemoryDraftStore();
   try {
-    const open = idb.open(DB_NAME, 1);
-    open.onupgradeneeded = () => {
-      const db = open.result;
-      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' }).createIndex('word', 'word');
-    };
-    const db = await promisify(open);
-    const tx = (mode, fn) => {
-      const t = db.transaction(STORE, mode);
-      const r = fn(t.objectStore(STORE));
-      return new Promise((resolve, reject) => {
-        t.oncomplete = () => resolve(r?.result);
-        t.onerror = () => reject(t.error);
-        t.onabort = () => reject(t.error);
-      });
-    };
-    return api({
-      persistent: true,
-      all: () => tx('readonly', (s) => s.getAll()),
-      get: async (id) => (await tx('readonly', (s) => s.get(id))) ?? null,
-      put: (e) => tx('readwrite', (s) => s.put(e)),
-      remove: (id) => tx('readwrite', (s) => s.delete(id)),
-    });
+    return api(storeBackend(await openDb(idb), STORE));
   } catch {
     return createMemoryDraftStore();
   }

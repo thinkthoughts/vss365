@@ -1,0 +1,92 @@
+{
+  "id": "RLT-VSS-B-2026-12-11-testosterone",
+  "title": "Testosterone",
+  "word": "testosterone",
+  "subject": "Chemistry",
+  "date": "2026-12-11",
+  "collection": "beyond",
+  "status": "Editorially reviewed research",
+  "url": "https://vss365.now/research/testosterone/",
+  "description": "[Mock] Development draft for “testosterone”.",
+  "etymology": "[Mock] Etymology of “testosterone” is uncertain in this development draft; consult the suggested references.",
+  "sources": [
+    "https://www.etymonline.com/word/testosterone",
+    "https://en.wiktionary.org/wiki/testosterone"
+  ],
+  "pairs": [
+    [
+      "[Mock] A chemist's notebook counted the molecule like a choir: nineteen low voices, twenty-eight bright ones, two that held the final note.",
+      "[Mock] A checkable observation related to “testosterone”."
+    ],
+    [
+      "[Mock] The rings of the molecule were drawn on the page like four linked stepping stones.",
+      "[Mock] A second observation to investigate."
+    ],
+    [
+      "[Mock] In the lab's quiet hour, a vial label read like a riddle in letters and subscripts.",
+      "[Mock] A third observation to investigate."
+    ]
+  ],
+  "definitions": [
+    {
+      "partOfSpeech": "noun",
+      "text": "[Mock] A placeholder definition of “testosterone”."
+    }
+  ],
+  "provenance": {
+    "contract": "vss.word-exploration/1",
+    "generation": "ai-generated",
+    "generator": "mock",
+    "reviewers": [
+      "thinkthoughts"
+    ],
+    "reviewedAt": "2026-12-11T09:00:00Z"
+  },
+  "subjects": [
+    "Chemistry",
+    "Biology"
+  ],
+  "math": [
+    {
+      "title": "Composition of testosterone",
+      "description": "[Mock] The formula records how many atoms of each element make up one molecule of testosterone.",
+      "tex": "\\mathrm{C_{19}H_{28}O_{2}}",
+      "note": "[Mock] Each testosterone molecule contains 19 carbon, 28 hydrogen and 2 oxygen atoms; the formula records that composition, and the total 19 + 28 + 2 = 49 is arithmetic on the record. [Mock] Composition says nothing about shape or bonding.",
+      "model": "molecular-composition",
+      "modelInputs": {
+        "formula": "C19H28O2",
+        "substance": "testosterone"
+      }
+    },
+    {
+      "title": "Mass and molar concentration",
+      "description": "[Mock] Laboratory reports may give concentration as mass per volume (ng/dL) or amount per volume (nmol/L); the molar mass connects them.",
+      "tex": "c = \\frac{\\rho}{M}",
+      "note": "[Mock] Converts between two unit conventions for the same quantity; values here are illustrative, not measurements. [Mock] No clinical interpretation.",
+      "model": "mass-molar-concentration",
+      "modelParameters": {
+        "massConcentration": 500,
+        "molarMass": 288.43
+      },
+      "modelInputs": {
+        "substance": "testosterone"
+      }
+    }
+  ],
+  "dataSources": [
+    {
+      "kind": "molecular-formula",
+      "subject": "testosterone",
+      "value": "C19H28O2",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6013",
+      "identifier": "PubChem CID 6013"
+    },
+    {
+      "kind": "molecular-weight",
+      "subject": "testosterone",
+      "value": "288.4",
+      "url": "https://pubchem.ncbi.nlm.nih.gov/compound/6013",
+      "identifier": "PubChem CID 6013"
+    }
+  ]
+}

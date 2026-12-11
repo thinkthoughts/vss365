@@ -1,3 +1,5 @@
 __pycache__/
 *.sqlite3
 .env
+# Per-deployment app mode (see research/app-004/README.md)
+app/config.json
