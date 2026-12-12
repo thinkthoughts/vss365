@@ -1,5 +1,98 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-12",
+    "title": "Lacquer",
+    "word": "lacquer",
+    "subject": "Language",
+    "date": "2026-12-12",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/lacquer/",
+    "description": "A protective or decorative coating; investigate surface modification and film thickness.",
+    "etymology": "Lacquer is related to lac and shellac, through European terms for resinous substances ultimately associated with Sanskrit laksha. Modern lacquer and shellac are not necessarily the same material.",
+    "sources": [
+      "https://www.etymonline.com/word/lacquer",
+      "https://www.etymonline.com/word/lac"
+    ],
+    "pairs": [
+      [
+        "She lacquered her memories with forgotten sunlight.",
+        "A transparent coating can change the reflective properties of a surface."
+      ],
+      [
+        "His lacquered promises concealed a fragile heart.",
+        "A protective coating can reduce a material's exposure to its environment."
+      ],
+      [
+        "Tomorrow dried beneath a lacquer of yesterday.",
+        "A solvent-based coating can decrease in thickness as volatile components evaporate."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A material applied to a surface that hardens into a protective or decorative coating."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To coat or finish a surface with lacquer."
+      }
+    ],
+    "shortIdeas": [
+      "Lac, lacquer, shellac.",
+      "Gloss and reflection.",
+      "Preservation and transformation.",
+      "Beneath the finish.",
+      "A polished imperfection.",
+      "Layers of memory.",
+      "A surface without a secret.",
+      "Changing an appearance without replacing an object."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "A surface can be transformed without replacing what lies beneath it. A small thickness can extend across an extensive surface."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify surface area, thickness and retained volume fraction; register the volume-balance model; derive proportionality; independently measure coating thickness before and after drying."
+      },
+      {
+        "label": "#mirror",
+        "url": "/research/mirror/",
+        "text": "Surface reflection."
+      },
+      {
+        "label": "#velvet",
+        "url": "/research/velvet/",
+        "text": "Surface structure."
+      },
+      {
+        "label": "#veil",
+        "url": "/research/veil/",
+        "text": "Optical transmission."
+      },
+      {
+        "label": "#porcelain",
+        "url": "/research/porcelain/",
+        "text": "Material and surface properties."
+      }
+    ],
+    "math": [
+      {
+        "title": "Measuring a lacquer",
+        "description": "For a uniform coating over fixed area A, estimate dry thickness from wet thickness and retained volume fraction S/100. One square meter covered by one micrometer of film occupies one milliliter. The model assumes the specified volume fraction remains after drying.",
+        "tex": "h_{\\mathrm{dry}}=h_{\\mathrm{wet}}\\frac{S}{100},\\qquad V_{\\mathrm{dry}}=A h_{\\mathrm{dry}}",
+        "note": "Idealized volume balance, not a universal model of lacquer curing or a physical measurement. Volume solids are not mass solids. Chemical reactions, substrate absorption and changes in retained volume can affect actual thickness.",
+        "model": "coating-thickness"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-11",
     "title": "Porcelain",
     "word": "porcelain",
