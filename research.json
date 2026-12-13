@@ -1,5 +1,103 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-13",
+    "title": "Wisp",
+    "word": "wisp",
+    "subject": "Language",
+    "date": "2026-12-13",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/wisp/",
+    "description": "A thin strand or delicate amount of material; investigate dispersion and concentration.",
+    "etymology": "From Middle English wispe, a small bundle of hay, grass or straw, with related Germanic forms. Its deeper origin is uncertain. Will-o'-the-wisp associates a burning wisp with a wandering light in folklore.",
+    "sources": [
+      "https://www.etymonline.com/word/wisp",
+      "https://www.etymonline.com/word/will-o%27-the-wisp"
+    ],
+    "pairs": [
+      [
+        "A wisp of yesterday escaped her fingertips.",
+        "Airborne particles can disperse through diffusion and air movement."
+      ],
+      [
+        "A wisp of silver whispered across the moon.",
+        "Thin clouds can partially obscure light from the Moon."
+      ],
+      [
+        "His imagination followed a will-o'-the-wisp.",
+        "The visibility of a light source depends partly on its intensity, distance and surrounding conditions."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A thin strand, tuft or small, delicate amount of something."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To form or move in wisps."
+      }
+    ],
+    "shortIdeas": [
+      "Wisp, whisper, whisk.",
+      "A wisp of smoke.",
+      "A wisp of silver.",
+      "A strand of imagination.",
+      "Will-o'-the-wisp.",
+      "Dispersion and concentration.",
+      "Disappearance without destruction.",
+      "A diminishing presence across an expanding space."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "What diminishes locally may extend spatially. Atmospheric dispersion can reduce local CO₂ concentration without removing the emitted material."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify mass, coordinates, time and diffusivity; register the Gaussian model; derive mass conservation and increasing variance; compare with independently measured spatial distributions."
+      },
+      {
+        "label": "#dissipate",
+        "url": "/research/dissipate/",
+        "text": "Dispersion and dissipation."
+      },
+      {
+        "label": "#diminish",
+        "url": "/research/diminish/",
+        "text": "Reduction."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Detection."
+      },
+      {
+        "label": "#veil",
+        "url": "/research/veil/",
+        "text": "Visibility."
+      },
+      {
+        "label": "#flicker",
+        "url": "/research/flicker/",
+        "text": "Temporal variation."
+      }
+    ],
+    "math": [
+      {
+        "title": "Dispersing a wisp",
+        "description": "For a one-dimensional point release of 1 g into an infinite homogeneous domain with constant diffusivity D > 0 and elapsed time t > 0, linear mass density follows a Gaussian. Its variance is 2Dt and its integral over the entire real line is 1 g.",
+        "tex": "c(x,t)=\\frac{M}{\\sqrt{4\\pi Dt}}e^{-x^2/(4Dt)},\\qquad \\sigma=\\sqrt{2Dt},\\qquad \\int_{-\\infty}^{\\infty}c(x,t)\\,dx=M",
+        "note": "Illustrative diffusion model, not a physical observation. Total mass includes portions outside the plotted interval. Actual smoke also involves air currents, turbulence and other physical processes.",
+        "model": "gaussian-diffusion"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-12",
     "title": "Lacquer",
     "word": "lacquer",
