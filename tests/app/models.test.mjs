@@ -18,7 +18,7 @@ const steps = (min, max, step) => { const out = []; for (let i = 0; min + i * st
 
 test('all shipped specifications are valid and registered', () => {
   assert.deepEqual(registry.rejected, []);
-  assert.deepEqual(registry.ids().sort(), ['exponential-attenuation', 'exponential-change', 'geometric-deviation', 'inverse-square', 'linear-relationship',
+  assert.deepEqual(registry.ids().sort(), ['coating-thickness', 'exponential-attenuation', 'exponential-change', 'gaussian-diffusion', 'geometric-deviation', 'inverse-square', 'linear-relationship',
     'mass-molar-concentration', 'molecular-composition', 'normal-distribution', 'oscillation', 'ratio-scaling', 'reflection', 'rotation', 'signal-detection', 'sinusoidal-intensity', 'unit-conversion']);
   // Every kernel has a spec, and every spec file is listed in the index.
   assert.deepEqual(Object.keys(KERNELS).sort(), specs.map((s) => s.kernel).sort());
@@ -357,3 +357,5 @@ test('sinusoidal-intensity: I/I0 = 1 + a sin(2πft), period, extremes and comple
   for (const bad of [{ frequency: 0.4 }, { frequency: 8.5 }, { depth: -0.05 }, { depth: 1.05 }, { t: 2.5 }]) assert.throws(() => registry.compute('sinusoidal-intensity', bad), RangeError);
   assert.equal(registry.sample('sinusoidal-intensity', {}).length, 241);
 });
+
+test('wisp and lacquer parameter grids',()=>{for(const t of steps(1,20,.5))for(const D of steps(.1,2,.1)){const o=registry.compute('gaussian-diffusion',{t,D,x:0});close(o.variance,2*D*t);close(o.sigma*o.sigma,o.variance);close(o.peak*o.sigma*Math.sqrt(2*Math.PI),1);close(o.mass,1)}for(const wet of steps(20,200,5))for(const solids of steps(10,100,5)){const o=registry.compute('coating-thickness',{wet,solids});close(o.dry,wet*solids/100);close(o.dry+o.reduction,wet);close(o.volume,o.dry)}});

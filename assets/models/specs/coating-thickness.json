@@ -1,0 +1,84 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "coating-thickness",
+  "version": "1.0.0",
+  "title": "Measuring a lacquer",
+  "kernel": "coating-thickness@1",
+  "renderer": "generic",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "h_{\\mathrm{dry}}=h_{\\mathrm{wet}}\\frac{S}{100},\\qquad V_{\\mathrm{dry}}=A h_{\\mathrm{dry}}",
+    "plain": "dry=wet*solids/100; dry volume per square meter in mL equals dry thickness in µm"
+  },
+  "parameters": [
+    {
+      "id": "wet",
+      "symbol": "h",
+      "label": "Wet film thickness",
+      "unit": "µm",
+      "integer": false,
+      "min": 20,
+      "max": 200,
+      "step": 5,
+      "default": 100,
+      "interactive": true
+    },
+    {
+      "id": "solids",
+      "symbol": "S",
+      "label": "Solids by volume",
+      "unit": "%",
+      "integer": false,
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "default": 40,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "dry",
+      "label": "Estimated dry thickness",
+      "unit": "µm",
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "reduction",
+      "label": "Thickness reduction",
+      "unit": "µm",
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "volume",
+      "label": "Dry coating volume per m²",
+      "unit": "mL",
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "retained",
+      "label": "Thickness retained",
+      "unit": "%",
+      "scale": 1,
+      "digits": 0
+    }
+  ],
+  "assumptions": [
+    "Uniform film on fixed surface area; specified volume fraction remains after drying."
+  ],
+  "limitations": [
+    "Idealized volume balance, not a universal model of lacquer curing or a physical measurement. Volume solids are not mass solids. Chemical reactions, substrate absorption and changes in retained volume can affect actual thickness."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-12",
+      "word": "lacquer",
+      "path": "/research/lacquer/",
+      "mathTitle": "Measuring a lacquer",
+      "legacyModelKey": "coating-thickness"
+    }
+  ]
+}

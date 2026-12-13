@@ -1,0 +1,110 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "gaussian-diffusion",
+  "version": "1.0.0",
+  "title": "Dispersing a wisp",
+  "kernel": "gaussian-diffusion@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "c(x,t)=\\frac{M}{\\sqrt{4\\pi Dt}}e^{-x^2/(4Dt)},\\qquad \\sigma=\\sqrt{2Dt},\\qquad \\int_{-\\infty}^{\\infty}c(x,t)\\,dx=M",
+    "plain": "c(x,t)=exp(-x*x/(4*D*t))/sqrt(4*pi*D*t); M=1 g"
+  },
+  "parameters": [
+    {
+      "id": "t",
+      "symbol": "t",
+      "label": "Elapsed time",
+      "unit": "s",
+      "integer": false,
+      "min": 1,
+      "max": 20,
+      "step": 0.5,
+      "default": 4,
+      "interactive": true
+    },
+    {
+      "id": "D",
+      "symbol": "D",
+      "label": "Diffusion coefficient",
+      "unit": "m²/s",
+      "integer": false,
+      "min": 0.1,
+      "max": 2,
+      "step": 0.1,
+      "default": 0.5,
+      "interactive": true
+    },
+    {
+      "id": "x",
+      "symbol": "x",
+      "label": "Position",
+      "unit": "m",
+      "integer": false,
+      "min": -10,
+      "max": 10,
+      "step": 0.1,
+      "default": 0,
+      "interactive": false
+    }
+  ],
+  "outputs": [
+    {
+      "id": "density",
+      "label": "Linear mass density at x=0",
+      "unit": "g/m",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "sigma",
+      "label": "Spatial spread",
+      "unit": "m",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "peak",
+      "label": "Peak linear mass density",
+      "unit": "g/m",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "mass",
+      "label": "Total modeled mass",
+      "unit": "g",
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "variance",
+      "label": "Variance",
+      "unit": "m²",
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "plot": {
+    "x": "x",
+    "y": "density",
+    "from": -10,
+    "to": 10,
+    "samples": 241
+  },
+  "assumptions": [
+    "One-dimensional infinite homogeneous domain; point release of 1 g; constant positive diffusivity."
+  ],
+  "limitations": [
+    "Illustrative diffusion model, not a physical observation. Total mass includes portions outside the plotted interval. Actual smoke also involves air currents, turbulence and other physical processes."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-13",
+      "word": "wisp",
+      "path": "/research/wisp/",
+      "mathTitle": "Dispersing a wisp",
+      "legacyModelKey": "gaussian-diffusion"
+    }
+  ]
+}
