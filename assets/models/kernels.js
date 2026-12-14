@@ -124,4 +124,5 @@ export const KERNELS = Object.freeze({
   })),
   'gaussian-diffusion@1': kernel(['x','t','D'], ['density','sigma','peak','mass','variance'], ({x,t,D})=>{const variance=2*D*t,sigma=Math.sqrt(variance),peak=1/Math.sqrt(2*Math.PI*variance);return {density:peak*Math.exp(-x*x/(2*variance)),sigma,peak,mass:1,variance}}),
   'coating-thickness@1': kernel(['wet','solids'], ['dry','reduction','volume','retained'], ({wet,solids})=>{const dry=wet*solids/100;return {dry,reduction:wet-dry,volume:dry,retained:solids}}),
+  'gaussian-blur@1': kernel(['x','sigma','distance'], ['density','first','second','ratio','strength','peaks'], ({x,sigma,distance})=>{const g=z=>Math.exp(-0.5*(z/sigma)**2)/(sigma*Math.sqrt(2*Math.PI));const first=g(x-distance/2),second=g(x+distance/2),delta=distance-2*sigma;return {density:first+second,first,second,ratio:distance/sigma,strength:2,peaks:delta>1e-10?2:1}}),
 });

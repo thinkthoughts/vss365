@@ -1,5 +1,103 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-14",
+    "title": "Smudge",
+    "word": "smudge",
+    "subject": "Language",
+    "date": "2026-12-14",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/smudge/",
+    "description": "A blurred or smeared mark; investigate spatial resolution and distinguishability.",
+    "etymology": "The deeper origin of smudge is uncertain. Historical dictionaries compare it with smutch, associated with soot and staining. Smudge has also referred to smoky fires used to repel insects.",
+    "sources": [
+      "https://www.etymonline.com/word/smudge",
+      "https://www.merriam-webster.com/dictionary/smudge"
+    ],
+    "pairs": [
+      [
+        "She smudged the boundary between yesterday and tomorrow.",
+        "Rubbing graphite across paper can redistribute its particles."
+      ],
+      [
+        "The moon became a smudge of forgotten silver.",
+        "Defocusing an optical system can blur the image of a distant object."
+      ],
+      [
+        "A smudge of doubt obscured his certainty.",
+        "Blurring two neighboring marks can make them difficult to distinguish."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A blurred, smeared or dirty mark."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To smear, blur or obscure a mark."
+      }
+    ],
+    "shortIdeas": [
+      "Smudge, smutch, smut.",
+      "A smudge of charcoal.",
+      "An accidental signature.",
+      "A fingerprint upon the moon.",
+      "Blurring the boundaries.",
+      "Legibility and resolution.",
+      "An indistinct correspondence.",
+      "Preserving material without preserving information."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "A smudge can preserve the material while obscuring the relationship. Physical preservation does not necessarily establish legibility."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify mark strength, separation and resolution; register the Gaussian model; derive integrated strength and the two-peak criterion; compare independently recorded images."
+      },
+      {
+        "label": "#scribble",
+        "url": "/research/scribble/",
+        "text": "Physical marks and written expressions."
+      },
+      {
+        "label": "#figure",
+        "url": "/research/figure/",
+        "text": "Written representations."
+      },
+      {
+        "label": "#wisp",
+        "url": "/research/wisp/",
+        "text": "Spatial dispersion."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Signal detection."
+      },
+      {
+        "label": "#veil",
+        "url": "/research/veil/",
+        "text": "Visibility."
+      }
+    ],
+    "math": [
+      {
+        "title": "Resolving two marks",
+        "description": "Two equal unit-strength Gaussian marks are centered at −d/2 and +d/2, with common standard deviation σ > 0. Their summed profile has two distinct maxima exactly when d > 2σ; at equality it has a single flattened maximum.",
+        "tex": "g_\\sigma(x)=\\frac{e^{-x^2/(2\\sigma^2)}}{\\sigma\\sqrt{2\\pi}},\\qquad F(x)=g_\\sigma(x-d/2)+g_\\sigma(x+d/2)",
+        "note": "Idealized Gaussian blurring, not a physical observation or a universal criterion for human perception. Integrated mark strength is 2 over the entire real line, including portions outside the graph.",
+        "model": "gaussian-blur"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-13",
     "title": "Wisp",
     "word": "wisp",

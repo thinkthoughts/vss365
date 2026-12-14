@@ -1,0 +1,105 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "gaussian-blur",
+  "version": "1.0.0",
+  "title": "Resolving two marks",
+  "kernel": "gaussian-blur@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "g_\\sigma(x)=\\frac{e^{-x^2/(2\\sigma^2)}}{\\sigma\\sqrt{2\\pi}},\\qquad F(x)=g_\\sigma(x-d/2)+g_\\sigma(x+d/2)",
+    "plain": "F(x)=g(x-d/2)+g(x+d/2); g(z)=exp(-z*z/(2*sigma*sigma))/(sigma*sqrt(2*pi))"
+  },
+  "parameters": [
+    {
+      "id": "sigma",
+      "symbol": "\\sigma",
+      "label": "Blur width",
+      "unit": "mm",
+      "integer": false,
+      "min": 0.25,
+      "max": 2.5,
+      "step": 0.05,
+      "default": 0.6,
+      "interactive": true
+    },
+    {
+      "id": "distance",
+      "symbol": "d",
+      "label": "Distance between marks",
+      "unit": "mm",
+      "integer": false,
+      "min": 0.5,
+      "max": 5,
+      "step": 0.1,
+      "default": 3,
+      "interactive": true
+    },
+    {
+      "id": "x",
+      "symbol": "x",
+      "label": "Position",
+      "unit": "mm",
+      "integer": false,
+      "min": -6,
+      "max": 6,
+      "step": 0.1,
+      "default": 0,
+      "interactive": false
+    }
+  ],
+  "outputs": [
+    {
+      "id": "density",
+      "label": "Combined mark density at x=0",
+      "unit": "1/mm",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "ratio",
+      "label": "Separation-to-blur ratio",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "strength",
+      "label": "Integrated mark strength",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "peaks",
+      "label": "Mathematical maxima (one at critical separation)",
+      "unit": null,
+      "scale": 1,
+      "digits": 0
+    }
+  ],
+  "plot": {
+    "x": "x",
+    "y": "density",
+    "from": -6,
+    "to": 6,
+    "samples": 361
+  },
+  "assumptions": [
+    "Two unit-strength Gaussian marks, common positive standard deviation; integration over the full real line.",
+    "Two maxima when separation exceeds twice the standard deviation; equality gives a flattened maximum."
+  ],
+  "limitations": [
+    "Idealized Gaussian blurring, not a physical observation or a universal criterion for human perception. Integrated mark strength is 2 over the entire real line, including portions outside the graph.",
+    "A tolerance of 1e-10 mm handles roundoff at the critical separation."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-14",
+      "word": "smudge",
+      "path": "/research/smudge/",
+      "mathTitle": "Resolving two marks",
+      "legacyModelKey": "gaussian-blur"
+    }
+  ]
+}

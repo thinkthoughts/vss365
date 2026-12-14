@@ -17,6 +17,7 @@
     "mass-molar-concentration.json",
     "sinusoidal-intensity.json",
     "coating-thickness.json",
-    "gaussian-diffusion.json"
+    "gaussian-diffusion.json",
+    "gaussian-blur.json"
   ]
 }
