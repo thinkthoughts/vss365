@@ -365,7 +365,7 @@ export function renderModel(registry, key, container, options = {}) {
   function update() {
     const detail = registry.computeDetail(spec.id, values, inputs);
     for (const [p, c] of counts) c.textContent = values[p.id].toFixed(decimals(p));
-    for (const [o, dd] of fields) dd.textContent = formatOutput(o, detail[o.id]);
+    for (const [o, dd] of fields) { dd.textContent = formatOutput(o, detail[o.id]); if (spec.id === 'wave-interference' && o.id === 'amplitude') dd.textContent += ' · ' + (detail.amplitude === 0 ? '−∞' : (20*Math.log10(detail.amplitude)).toFixed(2)) + ' dB relative'; }
     visual?.update(values, detail, detail, inputs);
   }
   update();

@@ -1,5 +1,113 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-15",
+    "title": "Hush",
+    "word": "hush",
+    "subject": "Language",
+    "date": "2026-12-15",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/hush/",
+    "description": "A state of quiet; investigate acoustic superposition and interference.",
+    "etymology": "From earlier English forms such as huisht, an expression requesting quiet, probably imitative in origin. The sound of hush itself helps communicate its meaning: a sound requesting the reduction of sound.",
+    "sources": [
+      "https://www.etymonline.com/word/hush",
+      "https://www.merriam-webster.com/dictionary/hush"
+    ],
+    "pairs": [
+      [
+        "A hush descended upon the sleeping stars.",
+        "Sound requires a material medium through which to propagate."
+      ],
+      [
+        "She hushed the memories that whispered within her.",
+        "Two sound waves can interfere destructively at a specified location."
+      ],
+      [
+        "The forest held its breath in a hush of anticipation.",
+        "A reduction in background noise can make previously obscured sounds detectable."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A state of quiet or stillness."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To quiet, silence or suppress a sound."
+      },
+      {
+        "label": "Interjection",
+        "url": "https://www.merriam-webster.com/dictionary/hush",
+        "text": "An expression requesting silence."
+      }
+    ],
+    "shortIdeas": [
+      "Hush, shush, hushaby.",
+      "A hush before dawn.",
+      "The quiet between two breaths.",
+      "Silence without stillness.",
+      "A whisper within a hush.",
+      "Cancellation and correspondence.",
+      "Listening without speaking.",
+      "A hush that reveals rather than conceals."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "A hush can reveal what a louder sound conceals. The relationship between two sounds can be as important as either sound individually."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify sound pressure, frequency, phase and observation location; register a superposition model; derive constructive and destructive interference conditions; compare independently measured sound pressure."
+      },
+      {
+        "label": "#hollow",
+        "url": "/research/hollow/",
+        "text": "Resonance."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Signal and noise."
+      },
+      {
+        "label": "#veil",
+        "url": "/research/veil/",
+        "text": "Attenuation."
+      },
+      {
+        "label": "#flicker",
+        "url": "/research/flicker/",
+        "text": "Frequency and oscillation."
+      },
+      {
+        "label": "#wisp",
+        "url": "/research/wisp/",
+        "text": "Spatial distribution."
+      },
+      {
+        "label": "#smudge",
+        "url": "/research/smudge/",
+        "text": "Distinguishability."
+      }
+    ],
+    "math": [
+      {
+        "title": "Engineering a hush",
+        "description": "Two coherent sinusoidal pressure waves of equal frequency superpose at one observation point. The first has positive amplitude A, the second amplitude rA and phase difference φ. Equal amplitudes in opposite phase give zero resultant pressure in this model.",
+        "tex": "p(t)=A\\sin(\\omega t)+rA\\sin(\\omega t+\\phi),\\qquad \\frac{A_{\\mathrm{result}}}{A}=\\sqrt{1+r^2+2r\\cos\\phi}",
+        "note": "Silent mathematical visualization, not an acoustic measurement. Cancellation at one location does not imply absence of sound everywhere or destruction of acoustic energy. Relative sound pressure level is 20 log10 of the amplitude ratio; ideal zero corresponds to a limiting value of −∞ dB.",
+        "model": "wave-interference"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-14",
     "title": "Smudge",
     "word": "smudge",

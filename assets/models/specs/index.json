@@ -18,6 +18,7 @@
     "sinusoidal-intensity.json",
     "coating-thickness.json",
     "gaussian-diffusion.json",
-    "gaussian-blur.json"
+    "gaussian-blur.json",
+    "wave-interference.json"
   ]
 }

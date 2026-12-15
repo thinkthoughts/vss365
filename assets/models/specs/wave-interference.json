@@ -1,0 +1,90 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "wave-interference",
+  "version": "1.0.0",
+  "title": "Engineering a hush",
+  "kernel": "wave-interference@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "p(t)=A\\sin(\\omega t)+rA\\sin(\\omega t+\\phi),\\qquad \\frac{A_{\\mathrm{result}}}{A}=\\sqrt{1+r^2+2r\\cos\\phi}",
+    "plain": "p/A=sin(2*pi*cycle)+r*sin(2*pi*cycle+phi); amplitude ratio=sqrt(1+r*r+2*r*cos(phi))"
+  },
+  "parameters": [
+    {
+      "id": "phaseDeg",
+      "symbol": "\\phi",
+      "label": "Phase difference",
+      "unit": "°",
+      "integer": false,
+      "min": 0,
+      "max": 360,
+      "step": 5,
+      "default": 180,
+      "interactive": true
+    },
+    {
+      "id": "ratio",
+      "symbol": "r",
+      "label": "Added amplitude ratio",
+      "unit": null,
+      "integer": false,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.8,
+      "interactive": true
+    },
+    {
+      "id": "cycle",
+      "symbol": "ft",
+      "label": "Time in cycles",
+      "unit": null,
+      "integer": false,
+      "min": 0,
+      "max": 2,
+      "step": 0.01,
+      "default": 0,
+      "interactive": false
+    }
+  ],
+  "outputs": [
+    {
+      "id": "combined",
+      "label": "Combined pressure relative to A",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "amplitude",
+      "label": "Remaining pressure amplitude",
+      "unit": "%",
+      "scale": 100,
+      "digits": 1
+    }
+  ],
+  "plot": {
+    "x": "cycle",
+    "y": "combined",
+    "from": 0,
+    "to": 2,
+    "samples": 241
+  },
+  "assumptions": [
+    "Coherent sinusoidal pressure waves of equal frequency at one observation point; original amplitude positive.",
+    "Equal amplitudes and opposite phase cancel exactly in the ideal model."
+  ],
+  "limitations": [
+    "Silent mathematical visualization, not an acoustic measurement. Cancellation at one location does not imply absence of sound everywhere or destruction of acoustic energy. Relative sound pressure level is 20 log10 of the amplitude ratio; ideal zero corresponds to a limiting value of −∞ dB."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-15",
+      "word": "hush",
+      "path": "/research/hush/",
+      "mathTitle": "Engineering a hush",
+      "legacyModelKey": "wave-interference"
+    }
+  ]
+}
