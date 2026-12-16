@@ -18,7 +18,7 @@ const steps = (min, max, step) => { const out = []; for (let i = 0; min + i * st
 
 test('all shipped specifications are valid and registered', () => {
   assert.deepEqual(registry.rejected, []);
-  assert.deepEqual(registry.ids().sort(), ['coating-thickness', 'exponential-attenuation', 'exponential-change', 'gaussian-blur', 'gaussian-diffusion', 'geometric-deviation', 'inverse-square', 'linear-relationship',
+  assert.deepEqual(registry.ids().sort(), ['bragg-reflection', 'coating-thickness', 'exponential-attenuation', 'exponential-change', 'gaussian-blur', 'gaussian-diffusion', 'geometric-deviation', 'inverse-square', 'linear-relationship',
     'mass-molar-concentration', 'molecular-composition', 'normal-distribution', 'oscillation', 'ratio-scaling', 'reflection', 'rotation', 'signal-detection', 'sinusoidal-intensity', 'unit-conversion', 'wave-interference']);
   // Every kernel has a spec, and every spec file is listed in the index.
   assert.deepEqual(Object.keys(KERNELS).sort(), specs.map((s) => s.kernel).sort());
@@ -363,3 +363,5 @@ test('wisp and lacquer parameter grids',()=>{for(const t of steps(1,20,.5))for(c
 test('smudge Gaussian blur parameter grid and resolution threshold',()=>{for(const sigma of steps(.25,2.5,.05))for(const distance of steps(.5,5,.1)){const o=registry.compute('gaussian-blur',{x:0,sigma,distance});close(o.density,2*Math.exp(-(distance**2)/(8*sigma**2))/(sigma*Math.sqrt(2*Math.PI)));close(o.ratio,distance/sigma);close(o.strength,2);assert.equal(o.peaks,distance-2*sigma>1e-10?2:1);close(registry.compute('gaussian-blur',{x:.7,sigma,distance}).density,registry.compute('gaussian-blur',{x:-.7,sigma,distance}).density)}});
 
 test('hush interference grid and exact cancellation',()=>{for(const phaseDeg of steps(0,360,5))for(const ratio of steps(0,1,.05)){const o=registry.compute('wave-interference',{phaseDeg,ratio,cycle:.25});close(o.amplitude**2,1+ratio**2+2*ratio*Math.cos(phaseDeg*Math.PI/180));assert.ok(Math.abs(o.combined)<=o.amplitude+1e-12)}for(const cycle of steps(0,2,.01)){const o=registry.compute('wave-interference',{phaseDeg:180,ratio:1,cycle});assert.equal(o.amplitude,0);assert.equal(o.combined,0)}assert.equal(registry.compute('wave-interference',{phaseDeg:0,ratio:1,cycle:0}).amplitude,2)});
+
+test('chameleon Bragg reflection parameter grid',()=>{for(const spacing of steps(130,240,1))for(const index of steps(1.3,1.6,.01)){const o=registry.compute('bragg-reflection',{spacing,index});close(o.wavelength,2*spacing*index);close(o.frequency*o.wavelength,299792.458);close(o.energy*o.wavelength,1239.841984)}const o=registry.compute('bragg-reflection',{spacing:195,index:1.4});close(o.wavelength,546)});

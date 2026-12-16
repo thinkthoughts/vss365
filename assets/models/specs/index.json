@@ -19,6 +19,7 @@
     "coating-thickness.json",
     "gaussian-diffusion.json",
     "gaussian-blur.json",
-    "wave-interference.json"
+    "wave-interference.json",
+    "bragg-reflection.json"
   ]
 }

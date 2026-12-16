@@ -1,5 +1,113 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-16",
+    "title": "Chameleon",
+    "word": "chameleon",
+    "subject": "Language",
+    "date": "2026-12-16",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/chameleon/",
+    "description": "A lizard with remarkable coloration; investigate structural coloration and the geometry of reflection.",
+    "etymology": "From Middle English camelion, through Old French and Latin, ultimately Greek chamaileon, combining ground and lion. Chameleon and chamomile share a Greek element associated with the ground.",
+    "sources": [
+      "https://www.etymonline.com/word/chameleon",
+      "https://doi.org/10.1038/ncomms7368"
+    ],
+    "pairs": [
+      [
+        "A chameleon of memories wandered through her dreams.",
+        "Male panther chameleons can alter the spacing of guanine nanocrystals in their skin."
+      ],
+      [
+        "He wore the colors of every passing conversation.",
+        "Periodic microscopic structures can selectively reflect wavelengths of light."
+      ],
+      [
+        "Tomorrow was a chameleon disguised as yesterday.",
+        "Changing illumination can alter the perceived color of an object."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A lizard belonging to the family Chamaeleonidae; figuratively, a person who readily changes behavior or appearance according to circumstances."
+      }
+    ],
+    "shortIdeas": [
+      "The ground lion.",
+      "Colors without new pigments.",
+      "A chameleon of conventions.",
+      "Reflection and adaptation.",
+      "The geometry of color.",
+      "A changing appearance.",
+      "Communication without words.",
+      "The distance between crystals."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Changing a relationship can change what is apparent without changing what is present."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify effective plane spacing, refractive index, wavelength and energy; register the idealized reflection model; derive proportionality and inverse dependence; compare microscopy and spectroscopy."
+      },
+      {
+        "label": "Photonic crystals cause active colour change in chameleons (2015)",
+        "url": "https://doi.org/10.1038/ncomms7368",
+        "text": "Experimental observations and three-dimensional photonic band-gap calculations in panther chameleons."
+      },
+      {
+        "label": "Zero-intelligent research",
+        "url": "https://zero-intelligent.now/",
+        "text": "Investigate physical relationships underlying an organism's changing appearance without attributing human reasoning to it."
+      },
+      {
+        "label": "#mirror",
+        "url": "/research/mirror/",
+        "text": "Reflection."
+      },
+      {
+        "label": "#velvet",
+        "url": "/research/velvet/",
+        "text": "Surface structure."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Light and detection."
+      },
+      {
+        "label": "#lacquer",
+        "url": "/research/lacquer/",
+        "text": "Surface modification."
+      },
+      {
+        "label": "#flicker",
+        "url": "/research/flicker/",
+        "text": "Oscillation frequency."
+      },
+      {
+        "label": "#hush",
+        "url": "/research/hush/",
+        "text": "Wave interference."
+      }
+    ],
+    "math": [
+      {
+        "title": "Changing color through geometry",
+        "description": "An idealized first-order Bragg reflection model at normal incidence relates effective plane spacing d and effective refractive index n to a selected vacuum wavelength. Increasing spacing increases wavelength and reduces frequency and photon energy.",
+        "tex": "\\lambda=2n_{\\mathrm{eff}}d,\\qquad f=\\frac{c}{\\lambda},\\qquad E=\\frac{hc}{\\lambda}",
+        "note": "Illustrative model, not a quantitative model of measured chameleon anatomy. Actual structural coloration involves three-dimensional photonic structures, illumination, viewing angle and other factors. Screen colors approximate spectral regions; ultraviolet and infrared are represented in gray.",
+        "model": "bragg-reflection"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-15",
     "title": "Hush",
     "word": "hush",

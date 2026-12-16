@@ -365,7 +365,7 @@ export function renderModel(registry, key, container, options = {}) {
   function update() {
     const detail = registry.computeDetail(spec.id, values, inputs);
     for (const [p, c] of counts) c.textContent = values[p.id].toFixed(decimals(p));
-    for (const [o, dd] of fields) { dd.textContent = formatOutput(o, detail[o.id]); if (spec.id === 'wave-interference' && o.id === 'amplitude') dd.textContent += ' · ' + (detail.amplitude === 0 ? '−∞' : (20*Math.log10(detail.amplitude)).toFixed(2)) + ' dB relative'; }
+    for (const [o, dd] of fields) { dd.textContent = formatOutput(o, detail[o.id]); if (spec.id === 'bragg-reflection' && o.id === 'wavelength') { const l=detail.wavelength; dd.textContent += ' · '+(l<380?'Ultraviolet':l<450?'Violet':l<495?'Blue':l<570?'Green':l<590?'Yellow':l<620?'Orange':l<=750?'Red':'Near infrared'); } if (spec.id === 'wave-interference' && o.id === 'amplitude') dd.textContent += ' · ' + (detail.amplitude === 0 ? '−∞' : (20*Math.log10(detail.amplitude)).toFixed(2)) + ' dB relative'; }
     visual?.update(values, detail, detail, inputs);
   }
   update();
