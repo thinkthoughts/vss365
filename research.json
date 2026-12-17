@@ -1,5 +1,108 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-17",
+    "title": "Gormless",
+    "word": "gormless",
+    "subject": "Language",
+    "date": "2026-12-17",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/gormless/",
+    "description": "Lacking sense or understanding; investigate information and statistical correspondence.",
+    "etymology": "From dialect gaumless, combining gaum (attention or understanding) with -less, related to Old Norse gaumr (care or heed). Gormless: without heed.",
+    "sources": [
+      "https://www.etymonline.com/word/gormless",
+      "https://www.merriam-webster.com/dictionary/gormless"
+    ],
+    "pairs": [
+      [
+        "A gormless moon stared into the imagination of tomorrow.",
+        "Reflected moonlight reaches Earth without conveying an intention."
+      ],
+      [
+        "His gormless expression concealed a universe of thoughts.",
+        "Facial expressions alone cannot reliably establish what a person understands."
+      ],
+      [
+        "A gormless machine collected answers to questions nobody had asked.",
+        "A computer can reproduce a written expression without verifying its correspondence to a physical observation."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Adjective",
+        "url": "https://www.merriam-webster.com/dictionary/gormless",
+        "text": "Lacking sense, understanding or awareness."
+      }
+    ],
+    "shortIdeas": [
+      "Gorm, gaum, gormless.",
+      "Care and heed.",
+      "Looking without observing.",
+      "Reading without understanding.",
+      "An intelligent appearance.",
+      "Information without correspondence.",
+      "An answer without a question.",
+      "A good imagination without a specific observation."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "A gormless imagination mistakes information for understanding. Difference does not necessarily destroy correspondence; sameness does not necessarily establish it."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify binary symbols, probabilities and information units; register the channel model; derive mutual information and reversal symmetry; compare independently recorded transmitted and received symbols."
+      },
+      {
+        "label": "Zero-intelligent research",
+        "url": "https://zero-intelligent.now/",
+        "text": "Distinguish care, measurable response, information and comprehension."
+      },
+      {
+        "label": "#figure",
+        "url": "/research/figure/",
+        "text": "Representation."
+      },
+      {
+        "label": "#scribble",
+        "url": "/research/scribble/",
+        "text": "Written expressions."
+      },
+      {
+        "label": "#mirror",
+        "url": "/research/mirror/",
+        "text": "Reversal and correspondence."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Signal and noise."
+      },
+      {
+        "label": "#smudge",
+        "url": "/research/smudge/",
+        "text": "Preservation of information."
+      },
+      {
+        "label": "#chameleon",
+        "url": "/research/chameleon/",
+        "text": "Appearance and observation."
+      }
+    ],
+    "math": [
+      {
+        "title": "Information and correspondence",
+        "description": "For equally probable binary input symbols and independent reversal probability p, the output entropy is one bit. Mutual information is one minus binary entropy. At p=0.5 the output is statistically independent of the input; at p=1 the input is perfectly recoverable by reversal.",
+        "tex": "H_2(p)=-p\\log_2p-(1-p)\\log_2(1-p),\\qquad I(X;Y)=1-H_2(p)",
+        "note": "Use the continuous convention 0 log2(0)=0. Idealized binary symmetric channel with known reversal probability and equally probable inputs. Shannon information measures statistical dependence, not intelligence, meaning, truth or comprehension. Best single-symbol decoding accuracy is max(p,1-p).",
+        "model": "binary-symmetric-channel"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-16",
     "title": "Chameleon",
     "word": "chameleon",
