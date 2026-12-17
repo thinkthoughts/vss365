@@ -18,7 +18,7 @@ const steps = (min, max, step) => { const out = []; for (let i = 0; min + i * st
 
 test('all shipped specifications are valid and registered', () => {
   assert.deepEqual(registry.rejected, []);
-  assert.deepEqual(registry.ids().sort(), ['bragg-reflection', 'coating-thickness', 'exponential-attenuation', 'exponential-change', 'gaussian-blur', 'gaussian-diffusion', 'geometric-deviation', 'inverse-square', 'linear-relationship',
+  assert.deepEqual(registry.ids().sort(), ['binary-symmetric-channel', 'bragg-reflection', 'coating-thickness', 'exponential-attenuation', 'exponential-change', 'gaussian-blur', 'gaussian-diffusion', 'geometric-deviation', 'inverse-square', 'linear-relationship',
     'mass-molar-concentration', 'molecular-composition', 'normal-distribution', 'oscillation', 'ratio-scaling', 'reflection', 'rotation', 'signal-detection', 'sinusoidal-intensity', 'unit-conversion', 'wave-interference']);
   // Every kernel has a spec, and every spec file is listed in the index.
   assert.deepEqual(Object.keys(KERNELS).sort(), specs.map((s) => s.kernel).sort());
@@ -365,3 +365,5 @@ test('smudge Gaussian blur parameter grid and resolution threshold',()=>{for(con
 test('hush interference grid and exact cancellation',()=>{for(const phaseDeg of steps(0,360,5))for(const ratio of steps(0,1,.05)){const o=registry.compute('wave-interference',{phaseDeg,ratio,cycle:.25});close(o.amplitude**2,1+ratio**2+2*ratio*Math.cos(phaseDeg*Math.PI/180));assert.ok(Math.abs(o.combined)<=o.amplitude+1e-12)}for(const cycle of steps(0,2,.01)){const o=registry.compute('wave-interference',{phaseDeg:180,ratio:1,cycle});assert.equal(o.amplitude,0);assert.equal(o.combined,0)}assert.equal(registry.compute('wave-interference',{phaseDeg:0,ratio:1,cycle:0}).amplitude,2)});
 
 test('chameleon Bragg reflection parameter grid',()=>{for(const spacing of steps(130,240,1))for(const index of steps(1.3,1.6,.01)){const o=registry.compute('bragg-reflection',{spacing,index});close(o.wavelength,2*spacing*index);close(o.frequency*o.wavelength,299792.458);close(o.energy*o.wavelength,1239.841984)}const o=registry.compute('bragg-reflection',{spacing:195,index:1.4});close(o.wavelength,546)});
+
+test('gormless binary channel grid, reversal symmetry and endpoints',()=>{for(const p of steps(0,1,.01)){const o=registry.compute('binary-symmetric-channel',{p}),rev=registry.compute('binary-symmetric-channel',{p:1-p});close(o.entropy,1);close(o.mutual+o.uncertainty,1);close(o.mutual,rev.mutual);close(o.accuracy,Math.max(p,1-p));assert.ok(o.mutual>=-1e-12&&o.mutual<=1+1e-12)}for(const [p,mutual,accuracy] of [[0,1,1],[.5,0,.5],[1,1,1]]){const o=registry.compute('binary-symmetric-channel',{p});assert.equal(o.mutual,mutual);assert.equal(o.accuracy,accuracy)}});

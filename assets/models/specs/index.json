@@ -20,6 +20,7 @@
     "gaussian-diffusion.json",
     "gaussian-blur.json",
     "wave-interference.json",
-    "bragg-reflection.json"
+    "bragg-reflection.json",
+    "binary-symmetric-channel.json"
   ]
 }

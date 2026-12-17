@@ -1,0 +1,80 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "binary-symmetric-channel",
+  "version": "1.0.0",
+  "title": "Information and correspondence",
+  "kernel": "binary-symmetric-channel@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "H_2(p)=-p\\log_2p-(1-p)\\log_2(1-p),\\qquad I(X;Y)=1-H_2(p)",
+    "plain": "H2(p)=-p*log2(p)-(1-p)*log2(1-p); I=1-H2(p); 0 log2(0)=0"
+  },
+  "parameters": [
+    {
+      "id": "p",
+      "symbol": "p",
+      "label": "Probability of reversal",
+      "unit": null,
+      "integer": false,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.25,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "entropy",
+      "label": "Output entropy",
+      "unit": "bit",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "mutual",
+      "label": "Mutual information",
+      "unit": "bits",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "uncertainty",
+      "label": "Remaining uncertainty",
+      "unit": "bits",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "accuracy",
+      "label": "Best single-symbol decoding accuracy",
+      "unit": "%",
+      "scale": 100,
+      "digits": 0
+    }
+  ],
+  "plot": {
+    "x": "p",
+    "y": "mutual",
+    "from": 0,
+    "to": 1,
+    "samples": 201
+  },
+  "assumptions": [
+    "Equally probable binary input symbols; independent reversals with known probability p.",
+    "Continuous endpoint convention: 0 log2(0)=0."
+  ],
+  "limitations": [
+    "Use the continuous convention 0 log2(0)=0. Idealized binary symmetric channel with known reversal probability and equally probable inputs. Shannon information measures statistical dependence, not intelligence, meaning, truth or comprehension. Best single-symbol decoding accuracy is max(p,1-p)."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-17",
+      "word": "gormless",
+      "path": "/research/gormless/",
+      "mathTitle": "Information and correspondence",
+      "legacyModelKey": "binary-symmetric-channel"
+    }
+  ]
+}
