@@ -21,6 +21,7 @@
     "gaussian-blur.json",
     "wave-interference.json",
     "bragg-reflection.json",
-    "binary-symmetric-channel.json"
+    "binary-symmetric-channel.json",
+    "polynomial-extrapolation.json"
   ]
 }

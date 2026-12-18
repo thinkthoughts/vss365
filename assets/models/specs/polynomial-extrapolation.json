@@ -1,0 +1,85 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "polynomial-extrapolation",
+  "version": "1.0.0",
+  "title": "Beyond the observations",
+  "kernel": "polynomial-extrapolation@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "f(n)=n,\\qquad g(n)=n+a\\,n(n-1)(n-2),\\qquad g(3)-f(3)=6a",
+    "plain": "f(n)=n; g(n)=n+a*n*(n-1)*(n-2); g(3)-f(3)=6*a"
+  },
+  "parameters": [
+    {
+      "id": "n",
+      "symbol": "n",
+      "label": "Input n",
+      "unit": null,
+      "integer": false,
+      "min": 0,
+      "max": 4,
+      "step": 0.1,
+      "default": 3,
+      "interactive": true
+    },
+    {
+      "id": "a",
+      "symbol": "a",
+      "label": "Parameter a",
+      "unit": null,
+      "integer": false,
+      "min": -3,
+      "max": 3,
+      "step": 0.1,
+      "default": 1,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "reference",
+      "label": "Reference f(n)",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "alternative",
+      "label": "Alternative g(n)",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "difference",
+      "label": "Signed difference g(n) − f(n)",
+      "unit": null,
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "plot": {
+    "x": "n",
+    "y": "difference",
+    "from": 0,
+    "to": 4,
+    "samples": 201
+  },
+  "assumptions": [
+    "Real n and a; specified sample inputs 0, 1 and 2.",
+    "Unrestricted polynomial alternatives; no physical observations supplied."
+  ],
+  "limitations": [
+    "Illustrative mathematical construction, not physical measurement. The samples are specified, not observed data. Agreement at three inputs does not imply agreement throughout the interval between them or beyond it. The slider bounds a for illustration; the algebraic claim permits any real a."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-18",
+      "word": "extravagant",
+      "path": "/research/extravagant/",
+      "mathTitle": "Beyond the observations",
+      "legacyModelKey": "polynomial-extrapolation"
+    }
+  ]
+}
