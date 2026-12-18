@@ -1,5 +1,98 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-18",
+    "title": "Extravagant",
+    "word": "extravagant",
+    "subject": "Language",
+    "date": "2026-12-18",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/extravagant/",
+    "description": "Wandering beyond bounds; investigate extrapolation and the limits of evidence.",
+    "etymology": "From Medieval Latin extravagari, combining extra (outside or beyond) and vagari (to wander). Extravagant and vague share a Latin root associated with wandering. Later senses include excess and lavish expenditure.",
+    "sources": [
+      "https://www.etymonline.com/word/extravagant",
+      "https://www.ahdictionary.com/word/search.html?q=extravagant"
+    ],
+    "pairs": [
+      [
+        "Her extravagant imagination traveled beyond the universe.",
+        "A written expression can describe relationships beyond those observed."
+      ],
+      [
+        "The extravagant tree reached for the stars.",
+        "A growing tree incorporates atmospheric carbon into its tissues."
+      ],
+      [
+        "His extravagant theory explained everything.",
+        "Multiple mathematical models can agree with the same finite set of observations."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Adjective",
+        "url": "https://www.ahdictionary.com/word/search.html?q=extravagant",
+        "text": "Exceeding reasonable limits; lavish, excessive or abundant. Historically, wandering beyond bounds."
+      }
+    ],
+    "shortIdeas": [
+      "Extra, vague, extravagant.",
+      "Wandering beyond bounds.",
+      "Extravagance and expenditure.",
+      "Agreement within specified bounds.",
+      "Mathematical possibility and physical correspondence.",
+      "Predictions beyond verified relationships.",
+      "An extravagant imagination can extend a mathematical relationship beyond every recorded observation.",
+      "A good imagination encourages the next specific observation."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish mathematical extrapolation from observed correspondence. Agreement with finitely many samples alone does not uniquely identify an unrestricted mathematical model."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify a reference expression, alternative model and sample inputs; derive exact agreement at 0, 1 and 2 and difference 6a at 3; independently record further physical observations before claiming predictive correspondence."
+      },
+      {
+        "label": "#omen",
+        "url": "/research/omen/",
+        "text": "Prediction and observation."
+      },
+      {
+        "label": "#gormless",
+        "url": "/research/gormless/",
+        "text": "Information and understanding."
+      },
+      {
+        "label": "#figure",
+        "url": "/research/figure/",
+        "text": "Representation."
+      },
+      {
+        "label": "#crooked",
+        "url": "/research/crooked/",
+        "text": "Deviation from a reference."
+      },
+      {
+        "label": "#chameleon",
+        "url": "/research/chameleon/",
+        "text": "Appearance and observation."
+      }
+    ],
+    "math": [
+      {
+        "title": "Beyond the observations",
+        "description": "Two polynomial expressions agree at the three specified sample inputs n = 0, 1, 2 for every real a. At n = 3 their signed difference is 6a; hence it can be any real number.",
+        "tex": "f(n)=n,\\qquad g(n)=n+a\\,n(n-1)(n-2),\\qquad g(3)-f(3)=6a",
+        "note": "Illustrative mathematical construction, not physical measurement. The samples are specified, not observed data. Agreement at three inputs does not imply agreement throughout the interval between them or beyond it. The slider bounds a for illustration; the algebraic claim permits any real a.",
+        "model": "polynomial-extrapolation"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-17",
     "title": "Gormless",
     "word": "gormless",
