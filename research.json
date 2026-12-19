@@ -1,5 +1,99 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-19",
+    "title": "Bonanza",
+    "word": "bonanza",
+    "subject": "Language",
+    "date": "2026-12-19",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/bonanza/",
+    "description": "A rich deposit or abundance; investigate local concentration and total contained mass.",
+    "etymology": "From Spanish bonanza, originally fair weather at sea and prosperity; in mining, a rich deposit of ore. Related historically to Latin bonus (good), also the source of bonus.",
+    "sources": [
+      "https://www.etymonline.com/word/bonanza",
+      "https://dictionary.cambridge.org/dictionary/spanish-english/bonanza",
+      "https://www.ahdictionary.com/word/search.html?q=bonanza"
+    ],
+    "pairs": [
+      [
+        "A bonanza of stars enriched the night.",
+        "Under comparable observing conditions, reducing artificial skyglow can make more stars visible."
+      ],
+      [
+        "The mountain concealed a bonanza of dreams.",
+        "Mineral concentrations can vary throughout a geological formation."
+      ],
+      [
+        "His imagination discovered a bonanza of possibilities.",
+        "A mathematical specification can admit multiple solutions."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "https://www.ahdictionary.com/word/search.html?q=bonanza",
+        "text": "A rich mineral deposit, or a source of abundance or prosperity."
+      }
+    ],
+    "shortIdeas": [
+      "Bonanza, bonus, benefit.",
+      "Fair weather at sea.",
+      "Local concentration and total abundance.",
+      "Discovery and extraction.",
+      "Natural resources and monetary conventions.",
+      "Representative sampling rather than extravagant extrapolation.",
+      "An extravagant imagination discovers a bonanza. A literate imagination specifies its concentration.",
+      "A bonanza of local observations encourages a more specific imagination of abundance."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish a local concentration, a mass-weighted average concentration, and a total contained mass. A rich sample by itself does not establish the extent of a deposit."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify mass fractions, component grades, units and total material mass; derive mass balance; separately measure representative samples and total material mass. Distinguish contained from recoverable material."
+      },
+      {
+        "label": "#extravagant",
+        "url": "/research/extravagant/",
+        "text": "Extrapolation from limited samples."
+      },
+      {
+        "label": "#wisp",
+        "url": "/research/wisp/",
+        "text": "Dispersion and local concentration."
+      },
+      {
+        "label": "#dissipate",
+        "url": "/research/dissipate/",
+        "text": "Distribution without necessarily removing material."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Visibility and detection."
+      },
+      {
+        "label": "#figure",
+        "url": "/research/figure/",
+        "text": "Representation and quantity."
+      }
+    ],
+    "math": [
+      {
+        "title": "Abundance and concentration",
+        "description": "In a hypothetical 1,000-tonne deposit, let mass fraction p have gold grade 100 g/t and the remaining fraction have grade 1 g/t. The mass-weighted mean grade is 1+99p g/t; the total contained gold is numerically equal to the mean grade in kilograms for this specified total mass.",
+        "tex": "\\bar c=pc_1+(1-p)c_2,\\qquad M_{\\mathrm{gold}}=\\frac{M_{\\mathrm{ore}}\\bar c}{1000}\\ \\mathrm{kg}",
+        "note": "Here M_ore is in metric tonnes and grades are in grams per tonne. Assume two homogeneous regions with specified mass fractions, not volume fractions. These are hypothetical values, not measured mineral resources; contained gold is distinct from recoverable gold. For atmospheric CO₂, the same mass-balance principle requires compatible concentration units and a specified air mass.",
+        "model": "weighted-ore-grade"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-18",
     "title": "Extravagant",
     "word": "extravagant",
