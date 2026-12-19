@@ -1,0 +1,66 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "weighted-ore-grade",
+  "version": "1.0.0",
+  "title": "Abundance and concentration",
+  "kernel": "weighted-ore-grade@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "\\bar c=pc_1+(1-p)c_2,\\qquad M_{\\mathrm{gold}}=\\frac{M_{\\mathrm{ore}}\\bar c}{1000}\\ \\mathrm{kg}",
+    "plain": "mean grade = p*c1+(1-p)*c2; gold mass (kg)=ore mass (t)*mean grade (g/t)/1000"
+  },
+  "parameters": [
+    {
+      "id": "p",
+      "symbol": "p",
+      "label": "High-grade mass fraction (0–1)",
+      "unit": null,
+      "integer": false,
+      "min": 0,
+      "max": 1,
+      "step": 0.01,
+      "default": 0.01,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "grade",
+      "label": "Average gold grade",
+      "unit": "g/t",
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "goldMass",
+      "label": "Contained gold",
+      "unit": "kg",
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "plot": {
+    "x": "p",
+    "y": "grade",
+    "from": 0,
+    "to": 1,
+    "samples": 101
+  },
+  "assumptions": [
+    "1,000 metric tonnes of material, with two homogeneous regions at 100 g/t and 1 g/t.",
+    "p is the high-grade region’s fraction of total mass."
+  ],
+  "limitations": [
+    "Here M_ore is in metric tonnes and grades are in grams per tonne. Assume two homogeneous regions with specified mass fractions, not volume fractions. These are hypothetical values, not measured mineral resources; contained gold is distinct from recoverable gold. For atmospheric CO₂, the same mass-balance principle requires compatible concentration units and a specified air mass."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-19",
+      "word": "bonanza",
+      "path": "/research/bonanza/",
+      "mathTitle": "Abundance and concentration",
+      "legacyModelKey": "weighted-ore-grade"
+    }
+  ]
+}

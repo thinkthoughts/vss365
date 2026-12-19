@@ -22,6 +22,7 @@
     "wave-interference.json",
     "bragg-reflection.json",
     "binary-symmetric-channel.json",
-    "polynomial-extrapolation.json"
+    "polynomial-extrapolation.json",
+    "weighted-ore-grade.json"
   ]
 }
