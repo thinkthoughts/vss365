@@ -23,6 +23,7 @@
     "bragg-reflection.json",
     "binary-symmetric-channel.json",
     "polynomial-extrapolation.json",
-    "weighted-ore-grade.json"
+    "weighted-ore-grade.json",
+    "ideal-gas-carbon.json"
   ]
 }

@@ -1,5 +1,104 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-20",
+    "title": "Spiritualized",
+    "word": "spiritualized",
+    "subject": "Language",
+    "date": "2026-12-20",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/spiritualized/",
+    "description": "Given spiritual meaning; investigate the historical relationship between breath and spirit and the measurable mass of carbon dioxide.",
+    "etymology": "From spiritualize, spiritual + -ize, ultimately Latin spiritus (breath, spirit) and spirare (to breathe). Respiration, inspiration, expiration and conspire share the Latin root associated with breathing.",
+    "sources": [
+      "https://www.etymonline.com/word/spiritualize",
+      "https://www.etymonline.com/word/spiritual",
+      "https://www.dictionary.com/browse/spiritualize"
+    ],
+    "pairs": [
+      [
+        "She spiritualized the wind with her imagination.",
+        "Moving air transports molecules."
+      ],
+      [
+        "His spiritualized breath became part of eternity.",
+        "Exhaled carbon dioxide enters the surrounding atmosphere."
+      ],
+      [
+        "The forest spiritualized the morning light.",
+        "Photosynthesis incorporates carbon from atmospheric CO₂ into organic compounds."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Verb (past participle)",
+        "url": "https://www.dictionary.com/browse/spiritualize",
+        "text": "Given spiritual meaning or made spiritual."
+      }
+    ],
+    "shortIdeas": [
+      "Spiritus, spirare, breath.",
+      "Respiration, inspiration, expiration, conspire.",
+      "Breath and spirit.",
+      "Etymological versus physical relationships.",
+      "Respiration and photosynthesis.",
+      "A good imagination can spiritualize a breath. A specific observation can quantify its CO₂.",
+      "Exhaling precedes the imagination of an exhalation.",
+      "Respiration occurs without requiring an understanding of respiration."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish an etymological relationship from a physical one. A word can acquire spiritual meanings while respiration remains a measurable physical process."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify gas volume, absolute temperature, pressure, CO₂ mole fraction and molar mass; derive gas and carbon mass; compare independent gas composition and volume measurements at the specified conditions."
+      },
+      {
+        "label": "Zero-intelligent research",
+        "url": "https://zero-intelligent.now/",
+        "text": "Respiration occurs without requiring an understanding of respiration."
+      },
+      {
+        "label": "#bonanza",
+        "url": "/research/bonanza/",
+        "text": "Distinguish concentration and contained mass."
+      },
+      {
+        "label": "#wisp",
+        "url": "/research/wisp/",
+        "text": "Atmospheric dispersion."
+      },
+      {
+        "label": "#dissipate",
+        "url": "/research/dissipate/",
+        "text": "Material distribution."
+      },
+      {
+        "label": "#gormless",
+        "url": "/research/gormless/",
+        "text": "Information and understanding."
+      },
+      {
+        "label": "#extravagant",
+        "url": "/research/extravagant/",
+        "text": "Limits of observation."
+      }
+    ],
+    "math": [
+      {
+        "title": "The mass of breath",
+        "description": "For an idealized 1 L gas sample at 25 °C (298.15 K) and 1 atm, specify the CO₂ mole fraction x. The ideal gas law gives the contained CO₂ mass; multiplying by the carbon-to-CO₂ molar mass ratio gives its carbon mass. The CO₂ volume equivalent is xV at the same temperature and pressure.",
+        "tex": "PV=nRT,\\qquad m_{\\mathrm{CO_2}}=\\frac{xPVM_{\\mathrm{CO_2}}}{RT},\\qquad m_{\\mathrm C}=m_{\\mathrm{CO_2}}\\frac{M_{\\mathrm C}}{M_{\\mathrm{CO_2}}}",
+        "note": "Illustrative ideal-gas calculations, not measurements of anyone's respiration. Use P = 1 atm, V = 1 L, T = 298.15 K, R = 0.082057366 L atm/(mol K), M_CO₂ = 44.01 g/mol and M_C = 12.011 g/mol. The slider specifies a mole percentage; 4% corresponds to x = 0.04. The gas sample's CO₂ content is not a net respiratory emission, which would require independently specified incoming and outgoing gas quantities. The historical connection between spirit and breath is linguistic, not a physical equivalence.",
+        "model": "ideal-gas-carbon"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-19",
     "title": "Bonanza",
     "word": "bonanza",

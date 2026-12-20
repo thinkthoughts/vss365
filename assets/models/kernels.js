@@ -130,4 +130,5 @@ export const KERNELS = Object.freeze({
   'binary-symmetric-channel@1': kernel(['p'], ['entropy','mutual','uncertainty','accuracy'], ({p})=>{const uncertainty=p===0||p===1?0:-p*Math.log2(p)-(1-p)*Math.log2(1-p);return {entropy:1,mutual:1-uncertainty,uncertainty,accuracy:Math.max(p,1-p)}}),
   'polynomial-extrapolation@1': kernel(['n','a'], ['reference','alternative','difference'], ({n,a})=>{const difference=a*n*(n-1)*(n-2);return {reference:n,alternative:n+difference,difference}}),
   'weighted-ore-grade@1': kernel(['p'], ['grade','goldMass'], ({p})=>{const grade=100*p+(1-p);return {grade,goldMass:grade}}),
+  'ideal-gas-carbon@1': kernel(['percent'], ['volume','co2Mass','carbonMass'], ({percent})=>{const x=percent/100,moles=x/(.082057366*298.15);return {volume:1000*x,co2Mass:1000*moles*44.01,carbonMass:1000*moles*12.011}}),
 });

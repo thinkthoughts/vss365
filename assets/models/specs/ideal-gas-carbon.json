@@ -1,0 +1,73 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "ideal-gas-carbon",
+  "version": "1.0.0",
+  "title": "The mass of breath",
+  "kernel": "ideal-gas-carbon@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "PV=nRT,\\qquad m_{\\mathrm{CO_2}}=\\frac{xPVM_{\\mathrm{CO_2}}}{RT},\\qquad m_{\\mathrm C}=m_{\\mathrm{CO_2}}\\frac{M_{\\mathrm C}}{M_{\\mathrm{CO_2}}}",
+    "plain": "PV=nRT; x=percent/100; CO2 mass=x*P*V*M_CO2/(R*T); carbon mass=CO2 mass*M_C/M_CO2"
+  },
+  "parameters": [
+    {
+      "id": "percent",
+      "symbol": "100x",
+      "label": "CO₂ mole percentage",
+      "unit": "%",
+      "integer": false,
+      "min": 0,
+      "max": 5,
+      "step": 0.01,
+      "default": 4,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "volume",
+      "label": "CO₂ volume equivalent",
+      "unit": "mL",
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "co2Mass",
+      "label": "CO₂ mass",
+      "unit": "mg",
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "carbonMass",
+      "label": "Carbon contained in CO₂",
+      "unit": "mg",
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "plot": {
+    "x": "percent",
+    "y": "co2Mass",
+    "from": 0,
+    "to": 5,
+    "samples": 201
+  },
+  "assumptions": [
+    "Idealized 1 L gas sample, 298.15 K and 1 atm; mole percentage specified by slider.",
+    "R = 0.082057366 L atm/(mol K), CO₂ molar mass 44.01 g/mol, carbon molar mass 12.011 g/mol."
+  ],
+  "limitations": [
+    "Illustrative ideal-gas calculations, not measurements of anyone's respiration. Use P = 1 atm, V = 1 L, T = 298.15 K, R = 0.082057366 L atm/(mol K), M_CO₂ = 44.01 g/mol and M_C = 12.011 g/mol. The slider specifies a mole percentage; 4% corresponds to x = 0.04. The gas sample's CO₂ content is not a net respiratory emission, which would require independently specified incoming and outgoing gas quantities. The historical connection between spirit and breath is linguistic, not a physical equivalence."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-20",
+      "word": "spiritualized",
+      "path": "/research/spiritualized/",
+      "mathTitle": "The mass of breath",
+      "legacyModelKey": "ideal-gas-carbon"
+    }
+  ]
+}
