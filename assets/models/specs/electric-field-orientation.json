@@ -1,0 +1,78 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "electric-field-orientation",
+  "version": "1.0.0",
+  "title": "Sensing invisible relationships",
+  "kernel": "electric-field-orientation@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "\\Delta V=V_B-V_A=-Ed\\cos\\theta",
+    "plain": "V(B)-V(A)=-E*d*cos(theta); d=1 cm; theta in degrees"
+  },
+  "parameters": [
+    {
+      "id": "field",
+      "symbol": "E",
+      "label": "Field strength",
+      "unit": "μV/cm",
+      "integer": false,
+      "min": 0,
+      "max": 10,
+      "step": 0.1,
+      "default": 2,
+      "interactive": true
+    },
+    {
+      "id": "angleDeg",
+      "symbol": "\\theta",
+      "label": "Displacement orientation",
+      "unit": "°",
+      "integer": false,
+      "min": 0,
+      "max": 180,
+      "step": 1,
+      "default": 45,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "difference",
+      "label": "Signed potential difference V(B) − V(A)",
+      "unit": "μV",
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "magnitude",
+      "label": "Magnitude of potential difference",
+      "unit": "μV",
+      "scale": 1,
+      "digits": 3
+    }
+  ],
+  "plot": {
+    "x": "angleDeg",
+    "y": "difference",
+    "from": 0,
+    "to": 180,
+    "samples": 181
+  },
+  "assumptions": [
+    "Uniform electrostatic field. Displacement A to B has fixed length 1 cm.",
+    "Angle measured from positive field direction."
+  ],
+  "limitations": [
+    "Idealized two-point sampling in a uniform electrostatic field, not an anatomical model or measured detection threshold of a stingray. The diagram indicates displacement orientation, not animal anatomy. The angle is measured from the positive field direction; the sign reverses as the displacement rotates by 180°. Actual biological sensing depends on anatomy, local fields and response properties."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-21",
+      "word": "stingray",
+      "path": "/research/stingray/",
+      "mathTitle": "Sensing invisible relationships",
+      "legacyModelKey": "electric-field-orientation"
+    }
+  ]
+}

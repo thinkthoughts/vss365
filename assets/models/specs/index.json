@@ -24,6 +24,7 @@
     "binary-symmetric-channel.json",
     "polynomial-extrapolation.json",
     "weighted-ore-grade.json",
-    "ideal-gas-carbon.json"
+    "ideal-gas-carbon.json",
+    "electric-field-orientation.json"
   ]
 }

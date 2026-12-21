@@ -1,5 +1,104 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-21",
+    "title": "Stingray",
+    "word": "stingray",
+    "subject": "Language",
+    "date": "2026-12-21",
+    "zodiac": "Sagittarius A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/stingray/",
+    "description": "A flattened cartilaginous fish; investigate electroreception, orientation and the potential difference between two points.",
+    "etymology": "From sting + ray (fish), the latter through Old French raie from Latin raia. The homonymous ray meaning a beam of light derives instead from Latin radius. Stingrays have sensory organs called ampullae of Lorenzini that detect weak electric fields.",
+    "sources": [
+      "https://www.etymonline.com/word/sting-ray",
+      "https://www.etymonline.com/word/ray",
+      "https://pubmed.ncbi.nlm.nih.gov/12779761/"
+    ],
+    "pairs": [
+      [
+        "A stingray flew through an underwater sky.",
+        "A stingray propels itself using its pectoral fins."
+      ],
+      [
+        "The stingray read the thoughts of the ocean.",
+        "A stingray can detect weak electric fields in surrounding water."
+      ],
+      [
+        "The stingray followed an invisible ray of hope.",
+        "An electric potential difference can exist between two points without visible light."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "https://www.etymonline.com/word/sting-ray",
+        "text": "A ray with one or more defensive tail spines."
+      }
+    ],
+    "shortIdeas": [
+      "Sting, ray, raia, radius.",
+      "Sensation versus comprehension.",
+      "Detection without illumination.",
+      "Orientation and local relationships.",
+      "Physical fields versus mathematical representations.",
+      "Zero potential difference versus zero electric field.",
+      "A stingray detects relationships that human eyes cannot observe.",
+      "A stingray need not understand electricity to respond to an electric field."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish a physical electric field, an orientation-dependent potential difference and a sensory response. A zero reading across a specified pair of points does not establish a zero field."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify field strength, sampling-point displacement and angle; derive the signed potential difference; compare independent electrical measurements at stated orientations. Biological detection requires separate evidence."
+      },
+      {
+        "label": "Detection of weak electric fields by sharks, rays, and skates (1998)",
+        "url": "https://doi.org/10.1063/1.166339",
+        "text": "Research on the ampullae of Lorenzini and weak electric field detection."
+      },
+      {
+        "label": "Zero-intelligent research",
+        "url": "https://zero-intelligent.now/",
+        "text": "A sensory response need not imply conceptual knowledge of the detected relationship."
+      },
+      {
+        "label": "#spiritualized",
+        "url": "/research/spiritualized/",
+        "text": "Physical processes and linguistic representation."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Detecting weak signals."
+      },
+      {
+        "label": "#hush",
+        "url": "/research/hush/",
+        "text": "Zero readings and local relationships."
+      },
+      {
+        "label": "#chameleon",
+        "url": "/research/chameleon/",
+        "text": "Physical sensing and appearance."
+      }
+    ],
+    "math": [
+      {
+        "title": "Sensing invisible relationships",
+        "description": "For a uniform electrostatic field of magnitude E, orient a displacement from sampling point A to B at angle θ to the field. With separation d = 1 cm, E in μV/cm and θ in degrees, the signed potential difference V(B) − V(A) is −Ed cos θ. At 90°, the potential difference vanishes even when E is positive.",
+        "tex": "\\Delta V=V_B-V_A=-Ed\\cos\\theta",
+        "note": "Idealized two-point sampling in a uniform electrostatic field, not an anatomical model or measured detection threshold of a stingray. The diagram indicates displacement orientation, not animal anatomy. The angle is measured from the positive field direction; the sign reverses as the displacement rotates by 180°. Actual biological sensing depends on anatomy, local fields and response properties.",
+        "model": "electric-field-orientation"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-20",
     "title": "Spiritualized",
     "word": "spiritualized",

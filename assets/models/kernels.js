@@ -131,4 +131,5 @@ export const KERNELS = Object.freeze({
   'polynomial-extrapolation@1': kernel(['n','a'], ['reference','alternative','difference'], ({n,a})=>{const difference=a*n*(n-1)*(n-2);return {reference:n,alternative:n+difference,difference}}),
   'weighted-ore-grade@1': kernel(['p'], ['grade','goldMass'], ({p})=>{const grade=100*p+(1-p);return {grade,goldMass:grade}}),
   'ideal-gas-carbon@1': kernel(['percent'], ['volume','co2Mass','carbonMass'], ({percent})=>{const x=percent/100,moles=x/(.082057366*298.15);return {volume:1000*x,co2Mass:1000*moles*44.01,carbonMass:1000*moles*12.011}}),
+  'electric-field-orientation@1': kernel(['field','angleDeg'], ['difference','magnitude'], ({field,angleDeg})=>{const difference=field===0||angleDeg===90?0:-field*Math.cos(angleDeg*Math.PI/180);return {difference,magnitude:Math.abs(difference)}}),
 });
