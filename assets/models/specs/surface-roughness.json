@@ -1,0 +1,85 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "surface-roughness",
+  "version": "1.0.0",
+  "title": "Measuring roughness",
+  "kernel": "surface-roughness@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "\\bar h=\\frac{1}{N}\\sum_{i=1}^{N}h_i,\\qquad R_q=\\sqrt{\\frac{1}{N}\\sum_{i=1}^{N}(h_i-\\bar h)^2},\\qquad R_q=a",
+    "plain": "mean h = sum(h_i)/N; Rq=sqrt(sum((h_i-mean h)^2)/N)=a; peak-to-valley=2*a"
+  },
+  "parameters": [
+    {
+      "id": "deviation",
+      "symbol": "a",
+      "label": "Surface deviation",
+      "unit": "μm",
+      "integer": false,
+      "min": 0,
+      "max": 5,
+      "step": 0.1,
+      "default": 3,
+      "interactive": true
+    },
+    {
+      "id": "meanHeight",
+      "symbol": "b",
+      "label": "Reference height",
+      "unit": "μm",
+      "integer": false,
+      "min": 0,
+      "max": 8,
+      "step": 0.1,
+      "default": 5,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "mean",
+      "label": "Mean height",
+      "unit": "μm",
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "rms",
+      "label": "RMS roughness",
+      "unit": "μm",
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "peakToValley",
+      "label": "Peak-to-valley height",
+      "unit": "μm",
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "plot": {
+    "x": "deviation",
+    "y": "rms",
+    "from": 0,
+    "to": 5,
+    "samples": 101
+  },
+  "assumptions": [
+    "Eight equally weighted samples: four heights b−a and four heights b+a, a≥0.",
+    "All heights relative to a specified datum, in micrometers."
+  ],
+  "limitations": [
+    "Idealized finite profile with four high and four low sampled points, heights in μm. Connecting points is illustrative, not an observed continuous surface. Changing b translates the reference heights without changing roughness. Physical surface metrology requires stated sampling, spatial filtering and uncertainty; the RMS value alone does not describe all surface properties or measure social politeness."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-22",
+      "word": "impolite",
+      "path": "/research/impolite/",
+      "mathTitle": "Measuring roughness",
+      "legacyModelKey": "surface-roughness"
+    }
+  ]
+}

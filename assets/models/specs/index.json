@@ -25,6 +25,7 @@
     "polynomial-extrapolation.json",
     "weighted-ore-grade.json",
     "ideal-gas-carbon.json",
-    "electric-field-orientation.json"
+    "electric-field-orientation.json",
+    "surface-roughness.json"
   ]
 }

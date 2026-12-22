@@ -1,5 +1,104 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-22",
+    "title": "Impolite",
+    "word": "impolite",
+    "subject": "Language",
+    "date": "2026-12-22",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/impolite/",
+    "description": "Unpolished or discourteous; investigate surface roughness, social conventions and verified correspondence.",
+    "etymology": "From Latin impolitus (unpolished, rough or unrefined), from im- (not) and politus (polished), the past participle of polire (to smooth or polish). Polite and polish share an etymological relationship; courtesy and physical smoothness are distinct.",
+    "sources": [
+      "https://www.etymonline.com/word/impolite",
+      "https://www.ahdictionary.com/word/search.html?q=impolite",
+      "https://www.nist.gov/publications/rough"
+    ],
+    "pairs": [
+      [
+        "The impolite wind interrupted the conversation.",
+        "Wind can generate acoustic noise."
+      ],
+      [
+        "Her impolite words scratched his imagination.",
+        "Abrasive particles can scratch a polished surface."
+      ],
+      [
+        "His polished imagination concealed an impolite truth.",
+        "A clearly written mathematical expression can contain an incorrect claim."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Adjective",
+        "url": "https://www.ahdictionary.com/word/search.html?q=impolite",
+        "text": "Not courteous; historically, unpolished or unrefined."
+      }
+    ],
+    "shortIdeas": [
+      "Impolitus, politus, polire.",
+      "Physical roughness versus social conventions.",
+      "Polished expressions and verified relationships.",
+      "Appearance versus mathematical correctness.",
+      "Reference points and relative measurements.",
+      "Courtesy versus correspondence.",
+      "A polished expression can misrepresent an observation. An impolite observation can improve a specification.",
+      "Politeness is a convention. Correspondence requires verification."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "A polished expression can misrepresent an observation. Distinguish social conventions, written expressions, proved relationships and physical measurements."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify the sampling locations, reference height, units and height deviations; derive the RMS roughness and translation invariance for the finite profile; compare actual profilometer measurements under a stated sampling and filtering procedure."
+      },
+      {
+        "label": "NIST — In the Rough (2002)",
+        "url": "https://www.nist.gov/publications/rough",
+        "text": "Surface-profile RMS roughness measures deviations from a mean line."
+      },
+      {
+        "label": "#velvet",
+        "url": "/research/velvet/",
+        "text": "Surface structure."
+      },
+      {
+        "label": "#lacquer",
+        "url": "/research/lacquer/",
+        "text": "Coating and surface modification."
+      },
+      {
+        "label": "#smudge",
+        "url": "/research/smudge/",
+        "text": "Measurement and resolution."
+      },
+      {
+        "label": "#crooked",
+        "url": "/research/crooked/",
+        "text": "Deviation from a reference."
+      },
+      {
+        "label": "#extravagant",
+        "url": "/research/extravagant/",
+        "text": "Distinguish finite samples from unrestricted extrapolation."
+      }
+    ],
+    "math": [
+      {
+        "title": "Measuring roughness",
+        "description": "For eight equally weighted sampled heights alternating between b−a and b+a, where a≥0, the sample mean is b, RMS roughness Rq is a, and peak-to-valley height is 2a. Adding a common offset to all sampled heights preserves both roughness measures.",
+        "tex": "\\bar h=\\frac{1}{N}\\sum_{i=1}^{N}h_i,\\qquad R_q=\\sqrt{\\frac{1}{N}\\sum_{i=1}^{N}(h_i-\\bar h)^2},\\qquad R_q=a",
+        "note": "Idealized finite profile with four high and four low sampled points, heights in μm. Connecting points is illustrative, not an observed continuous surface. Changing b translates the reference heights without changing roughness. Physical surface metrology requires stated sampling, spatial filtering and uncertainty; the RMS value alone does not describe all surface properties or measure social politeness.",
+        "model": "surface-roughness"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-21",
     "title": "Stingray",
     "word": "stingray",
