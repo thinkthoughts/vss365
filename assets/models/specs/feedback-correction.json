@@ -1,0 +1,92 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "feedback-correction",
+  "version": "1.0.0",
+  "title": "Correction without comprehension",
+  "kernel": "feedback-correction@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "x_{n+1}=x_n+k(T-x_n),\\qquad e_n=T-x_n,\\qquad e_{n+1}=(1-k)e_n",
+    "plain": "x[n+1]=x[n]+k*(T-x[n]); e[n]=T-x[n]; e[n+1]=(1-k)*e[n]"
+  },
+  "parameters": [
+    {
+      "id": "gain",
+      "symbol": "k",
+      "label": "Correction factor k",
+      "unit": null,
+      "integer": false,
+      "min": 0,
+      "max": 2.2,
+      "step": 0.05,
+      "default": 0.5,
+      "interactive": true
+    },
+    {
+      "id": "iteration",
+      "symbol": "n",
+      "label": "Iteration n",
+      "unit": null,
+      "integer": true,
+      "min": 0,
+      "max": 6,
+      "step": 1,
+      "default": 6,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "value",
+      "label": "Value x(n)",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "signedError",
+      "label": "Signed error",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "errorMagnitude",
+      "label": "Error magnitude",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "multiplier",
+      "label": "Signed error multiplier 1−k",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    }
+  ],
+  "plot": {
+    "x": "gain",
+    "y": "errorMagnitude",
+    "from": 0,
+    "to": 2.2,
+    "samples": 221
+  },
+  "assumptions": [
+    "Constant gain, target T=1 and initial x=0. Nonnegative integer iteration.",
+    "No disturbances, delays or saturation; exact error multiplier 1−k."
+  ],
+  "limitations": [
+    "Idealized scalar discrete-time feedback rule with constant gain k, target 1, initial value 0 and no noise, delay, disturbances or saturation. The displayed finite iterations do not by themselves establish asymptotic convergence; the exact error multiplier establishes it algebraically. This is not a physical measurement, a model of thought or a Kalman filter."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-23",
+      "word": "thoughtless",
+      "path": "/research/thoughtless/",
+      "mathTitle": "Correction without comprehension",
+      "legacyModelKey": "feedback-correction"
+    }
+  ]
+}

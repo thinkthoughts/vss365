@@ -26,6 +26,7 @@
     "weighted-ore-grade.json",
     "ideal-gas-carbon.json",
     "electric-field-orientation.json",
-    "surface-roughness.json"
+    "surface-roughness.json",
+    "feedback-correction.json"
   ]
 }
