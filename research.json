@@ -1,5 +1,103 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-23",
+    "title": "Thoughtless",
+    "word": "thoughtless",
+    "subject": "Language",
+    "date": "2026-12-23",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/thoughtless/",
+    "description": "Lacking thought or consideration; investigate automatic feedback, error correction and convergence.",
+    "etymology": "From thought + -less. Old English þoht and geþoht conveyed thinking, consideration and compassion. Thoughtlessness can refer to lack of deliberation or lack of care.",
+    "sources": [
+      "https://www.etymonline.com/word/thoughtless",
+      "https://www.ahdictionary.com/word/search.html?q=thoughtless"
+    ],
+    "pairs": [
+      [
+        "The thoughtless tide forgot the shore.",
+        "Ocean tides respond to gravitational relationships."
+      ],
+      [
+        "A thoughtless heart remembered to beat.",
+        "The heart generates rhythmic electrical activity without conscious deliberation."
+      ],
+      [
+        "The thoughtless machine corrected its mistakes.",
+        "A feedback controller can reduce a specified error through successive adjustments."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Adjective",
+        "url": "https://www.ahdictionary.com/word/search.html?q=thoughtless",
+        "text": "Lacking thought, forethought or consideration for others."
+      }
+    ],
+    "shortIdeas": [
+      "Thought, thoughtful, thoughtless.",
+      "Automatic response versus deliberate action.",
+      "Correction versus comprehension.",
+      "Feedback and convergence.",
+      "Care and consideration.",
+      "Error reduction versus verification.",
+      "A thoughtless mechanism can correct an error without understanding it.",
+      "A polished expression can be thoughtless; an impolite observation can be thoughtful."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish a numerically specified error correction from establishing that the target and mathematical model correspond to a physical observation."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify initial value, target, correction gain and iteration count; derive the exact recurrence and convergence condition; compare an independently recorded trajectory if applying the model to a physical controller."
+      },
+      {
+        "label": "Zero-intelligent research",
+        "url": "https://zero-intelligent.now/",
+        "text": "An automatic response can be described without attributing comprehension to the responding mechanism."
+      },
+      {
+        "label": "RLT-FRO research",
+        "url": "https://rlt-fro.now/",
+        "text": "A conceptual connection to gain, stability and error correction in Kalman filter research; this scalar recurrence is not a Kalman filter."
+      },
+      {
+        "label": "#impolite",
+        "url": "/research/impolite/",
+        "text": "Polished expressions versus verified relationships."
+      },
+      {
+        "label": "#gormless",
+        "url": "/research/gormless/",
+        "text": "Information and comprehension."
+      },
+      {
+        "label": "#spiritualized",
+        "url": "/research/spiritualized/",
+        "text": "Physical processes and linguistic representation."
+      },
+      {
+        "label": "#extravagant",
+        "url": "/research/extravagant/",
+        "text": "Specified mathematical models and the limits of their correspondence."
+      }
+    ],
+    "math": [
+      {
+        "title": "Correction without comprehension",
+        "description": "Starting from x₀ = 0 with target T = 1, repeatedly update x by adding k times the signed error T−x. The error at step n is (1−k)ⁿ (with initial error 1 even when k=1). For this nonzero initial error, the sequence converges to the target exactly when 0<k<2; k=1 reaches it in one step, k=0 makes no correction, k=2 gives persistent oscillation, and k>2 gives divergence.",
+        "tex": "x_{n+1}=x_n+k(T-x_n),\\qquad e_n=T-x_n,\\qquad e_{n+1}=(1-k)e_n",
+        "note": "Idealized scalar discrete-time feedback rule with constant gain k, target 1, initial value 0 and no noise, delay, disturbances or saturation. The displayed finite iterations do not by themselves establish asymptotic convergence; the exact error multiplier establishes it algebraically. This is not a physical measurement, a model of thought or a Kalman filter.",
+        "model": "feedback-correction"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-22",
     "title": "Impolite",
     "word": "impolite",
