@@ -1,5 +1,110 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-24",
+    "title": "Candlelight",
+    "word": "candlelight",
+    "subject": "Language",
+    "date": "2026-12-24",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/candlelight/",
+    "description": "Light emitted by a candle; investigate illumination, inverse-square relationships and combustion.",
+    "etymology": "Old English candelleoht combines candle and light. Candle derives through Old English candel from Latin candela, associated with candere (to shine). The SI unit candela shares that Latin origin; it is defined independently of any particular candle flame.",
+    "sources": [
+      "https://www.etymonline.com/word/candle-light",
+      "https://www.etymonline.com/word/candle",
+      "https://www.bipm.org/en/si-base-units/candela",
+      "https://ies.org/definitions/inverse-square-law/"
+    ],
+    "pairs": [
+      [
+        "The candlelight remembered everyone who had left the room.",
+        "Candlelight illuminates objects through emitted and reflected radiation."
+      ],
+      [
+        "She kept a candle burning for tomorrow.",
+        "A candle consumes stored chemical energy through combustion."
+      ],
+      [
+        "The darkness gathered between the candles.",
+        "For an ideal point source illuminating a perpendicular surface, illuminance varies inversely with the square of distance."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "https://www.merriam-webster.com/dictionary/candlelight",
+        "text": "Light emitted by a burning candle; also used attributively in candlelight vigil, candlelight dinner and candlelight service."
+      }
+    ],
+    "shortIdeas": [
+      "Candle, candlelight, candela.",
+      "Candlelight expands the visible while consuming its fuel.",
+      "The inheritance: a family passes a flame from candle to candle, each person remembering someone different.",
+      "The measurement: a physicist doubles the distance between a candle and a photograph.",
+      "The vigil: nobody speaks, but everyone contributes light.",
+      "The expenditure: a candle illuminates a manuscript describing conservation.",
+      "Sharing a flame increases the number of burning sources; sustaining each flame requires energy."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish photometric measurement conventions (candela, lux, meter), a written expression (E=I/r²), a derived relationship (E(2r)=E(r)/4) and independently recorded illuminance measurements."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify the luminous intensity in the detector direction, distance, surface orientation and absence of attenuation or additional light; derive the inverse-square ratio; compare measured illuminance under specified conditions."
+      },
+      {
+        "label": "BIPM — candela",
+        "url": "https://www.bipm.org/en/si-base-units/candela",
+        "text": "SI definition of luminous intensity, not a measurement of a particular candle."
+      },
+      {
+        "label": "IES — inverse-square law",
+        "url": "https://ies.org/definitions/inverse-square-law/",
+        "text": "Illuminance from an ideal point source onto a surface normal to the incident light."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Detectability of light."
+      },
+      {
+        "label": "#veil",
+        "url": "/research/veil/",
+        "text": "Transmission and attenuation."
+      },
+      {
+        "label": "#flicker",
+        "url": "/research/flicker/",
+        "text": "Variation of light through time."
+      },
+      {
+        "label": "#spiritualized",
+        "url": "/research/spiritualized/",
+        "text": "Carbon dioxide, molecules and physical material exchange."
+      }
+    ],
+    "math": [
+      {
+        "title": "Inverse-square illumination",
+        "description": "For n idealized colocated point sources, each with luminous intensity 1 cd toward a perpendicular detector, total intensity is n cd. At distance r in meters, illuminance is n/r² lux; doubling r while keeping intensity unchanged gives one-quarter of the illuminance.",
+        "tex": "E=\\frac{I}{r^2},\\qquad I=n\\,\\mathrm{cd},\\qquad E(2r)=\\frac{E(r)}{4}",
+        "note": "Photometric model (lux and candela), distinct from radiometric intensity in watts per square meter. Assumes positive distance, colocated independent ideal point sources, a detector perpendicular to the incident direction, no other light, and no attenuation. Actual candle flames are extended and vary with direction, time, wax and wick; 1 cd per source is an illustrative convention, not a measurement.",
+        "model": "inverse-square-illumination"
+      },
+      {
+        "title": "Candlelight and chemistry",
+        "description": "An illustrative complete-combustion equation for pentacosane (C₂₅H₅₂). The equation preserves the counts of carbon (25), hydrogen (52) and oxygen (76) atoms on both sides.",
+        "tex": "\\mathrm{C_{25}H_{52}+38O_2\\rightarrow25CO_2+26H_2O}",
+        "note": "Actual candle wax contains mixtures of compounds. This balanced equation is not a complete description or measurement of a particular flame; incomplete combustion can also yield soot and carbon monoxide."
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-23",
     "title": "Thoughtless",
     "word": "thoughtless",
