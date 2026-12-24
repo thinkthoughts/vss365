@@ -27,6 +27,7 @@
     "ideal-gas-carbon.json",
     "electric-field-orientation.json",
     "surface-roughness.json",
-    "feedback-correction.json"
+    "feedback-correction.json",
+    "inverse-square-illumination.json"
   ]
 }

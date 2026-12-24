@@ -134,4 +134,5 @@ export const KERNELS = Object.freeze({
   'electric-field-orientation@1': kernel(['field','angleDeg'], ['difference','magnitude'], ({field,angleDeg})=>{const difference=field===0||angleDeg===90?0:-field*Math.cos(angleDeg*Math.PI/180);return {difference,magnitude:Math.abs(difference)}}),
   'surface-roughness@1': kernel(['deviation','meanHeight'], ['mean','rms','peakToValley'], ({deviation,meanHeight})=>({mean:meanHeight,rms:deviation,peakToValley:2*deviation})),
   'feedback-correction@1': kernel(['gain','iteration'], ['value','signedError','errorMagnitude','multiplier'], ({gain,iteration})=>{const multiplier=1-gain,signedError=iteration===0?1:Math.pow(multiplier,iteration);return {value:1-signedError,signedError,errorMagnitude:Math.abs(signedError),multiplier}}),
+  'inverse-square-illumination@1': kernel(['distance','candles'], ['illuminance','intensity'], ({distance,candles})=>({illuminance:candles/(distance*distance),intensity:candles})),
 });
