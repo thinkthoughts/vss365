@@ -1,5 +1,104 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-25",
+    "title": "Gifted",
+    "word": "gifted",
+    "subject": "Language",
+    "date": "2026-12-25",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/gifted/",
+    "description": "Given a gift or possessing an aptitude; investigate giving, receiving, energy transfer and conservation.",
+    "etymology": "From gift, related to Old Norse gift or gipt (gift, good fortune), and give. Gifted in the sense of endowed with talent dates to the seventeenth century. Talent originally referred to a measure of weight or a monetary sum, before its figurative association with ability.",
+    "sources": [
+      "https://www.etymonline.com/word/gifted",
+      "https://www.etymonline.com/word/gift",
+      "https://www.etymonline.com/word/talent"
+    ],
+    "pairs": [
+      [
+        "The Sun gifted the Earth another tomorrow.",
+        "Solar radiation transfers energy to Earth."
+      ],
+      [
+        "The gifted child possessed a universe of possibilities.",
+        "Learning can develop a person's existing abilities."
+      ],
+      [
+        "She gifted him the warmth of her heart.",
+        "Thermal energy transfers from warmer to cooler objects in thermal contact."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Adjective",
+        "url": "https://www.etymonline.com/word/gifted",
+        "text": "Possessing a talent or aptitude; also the past participle of gift, meaning given."
+      }
+    ],
+    "shortIdeas": [
+      "Gift, give, gifted.",
+      "Giving versus receiving.",
+      "Transfer versus creation.",
+      "Conservation versus distribution.",
+      "Talent versus demonstrated ability.",
+      "Physical relationships versus attributed intentions.",
+      "A gift can change the distribution of a quantity without changing its total.",
+      "A candle gifts its surroundings warmth and light without understanding generosity."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish the transfer of a specified conserved quantity, the change in its distribution and the convention of attributing generosity or talent."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify thermal isolation of the pair, constant heat capacities, initial temperatures and no phase changes or other energy transfers; derive the equilibrium temperature and energy balance; compare independently measured temperatures and heat capacities."
+      },
+      {
+        "label": "OpenStax — Heat Transfer, Specific Heat, and Calorimetry",
+        "url": "https://openstax.org/books/university-physics-volume-2/pages/1-4-heat-transfer-specific-heat-and-calorimetry",
+        "text": "An energy balance for bodies in thermal contact and isolated from their surroundings."
+      },
+      {
+        "label": "Zero-intelligent research",
+        "url": "https://zero-intelligent.now/",
+        "text": "Physical relationships precede our imagination of giving."
+      },
+      {
+        "label": "#candlelight",
+        "url": "/research/candlelight/",
+        "text": "Combustion, radiation and energy transfer."
+      },
+      {
+        "label": "#thoughtless",
+        "url": "/research/thoughtless/",
+        "text": "Physical relationships and automatic responses."
+      },
+      {
+        "label": "#bonanza",
+        "url": "/research/bonanza/",
+        "text": "Distribution rather than total abundance."
+      },
+      {
+        "label": "#spiritualized",
+        "url": "/research/spiritualized/",
+        "text": "Material exchange and physical relationships."
+      }
+    ],
+    "math": [
+      {
+        "title": "The gift of warmth",
+        "description": "Two bodies at initial temperatures T₁ = 40 °C and T₂ = 10 °C are placed in thermal contact, with their combined system isolated from its surroundings. Their constant heat capacities are C₁ = 100 J/K and variable C₂. The equilibrium temperature is a heat-capacity-weighted mean. The warmer body's energy decrease equals the cooler body's energy increase.",
+        "tex": "T_f=\\frac{C_1T_1+C_2T_2}{C_1+C_2},\\qquad Q_{\\mathrm{given}}=C_1(T_1-T_f)=C_2(T_f-T_2)=Q_{\\mathrm{received}}",
+        "note": "Idealized equilibrium calculation assuming positive constant heat capacities, good thermal contact, no phase changes, no work or other energy exchanges, and no heat transfer to the surroundings. Temperature differences in °C and K are numerically equal. The model is not a calorimetry measurement, a rate of heat transfer or a measure of generosity.",
+        "model": "thermal-equilibrium"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-24",
     "title": "Candlelight",
     "word": "candlelight",

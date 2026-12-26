@@ -28,6 +28,7 @@
     "electric-field-orientation.json",
     "surface-roughness.json",
     "feedback-correction.json",
-    "inverse-square-illumination.json"
+    "inverse-square-illumination.json",
+    "thermal-equilibrium.json"
   ]
 }

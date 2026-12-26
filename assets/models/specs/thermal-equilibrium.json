@@ -1,0 +1,73 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "thermal-equilibrium",
+  "version": "1.0.0",
+  "title": "The gift of warmth",
+  "kernel": "thermal-equilibrium@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "T_f=\\frac{C_1T_1+C_2T_2}{C_1+C_2},\\qquad Q_{\\mathrm{given}}=C_1(T_1-T_f)=C_2(T_f-T_2)=Q_{\\mathrm{received}}",
+    "plain": "Tf=(C1*T1+C2*T2)/(C1+C2); Qgiven=C1*(T1-Tf)=C2*(Tf-T2)=Qreceived"
+  },
+  "parameters": [
+    {
+      "id": "coldCapacity",
+      "symbol": "C_2",
+      "label": "Cooler body's heat capacity",
+      "unit": "J/K",
+      "integer": true,
+      "min": 25,
+      "max": 500,
+      "step": 25,
+      "default": 100,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "temperature",
+      "label": "Equilibrium temperature",
+      "unit": "°C",
+      "scale": 1,
+      "digits": 2
+    },
+    {
+      "id": "given",
+      "label": "Energy given by warmer body",
+      "unit": "J",
+      "scale": 1,
+      "digits": 1
+    },
+    {
+      "id": "received",
+      "label": "Energy received by cooler body",
+      "unit": "J",
+      "scale": 1,
+      "digits": 1
+    }
+  ],
+  "plot": {
+    "x": "coldCapacity",
+    "y": "temperature",
+    "from": 25,
+    "to": 500,
+    "samples": 20
+  },
+  "assumptions": [
+    "Warm body: 40 °C and 100 J/K; cold body: 10 °C and positive variable heat capacity.",
+    "Combined system thermally isolated; constant heat capacities, no work or phase changes."
+  ],
+  "limitations": [
+    "Idealized equilibrium calculation assuming positive constant heat capacities, good thermal contact, no phase changes, no work or other energy exchanges, and no heat transfer to the surroundings. Temperature differences in °C and K are numerically equal. The model is not a calorimetry measurement, a rate of heat transfer or a measure of generosity."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-25",
+      "word": "gifted",
+      "path": "/research/gifted/",
+      "mathTitle": "The gift of warmth",
+      "legacyModelKey": "thermal-equilibrium"
+    }
+  ]
+}
