@@ -29,6 +29,7 @@
     "surface-roughness.json",
     "feedback-correction.json",
     "inverse-square-illumination.json",
-    "thermal-equilibrium.json"
+    "thermal-equilibrium.json",
+    "acoustic-beats.json"
   ]
 }
