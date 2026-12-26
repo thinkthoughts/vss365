@@ -1,5 +1,99 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-26",
+    "title": "Choir",
+    "word": "choir",
+    "subject": "Language",
+    "date": "2026-12-26",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/choir/",
+    "description": "A group of singers; investigate acoustic beats, collective relationships and harmony.",
+    "etymology": "Through Old French cuer from Latin chorus and Greek khoros, associated with dancing and groups of performers. Choir, chorus and choral share this linguistic ancestry.",
+    "sources": [
+      "https://www.etymonline.com/word/choir",
+      "https://www.etymonline.com/word/chorus",
+      "https://openstax.org/books/university-physics-volume-1/pages/17-6-beats"
+    ],
+    "pairs": [
+      [
+        "A choir of stars sang to the night.",
+        "Sound requires a material medium for propagation."
+      ],
+      [
+        "The choir breathed as one.",
+        "Multiple singers can coordinate their breathing and vocal frequencies."
+      ],
+      [
+        "Their harmony dissolved every difference.",
+        "Sound waves can interfere constructively and destructively."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "https://www.etymonline.com/word/choir",
+        "text": "A group of singers; also a designated part of a church associated with singing."
+      }
+    ],
+    "shortIdeas": [
+      "Choir, chorus, choral.",
+      "Individuality versus coordination.",
+      "Frequency versus pitch.",
+      "Superposition versus identity.",
+      "Musical conventions versus physical relationships.",
+      "Harmony without sameness.",
+      "A choir extends its sound through the relationships between its individual voices.",
+      "A choir need not eliminate differences to establish harmony."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish a specified mathematical superposition, its derived envelope, observed acoustic signals and the musical convention of harmony."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify two equal-amplitude sinusoidal pressure contributions at one observation point, their frequencies and initial phase; derive the envelope and beat frequency; compare independently recorded acoustic signals."
+      },
+      {
+        "label": "OpenStax — Beats",
+        "url": "https://openstax.org/books/university-physics-volume-1/pages/17-6-beats",
+        "text": "Superposition, trigonometric decomposition and beat frequency."
+      },
+      {
+        "label": "#hush",
+        "url": "/research/hush/",
+        "text": "Constructive and destructive interference."
+      },
+      {
+        "label": "#flicker",
+        "url": "/research/flicker/",
+        "text": "Oscillations and frequency."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Signal detection."
+      },
+      {
+        "label": "#gifted",
+        "url": "/research/gifted/",
+        "text": "Giving, receiving and collective relationships."
+      }
+    ],
+    "math": [
+      {
+        "title": "Together without becoming identical",
+        "description": "At one observation point, two idealized equal-amplitude sinusoidal sound pressure contributions are initially in phase. The first has frequency 220 Hz and the second 220+d Hz, with d≥0. Their normalized absolute amplitude envelope is 2|cos(πdt)|, in units of either contribution's amplitude. For d>0 the beat frequency is d Hz and successive envelope maxima are 1/d seconds apart; at d=0 the envelope is constant and there are no beats.",
+        "tex": "f_{\\mathrm{beat}}=|f_2-f_1|,\\qquad A(t)=2A_0\\,|\\cos(\\pi f_{\\mathrm{beat}}t)|",
+        "note": "Silent mathematical visualization, not audio or a recording of singing. Assumes linear superposition at a single point, equal constant pressure amplitudes, stable frequencies and equal starting phases. The normalized envelope is not sound intensity or perceived loudness; real voices contain harmonics, changing amplitudes and phases. This model does not establish musical harmony or predict all choir acoustics.",
+        "model": "acoustic-beats"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-25",
     "title": "Gifted",
     "word": "gifted",
