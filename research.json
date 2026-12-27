@@ -1,5 +1,95 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-27",
+    "title": "Insomniac",
+    "word": "insomniac",
+    "subject": "Language",
+    "date": "2026-12-27",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/insomniac/",
+    "description": "A person experiencing insomnia; investigate sleep pressure, exponential accumulation and decay, and circadian regulation.",
+    "etymology": "From insomnia, from Latin insomnis (sleepless), formed from in- (not) and somnus (sleep). English insomniac is attested as an adjective in 1877 and a noun in 1879.",
+    "sources": [
+      "https://www.etymonline.com/word/insomniac",
+      "https://www.etymonline.com/word/insomnia",
+      "https://pubmed.ncbi.nlm.nih.gov/26762182/",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC2980811/"
+    ],
+    "pairs": [
+      [
+        "Sleep refuses to visit.",
+        "Sleep pressure and circadian rhythms interact."
+      ],
+      [
+        "The mind outruns the night.",
+        "Mental activity can persist despite fatigue."
+      ],
+      [
+        "Darkness demands sleep.",
+        "Darkness alone does not determine sleep onset."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "https://www.etymonline.com/word/insomniac",
+        "text": "A person experiencing insomnia; difficulty sleeping is distinct from a voluntary decision to remain awake."
+      }
+    ],
+    "shortIdeas": [
+      "Insomniac, insomnia, somnus.",
+      "Accumulation versus decay.",
+      "Sleep pressure versus circadian timing.",
+      "Convention: normalized sleep pressure between zero and one.",
+      "Written expression: exponential accumulation and decay.",
+      "Proved relationship: the waking function monotonically increases toward its upper limit; the sleeping function decreases toward zero.",
+      "Physical record: EEG measurements, including slow-wave activity as an indicator of sleep homeostasis.",
+      "The need for sleep and the ability to sleep are not equivalent."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish a normalized convention, written piecewise expression, proved monotonicity and physiological records."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify the model assumptions and time constants; derive continuity and monotonicity; independently compare observations without treating the model as a diagnosis."
+      },
+      {
+        "label": "Borbély et al. — Two-process model of sleep regulation",
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26762182/",
+        "text": "Homeostatic Process S interacts with circadian Process C."
+      },
+      {
+        "label": "#gifted",
+        "url": "/research/gifted/",
+        "text": "Relaxation toward equilibrium."
+      },
+      {
+        "label": "#thoughtless",
+        "url": "/research/thoughtless/",
+        "text": "Dynamic relationships and model assumptions."
+      },
+      {
+        "label": "#flicker",
+        "url": "/research/flicker/",
+        "text": "Oscillatory relationships."
+      }
+    ],
+    "math": [
+      {
+        "title": "Sleep pressure and the passage of time",
+        "description": "A normalized illustrative homeostatic sleep pressure S starts at 0.2, rises toward 1 during a prescribed 16-hour waking interval, then declines toward 0 during an 8-hour sleeping interval. Adjust the waking time constant τw (default 18 hours); the sleeping time constant is fixed at 4 hours. The two pieces share the same value at hour 16, and the modeled pressure remains between zero and one.",
+        "tex": "S(t)=\\begin{cases}1-0.8e^{-t/\\tau_w},&0\\le t\\le16\\\\(1-0.8e^{-16/\\tau_w})e^{-(t-16)/4},&16<t\\le24\\end{cases}",
+        "note": "Illustrative normalized Process S only; the transition to sleep is imposed at hour 16, not predicted. The time constants are demonstration parameters, not measured individual values. Circadian Process C, arousal, sleep stages and clinical insomnia are not modeled. This is neither a diagnostic tool nor guidance about sleep schedules.",
+        "model": "sleep-homeostasis"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-26",
     "title": "Choir",
     "word": "choir",
