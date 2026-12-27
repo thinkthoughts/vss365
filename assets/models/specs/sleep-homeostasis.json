@@ -1,0 +1,78 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "sleep-homeostasis",
+  "version": "1.0.0",
+  "title": "Sleep pressure and the passage of time",
+  "kernel": "sleep-homeostasis@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "S(t)=\\begin{cases}1-0.8e^{-t/\\tau_w},&0\\le t\\le16\\\\(1-0.8e^{-16/\\tau_w})e^{-(t-16)/4},&16<t\\le24\\end{cases}",
+    "plain": "S(t)=1-0.8*exp(-t/tauW) for t<=16; S(t)=(1-0.8*exp(-16/tauW))*exp(-(t-16)/4) for t>16"
+  },
+  "parameters": [
+    {
+      "id": "wakeTau",
+      "symbol": "τw",
+      "label": "Waking time constant",
+      "unit": "h",
+      "integer": true,
+      "min": 6,
+      "max": 30,
+      "step": 1,
+      "default": 18,
+      "interactive": true
+    },
+    {
+      "id": "time",
+      "symbol": "t",
+      "label": "Elapsed time",
+      "unit": "h",
+      "integer": false,
+      "min": 0,
+      "max": 24,
+      "step": 0.1,
+      "default": 16,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "pressure",
+      "label": "Normalized sleep pressure",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    },
+    {
+      "id": "transitionPressure",
+      "label": "Pressure at transition",
+      "unit": null,
+      "scale": 1,
+      "digits": 3
+    }
+  ],
+  "plot": {
+    "x": "time",
+    "y": "pressure",
+    "from": 0,
+    "to": 24,
+    "samples": 241
+  },
+  "assumptions": [
+    "Initial pressure 0.2; upper asymptote 1; lower asymptote 0. Prescribed waking interval 0–16 h and sleeping interval 16–24 h. Sleeping time constant 4 h.",
+    "The waking time constant is adjustable; the two pieces agree at hour 16."
+  ],
+  "limitations": [
+    "Illustrative normalized Process S only; the transition to sleep is imposed at hour 16, not predicted. The time constants are demonstration parameters, not measured individual values. Circadian Process C, arousal, sleep stages and clinical insomnia are not modeled. This is neither a diagnostic tool nor guidance about sleep schedules."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-27",
+      "word": "insomniac",
+      "path": "/research/insomniac/",
+      "mathTitle": "Sleep pressure and the passage of time",
+      "legacyModelKey": "sleep-homeostasis"
+    }
+  ]
+}

@@ -137,4 +137,5 @@ export const KERNELS = Object.freeze({
   'inverse-square-illumination@1': kernel(['distance','candles'], ['illuminance','intensity'], ({distance,candles})=>({illuminance:candles/(distance*distance),intensity:candles})),
   'thermal-equilibrium@1': kernel(['coldCapacity'], ['temperature','given','received'], ({coldCapacity})=>{const temperature=(100*40+coldCapacity*10)/(100+coldCapacity);return {temperature,given:100*(40-temperature),received:coldCapacity*(temperature-10)}}),
   'acoustic-beats@1': kernel(['difference','time'], ['secondFrequency','beatFrequency','envelope'], ({difference,time})=>({secondFrequency:220+difference,beatFrequency:difference,envelope:2*Math.abs(Math.cos(Math.PI*difference*time))})),
+  'sleep-homeostasis@1': kernel(['wakeTau','time'], ['pressure','transitionPressure'], ({wakeTau,time})=>{const transitionPressure=1-.8*Math.exp(-16/wakeTau);return {pressure:time<=16?1-.8*Math.exp(-time/wakeTau):transitionPressure*Math.exp(-(time-16)/4),transitionPressure}}),
 });
