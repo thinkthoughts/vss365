@@ -1,5 +1,85 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-28",
+    "title": "Plunder",
+    "word": "plunder",
+    "subject": "Language",
+    "date": "2026-12-28",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/plunder/",
+    "description": "Taking property by force; investigate extraction, replenishment and resource depletion.",
+    "etymology": "English plunder entered as a verb in the 1630s from German plündern, historically associated with removing household possessions. The English noun followed in the 1640s.",
+    "sources": [
+      "https://www.etymonline.com/word/plunder",
+      "https://www.duden.de/rechtschreibung/pluendern"
+    ],
+    "pairs": [
+      [
+        "The ocean plundered the village.",
+        "Coastal erosion transfers sediment from one location to another."
+      ],
+      [
+        "He plundered tomorrow to enrich today.",
+        "Resource extraction can exceed natural replenishment."
+      ],
+      [
+        "They plundered the truth, leaving only its appearance.",
+        "Removing assumptions from a mathematical claim can misrepresent its validity."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To take property by force, especially during war or disorder."
+      },
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "Property taken by force, or the act of taking it."
+      }
+    ],
+    "shortIdeas": [
+      "Possession does not establish rightful ownership.",
+      "Extraction and replenishment describe different physical relationships.",
+      "He plundered the future and called it prosperity.",
+      "A conclusion separated from its assumptions can retain its appearance while losing its justification.",
+      "Abundance describes a quantity. Sustainability describes a relationship."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish stock and rate conventions, written differential equations, derived bounds and measured resource records."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Preserve assumptions when deriving the replenishment bound; distinguish numerical approximation from proof and physical observations."
+      },
+      {
+        "label": "#diminish",
+        "url": "/research/diminish/",
+        "text": "Decreasing quantities."
+      },
+      {
+        "label": "#gifted",
+        "url": "/research/gifted/",
+        "text": "Transfer and conservation."
+      }
+    ],
+    "math": [
+      {
+        "title": "Resource depletion",
+        "description": "Adjust growth rate, extraction rate and initial stock. The plot follows the idealized stock for 20 time units. Completing the square gives maximum natural replenishment rK/4 at R=K/2.",
+        "tex": "\\frac{dR}{dt}=rR\\left(1-\\frac{R}{K}\\right)-H,\\qquad H_{\\max}=\\frac{rK}{4}",
+        "note": "Idealized constant extraction with K=100 and fixed Euler steps of 0.1 time units; zero is absorbing. The differential equation applies while stock is positive. Extraction at or below the maximum replenishment rate does not guarantee survival from every initial stock. No actual ecosystem is predicted.",
+        "model": "resource-depletion"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-27",
     "title": "Insomniac",
     "word": "insomniac",
