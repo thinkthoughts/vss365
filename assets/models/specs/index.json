@@ -31,6 +31,7 @@
     "inverse-square-illumination.json",
     "thermal-equilibrium.json",
     "acoustic-beats.json",
-    "sleep-homeostasis.json"
+    "sleep-homeostasis.json",
+    "resource-depletion.json"
   ]
 }
