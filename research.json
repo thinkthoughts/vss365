@@ -1,5 +1,161 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-30",
+    "title": "Mortality",
+    "word": "mortality",
+    "subject": "Language",
+    "date": "2026-12-30",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/mortality/",
+    "description": "The condition of being subject to death; investigate survival probability, hazard and the persistence of relationships.",
+    "etymology": "Late Middle English via Old French from Latin mortalitas, from mortalis (subject to death), ultimately mors (death).",
+    "sources": [
+      "https://www.oxfordlearnersdictionaries.com/definition/english/mortality",
+      "https://www.itl.nist.gov/div898/handbook/apr/section1/apr161.htm"
+    ],
+    "pairs": [
+      [
+        "Mortality waited at the end of every road.",
+        "Human life is finite."
+      ],
+      [
+        "Time stole a little life each day.",
+        "Survival probability is nonincreasing over time."
+      ],
+      [
+        "Immortality was hidden in the numbers.",
+        "A mathematical expression describing decay need not itself decay."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "The condition of being mortal; also the occurrence of deaths in a population over a specified period."
+      }
+    ],
+    "shortIdeas": [
+      "Survival probability describes a distribution rather than a date of death.",
+      "A constant hazard is an assumption, not an observed universal law.",
+      "Mortality limits the observer, not the validity of the observed relationship."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish units and hazard conventions, written survival functions, derived limits and recorded lifetimes."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "A proof of exponential decay under a constant hazard does not establish that the assumption holds in a population."
+      },
+      {
+        "label": "#plunder",
+        "url": "/research/plunder/",
+        "text": "Depletion and persistence."
+      },
+      {
+        "label": "#diminish",
+        "url": "/research/diminish/",
+        "text": "Decreasing quantities."
+      },
+      {
+        "label": "Zero Intelligent",
+        "url": "https://zerointelligent.now/",
+        "text": "Persistence of information beyond the lifetime of its originator."
+      }
+    ],
+    "math": [
+      {
+        "title": "Survival under constant hazard",
+        "description": "Adjust a positive constant hazard λ and elapsed time t. The survival probability starts at one and declines exponentially toward zero; its complement is the cumulative probability that the event has occurred by t. The median modeled lifetime is ln(2)/λ.",
+        "tex": "S(t)=e^{-\\lambda t},\\qquad F(t)=1-S(t),\\qquad t_{1/2}=\\frac{\\ln 2}{\\lambda}",
+        "note": "Illustrative exponential survival model with constant hazard, λ>0, in arbitrary reciprocal time units. It is not a model of actual human lifespan or individual risk; real hazards can vary with age and circumstances.",
+        "model": "constant-hazard-survival"
+      }
+    ]
+  },
+  {
+    "id": "RLT-VSS-L-2026-12-29",
+    "title": "Drivel",
+    "word": "drivel",
+    "subject": "Language",
+    "date": "2026-12-29",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/drivel/",
+    "description": "Nonsense or tedious talk; investigate the difference between volume of claims and documented support.",
+    "etymology": "From Old English dreflian, referring to saliva or mucus flowing from the mouth or nose; the figurative sense of speaking nonsense appeared in Middle English.",
+    "sources": [
+      "https://www.etymonline.com/word/drivel",
+      "https://www.oxfordlearnersdictionaries.com/us/definition/english/drivel_1"
+    ],
+    "pairs": [
+      [
+        "His drivel filled the library.",
+        "The length of a document does not establish the validity of its claims."
+      ],
+      [
+        "The drivel drowned out the truth.",
+        "Adding unverified claims to a fixed set of supported claims reduces the proportion with documented support."
+      ],
+      [
+        "She sifted the drivel for a single fact.",
+        "Each claim can be evaluated against its stated evidence and assumptions."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "Speech or writing regarded as nonsense or tedious."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To speak foolishly or tediously; historically, to drool."
+      }
+    ],
+    "shortIdeas": [
+      "A claim without recorded support is not necessarily false.",
+      "More words do not establish more relationships.",
+      "Volume is not verification."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish claim counts, written assertions, justified results and physical records."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify a support criterion and evaluate individual claims against it."
+      },
+      {
+        "label": "#gormless",
+        "url": "/research/gormless/",
+        "text": "Signal and error."
+      },
+      {
+        "label": "#plunder",
+        "url": "/research/plunder/",
+        "text": "Removing assumptions can obscure justification."
+      }
+    ],
+    "math": [
+      {
+        "title": "Documented support fraction",
+        "description": "Start with A claims meeting a stated support criterion and add U claims not meeting that criterion. Hold A fixed while varying U: the fraction with documented support decreases, although the count of supported claims does not change.",
+        "tex": "q=\\frac{A}{A+U},\\qquad A>0,\\ U\\ge 0",
+        "note": "Illustrative counting model with mutually exclusive categories under one fixed support criterion. Lack of documented support does not establish falsity, and satisfying a criterion does not guarantee truth. This is not a classifier of language or evidence quality.",
+        "model": "claim-support-fraction"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-28",
     "title": "Plunder",
     "word": "plunder",
