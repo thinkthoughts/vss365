@@ -32,6 +32,8 @@
     "thermal-equilibrium.json",
     "acoustic-beats.json",
     "sleep-homeostasis.json",
-    "resource-depletion.json"
+    "resource-depletion.json",
+    "claim-support-fraction.json",
+    "constant-hazard-survival.json"
   ]
 }

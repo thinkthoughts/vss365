@@ -1,0 +1,77 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "claim-support-fraction",
+  "version": "1.0.0",
+  "title": "Documented support fraction",
+  "kernel": "claim-support-fraction@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "q=\\frac{A}{A+U},\\qquad A>0,\\ U\\ge 0",
+    "plain": "q=A/(A+U), A>0, U>=0"
+  },
+  "parameters": [
+    {
+      "id": "supported",
+      "symbol": "A",
+      "label": "Claims with documented support",
+      "unit": "claims",
+      "integer": true,
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 10,
+      "interactive": true
+    },
+    {
+      "id": "unsupported",
+      "symbol": "U",
+      "label": "Claims without documented support",
+      "unit": "claims",
+      "integer": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 20,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "fraction",
+      "label": "Documented support fraction",
+      "unit": "%",
+      "scale": 100,
+      "digits": 2
+    },
+    {
+      "id": "total",
+      "label": "Total claims",
+      "unit": "claims",
+      "scale": 1,
+      "digits": 0
+    }
+  ],
+  "plot": {
+    "x": "unsupported",
+    "y": "fraction",
+    "from": 0,
+    "to": 100,
+    "samples": 101
+  },
+  "assumptions": [
+    "A and U count distinct claims, with mutually exclusive categories under one fixed support criterion; A is positive."
+  ],
+  "limitations": [
+    "Illustrative counting model with mutually exclusive categories under one fixed support criterion. Lack of documented support does not establish falsity, and satisfying a criterion does not guarantee truth. This is not a classifier of language or evidence quality."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-29",
+      "word": "drivel",
+      "path": "/research/drivel/",
+      "mathTitle": "Documented support fraction",
+      "legacyModelKey": "claim-support-fraction"
+    }
+  ]
+}

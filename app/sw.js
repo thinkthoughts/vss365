@@ -2,7 +2,7 @@
  * It controls only /app/ pages, so the production website keeps its normal
  * network behaviour. Strategy: network first with cache fallback, so daily
  * research and app files update without rebuilding or reinstalling. */
-const VERSION = 'app-004-v18';
+const VERSION = 'app-004-v19';
 const SHELL_CACHE = `vss-app-shell-${VERSION}`;
 const DATA_CACHE = 'vss-app-data-v1';
 const VENDOR_CACHE = 'vss-app-vendor-mathjax-3.2.2';
@@ -60,6 +60,8 @@ const SHELL = [
   '/assets/models/specs/acoustic-beats.json',
   '/assets/models/specs/sleep-homeostasis.json',
   '/assets/models/specs/resource-depletion.json',
+  '/assets/models/specs/claim-support-fraction.json',
+  '/assets/models/specs/constant-hazard-survival.json',
   '/app/editorial.js',
   '/app/lib/config.js',
   '/app/lib/db.js',

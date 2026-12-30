@@ -1,0 +1,84 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "constant-hazard-survival",
+  "version": "1.0.0",
+  "title": "Survival under constant hazard",
+  "kernel": "constant-hazard-survival@1",
+  "renderer": "plot",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "S(t)=e^{-\\lambda t},\\qquad F(t)=1-S(t),\\qquad t_{1/2}=\\frac{\\ln 2}{\\lambda}",
+    "plain": "S(t)=exp(-lambda*t); F(t)=1-S(t); median=ln(2)/lambda"
+  },
+  "parameters": [
+    {
+      "id": "hazard",
+      "symbol": "λ",
+      "label": "Constant hazard",
+      "unit": "1/time",
+      "integer": false,
+      "min": 0.01,
+      "max": 0.3,
+      "step": 0.01,
+      "default": 0.1,
+      "interactive": true
+    },
+    {
+      "id": "time",
+      "symbol": "t",
+      "label": "Elapsed time",
+      "unit": "time units",
+      "integer": false,
+      "min": 0,
+      "max": 30,
+      "step": 0.1,
+      "default": 10,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "survival",
+      "label": "Survival probability",
+      "unit": "%",
+      "scale": 100,
+      "digits": 2
+    },
+    {
+      "id": "failure",
+      "label": "Cumulative event probability",
+      "unit": "%",
+      "scale": 100,
+      "digits": 2
+    },
+    {
+      "id": "median",
+      "label": "Median modeled lifetime",
+      "unit": "time units",
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "plot": {
+    "x": "time",
+    "y": "survival",
+    "from": 0,
+    "to": 30,
+    "samples": 301
+  },
+  "assumptions": [
+    "Constant positive hazard over time; t is nonnegative; modeled population has survival probability one at t=0."
+  ],
+  "limitations": [
+    "Illustrative exponential survival model with constant hazard, λ>0, in arbitrary reciprocal time units. It is not a model of actual human lifespan or individual risk; real hazards can vary with age and circumstances."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2026-12-30",
+      "word": "mortality",
+      "path": "/research/mortality/",
+      "mathTitle": "Survival under constant hazard",
+      "legacyModelKey": "constant-hazard-survival"
+    }
+  ]
+}
