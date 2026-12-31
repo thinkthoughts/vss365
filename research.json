@@ -1,5 +1,89 @@
 [
   {
+    "id": "RLT-VSS-L-2026-12-31",
+    "title": "Tingle",
+    "word": "tingle",
+    "subject": "Language",
+    "date": "2026-12-31",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/tingle/",
+    "description": "A prickling or thrilling sensation; investigate repeated signals, temporal summation and persistence between events.",
+    "etymology": "Middle English tinglen, probably a variation of tinklen (tinkle). Early senses involved ringing sounds; the word later described prickling or thrilling sensations.",
+    "sources": [
+      "https://www.etymonline.com/word/tingle",
+      "https://www.oxfordlearnersdictionaries.com/us/definition/english/tingle_2",
+      "https://neuronaldynamics.epfl.ch/online/Ch1.S3.html"
+    ],
+    "pairs": [
+      [
+        "Anticipation tingled through her fingertips.",
+        "Sensory nerves transmit electrical signals."
+      ],
+      [
+        "The silence tingled with possibilities.",
+        "The absence of sound does not establish the absence of activity."
+      ],
+      [
+        "Each thought sent a tingle through the universe.",
+        "Repeated same-sign signals can accumulate when their effects persist between events."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To experience or cause a prickling, stinging or thrilling sensation."
+      },
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A prickling or thrilling sensation."
+      }
+    ],
+    "shortIdeas": [
+      "The absence of a new signal does not imply the absence of an earlier effect.",
+      "The interval between events can change their combined effect.",
+      "A signal can be brief while its effect persists."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish pulse and time conventions, written recurrence, derived limits and recorded signals."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "A temporal-summation model does not by itself establish a relationship to a particular sensation."
+      },
+      {
+        "label": "#impulse",
+        "url": "/research/impulse/",
+        "text": "Individual events."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Detecting signals."
+      },
+      {
+        "label": "#insomniac",
+        "url": "/research/insomniac/",
+        "text": "Accumulation and decay."
+      }
+    ],
+    "math": [
+      {
+        "title": "Temporal summation",
+        "description": "Each equal positive pulse contributes A; between pulses, the existing response decays exponentially. Starting from V₀=0, the response immediately after pulse n satisfies the recurrence and approaches the geometric-series limit. Adjust the interval in units of the decay time constant and the number of pulses (A=1).",
+        "tex": "V_0=0,\\quad V_{n+1}=A+V_n e^{-\\Delta t/\\tau},\\qquad V_n=A\\frac{1-e^{-n\\Delta t/\\tau}}{1-e^{-\\Delta t/\\tau}},\\qquad V_\\infty=\\frac{A}{1-e^{-\\Delta t/\\tau}}",
+        "note": "Idealized linear superposition of equal instantaneous positive pulses with fixed positive decay time constant τ and interval Δt. The plotted response is sampled immediately after each pulse; n=0 is the initial state. There is no firing threshold, reset, saturation or individual physiological measurement. This model does not predict tingling sensations.",
+        "model": "temporal-summation"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-30",
     "title": "Mortality",
     "word": "mortality",
