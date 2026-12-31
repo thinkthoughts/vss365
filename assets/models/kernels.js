@@ -141,4 +141,5 @@ export const KERNELS = Object.freeze({
   'resource-depletion@1': kernel(['growth','harvest','initial','time'], ['stock','maxHarvest'], ({growth,harvest,initial,time})=>{let stock=initial;const n=Math.round(time*10);for(let i=0;i<n&&stock>0;i++)stock=Math.max(0,stock+.1*(growth*stock*(1-stock/100)-harvest));return {stock,maxHarvest:25*growth}}),
   'claim-support-fraction@1': kernel(['supported','unsupported'], ['fraction','total'], ({supported,unsupported})=>({fraction:supported/(supported+unsupported),total:supported+unsupported})),
   'constant-hazard-survival@1': kernel(['hazard','time'], ['survival','failure','median'], ({hazard,time})=>({survival:Math.exp(-hazard*time),failure:-Math.expm1(-hazard*time),median:Math.LN2/hazard})),
+  'temporal-summation@1': kernel(['interval','pulses'], ['response','limit'], ({interval,pulses})=>{const limit=1/(-Math.expm1(-interval));return {response:-Math.expm1(-interval*pulses)*limit,limit}}),
 });
