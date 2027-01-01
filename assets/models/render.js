@@ -260,6 +260,22 @@ const VISUALS = {
       },
     };
   },
+  'paired-orbit'(spec, registry) {
+    const {svg,shape}=svgRoot("0 0 340 218","Two logistic map trajectories over thirty discrete iterations");
+    
+const X=n=>36+290*n/30,Y=v=>160-140*v;
+for(const v of [0,.25,.5,.75,1]){shape("line",{x1:X(0),x2:X(30),y1:Y(v),y2:Y(v),stroke:"currentColor","stroke-opacity":".15"});shape("text",{x:30,y:Y(v)+3,"text-anchor":"end","font-size":10,fill:"currentColor"},String(v));}
+for(const n of [0,5,10,15,20,25,30])shape("text",{x:X(n),y:175,"text-anchor":"middle","font-size":10,fill:"currentColor"},String(n));
+shape("text",{x:181,y:190,"text-anchor":"middle","font-size":10,fill:"currentColor"},"Iteration n");
+shape("line",{x1:36,x2:54,y1:205,y2:205,stroke:"#a477d4","stroke-width":2.5});shape("text",{x:60,y:208,"font-size":10,fill:"currentColor"},"A (0.2)");
+shape("line",{x1:154,x2:172,y1:205,y2:205,stroke:"#299b86","stroke-width":2.5,"stroke-dasharray":"4 2"});shape("text",{x:178,y:208,"font-size":10,fill:"currentColor"},"B (0.2 + δ)");
+const curves=[shape("path",{fill:"none",stroke:"#a477d4","stroke-width":2.5}),shape("path",{fill:"none",stroke:"#299b86","stroke-width":2,"stroke-dasharray":"4 2"})];
+const markers=[shape("circle",{r:4.5,fill:"#a477d4",stroke:"currentColor"}),shape("circle",{r:3,fill:"#299b86",stroke:"currentColor"})];
+const cursor=shape("line",{y1:Y(1),y2:Y(0),stroke:"currentColor","stroke-opacity":".45","stroke-dasharray":"3 3"});
+function draw(points,iteration){for(const [i,key] of ["first","second"].entries()){curves[i].setAttribute("d",points.map((v,n)=>(n?"L":"M")+X(n)+" "+Y(v[key])).join(" "));markers[i].setAttribute("cx",X(iteration));markers[i].setAttribute("cy",Y(points[iteration][key]));}cursor.setAttribute("x1",X(iteration));cursor.setAttribute("x2",X(iteration));}
+
+    return {svg,update(values){const points=Array.from({length:31},(_,iteration)=>registry.compute(spec.id,{...values,iteration}));draw(points,values.iteration);}};
+  },
   generic: () => null,
 };
 

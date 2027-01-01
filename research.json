@@ -1,5 +1,84 @@
 [
   {
+    "id": "RLT-VSS-L-2027-01-01",
+    "title": "Mayhem",
+    "word": "mayhem",
+    "subject": "Language",
+    "date": "2027-01-01",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/mayhem/",
+    "description": "Violent disorder or confusion; investigate deterministic chaos and sensitivity to initial conditions.",
+    "etymology": "From Anglo-Norman maihem, related to maim, via Old French mahaigne (injury). Originally a term associated with physical injury, mayhem later acquired the broader sense of violent disorder.",
+    "sources": [
+      "https://www.etymonline.com/word/mayhem",
+      "https://ahdictionary.com/word/search.html?q=mayhem",
+      "https://www.physics.rutgers.edu/~haule/ComputationalPhysics/Logistic%20map.html"
+    ],
+    "pairs": [
+      [
+        "Mayhem devoured the order of the universe.",
+        "Deterministic systems can exhibit chaotic behavior."
+      ],
+      [
+        "A moment of mayhem changed everything.",
+        "Small differences in initial conditions can produce substantially different outcomes."
+      ],
+      [
+        "Within the mayhem, she discovered a hidden law.",
+        "Mathematical regularity does not guarantee long-term predictability."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "Violent disorder, confusion or havoc; historically, serious physical injury."
+      }
+    ],
+    "shortIdeas": [
+      "The same written rule can yield different trajectories from different initial states.",
+      "Disorder in a sequence need not imply randomness in its generating rule.",
+      "Predictability is a property distinct from determinism."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish iteration and state conventions, written recurrence, derived bounds and observed physical measurements."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Numerical trajectories illustrate sensitivity; a finite floating-point experiment is not proof of chaos or an observed physical process."
+      },
+      {
+        "label": "#impulse",
+        "url": "/research/impulse/",
+        "text": "Initial conditions."
+      },
+      {
+        "label": "#extravagant",
+        "url": "/research/extravagant/",
+        "text": "Extrapolation."
+      },
+      {
+        "label": "#plunder",
+        "url": "/research/plunder/",
+        "text": "Logistic growth in a continuous-time model, distinct from the discrete logistic map."
+      }
+    ],
+    "math": [
+      {
+        "title": "Deterministic chaos",
+        "description": "Compare two logistic-map trajectories using the same r, starting at x₀=0.2 and y₀=0.2+δ. Adjust r, the initial difference δ in increments of 0.0001, and the selected iteration n. Both states remain in [0,1] for 0≤r≤4. At r=4, tiny initial differences can produce very different trajectories.",
+        "tex": "x_{n+1}=rx_n(1-x_n),\\qquad y_{n+1}=ry_n(1-y_n),\\qquad d_n=|x_n-y_n|",
+        "note": "Discrete mathematical model; r ranges from 2.5 to 4, δ from 0 to 0.01 and n from 0 to 30. The connecting lines guide the eye between discrete iterations. Not every parameter or initial condition yields chaos; separation need not increase monotonically. Finite-precision numerical iteration illustrates sensitivity but is not a proof of chaos or a forecast of real disorder.",
+        "model": "logistic-map-sensitivity"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2026-12-31",
     "title": "Tingle",
     "word": "tingle",

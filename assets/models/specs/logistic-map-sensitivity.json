@@ -1,0 +1,89 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "logistic-map-sensitivity",
+  "version": "1.0.0",
+  "title": "Deterministic chaos",
+  "kernel": "logistic-map-sensitivity@1",
+  "renderer": "paired-orbit",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "x_{n+1}=rx_n(1-x_n),\\qquad y_{n+1}=ry_n(1-y_n),\\qquad d_n=|x_n-y_n|",
+    "plain": "x(n+1)=r*x(n)*(1-x(n)); y(n+1)=r*y(n)*(1-y(n)); d(n)=abs(x(n)-y(n))"
+  },
+  "parameters": [
+    {
+      "id": "r",
+      "symbol": "r",
+      "label": "Logistic parameter",
+      "unit": null,
+      "integer": false,
+      "min": 2.5,
+      "max": 4,
+      "step": 0.01,
+      "default": 4,
+      "interactive": true
+    },
+    {
+      "id": "deltaTicks",
+      "symbol": "δ / 0.0001",
+      "label": "Initial difference (×0.0001)",
+      "unit": null,
+      "integer": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 1,
+      "interactive": true
+    },
+    {
+      "id": "iteration",
+      "symbol": "n",
+      "label": "Selected iteration",
+      "unit": null,
+      "integer": true,
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "default": 13,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "first",
+      "label": "Trajectory A",
+      "unit": null,
+      "scale": 1,
+      "digits": 6
+    },
+    {
+      "id": "second",
+      "label": "Trajectory B",
+      "unit": null,
+      "scale": 1,
+      "digits": 6
+    },
+    {
+      "id": "separation",
+      "label": "Absolute separation",
+      "unit": null,
+      "scale": 1,
+      "digits": 6
+    }
+  ],
+  "assumptions": [
+    "Initial states 0.2 and 0.2+0.0001*deltaTicks; fixed r; same recurrence for both."
+  ],
+  "limitations": [
+    "Discrete mathematical model; r ranges from 2.5 to 4, δ from 0 to 0.01 and n from 0 to 30. The connecting lines guide the eye between discrete iterations. Not every parameter or initial condition yields chaos; separation need not increase monotonically. Finite-precision numerical iteration illustrates sensitivity but is not a proof of chaos or a forecast of real disorder."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2027-01-01",
+      "word": "mayhem",
+      "path": "/research/mayhem/",
+      "mathTitle": "Deterministic chaos",
+      "legacyModelKey": "logistic-map-sensitivity"
+    }
+  ]
+}

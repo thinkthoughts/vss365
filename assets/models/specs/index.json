@@ -35,6 +35,7 @@
     "resource-depletion.json",
     "claim-support-fraction.json",
     "constant-hazard-survival.json",
-    "temporal-summation.json"
+    "temporal-summation.json",
+    "logistic-map-sensitivity.json"
   ]
 }

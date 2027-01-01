@@ -7,7 +7,7 @@ import { KERNELS } from './kernels.js';
 import { parseFormula } from './chemistry.js';
 
 export const SPEC_VERSION = 'vss.model-spec/1';
-export const RENDERERS = Object.freeze(['signal-noise', 'bent-path', 'attenuation', 'plot', 'reflection', 'rotation', 'composition', 'conversion', 'sinusoid', 'generic']);
+export const RENDERERS = Object.freeze(['signal-noise', 'bent-path', 'attenuation', 'plot', 'reflection', 'rotation', 'composition', 'conversion', 'sinusoid', 'paired-orbit', 'generic']);
 export const INPUT_KINDS = Object.freeze(['chemical-formula', 'label', 'text']);
 export const CLAIM_KINDS = Object.freeze(['convention', 'written-expression', 'proved-relationship', 'physical-record']);
 
@@ -39,6 +39,7 @@ export function validateModelSpec(spec) {
   if (!isText(spec.title)) e.push('title required');
   if (!Object.hasOwn(KERNELS, spec.kernel)) e.push(`kernel "${spec.kernel}" is not a trusted kernel`);
   if (!RENDERERS.includes(spec.renderer)) e.push(`renderer "${spec.renderer}" is not a trusted renderer`);
+  if (spec.renderer === 'paired-orbit' && spec.kernel !== 'logistic-map-sensitivity@1') e.push('paired-orbit requires the logistic-map-sensitivity kernel');
   if (!CLAIM_KINDS.includes(spec.claimKind)) e.push('claimKind must be one of ' + CLAIM_KINDS.join(', '));
   if (!isObj(spec.expression) || !isText(spec.expression.tex) || !isText(spec.expression.plain)) e.push('expression requires tex and plain text');
   else extraKeys(spec.expression, ['tex', 'plain'], 'expression', e);

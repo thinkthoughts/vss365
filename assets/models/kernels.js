@@ -142,4 +142,5 @@ export const KERNELS = Object.freeze({
   'claim-support-fraction@1': kernel(['supported','unsupported'], ['fraction','total'], ({supported,unsupported})=>({fraction:supported/(supported+unsupported),total:supported+unsupported})),
   'constant-hazard-survival@1': kernel(['hazard','time'], ['survival','failure','median'], ({hazard,time})=>({survival:Math.exp(-hazard*time),failure:-Math.expm1(-hazard*time),median:Math.LN2/hazard})),
   'temporal-summation@1': kernel(['interval','pulses'], ['response','limit'], ({interval,pulses})=>{const limit=1/(-Math.expm1(-interval));return {response:-Math.expm1(-interval*pulses)*limit,limit}}),
+  'logistic-map-sensitivity@1': kernel(['r','deltaTicks','iteration'], ['first','second','separation'], ({r,deltaTicks,iteration})=>{let first=.2,second=.2+deltaTicks/10000;for(let n=0;n<iteration;n++){first=r*first*(1-first);second=r*second*(1-second)}return {first,second,separation:Math.abs(first-second)}}),
 });
