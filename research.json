@@ -1,5 +1,91 @@
 [
   {
+    "id": "RLT-VSS-L-2027-01-02",
+    "title": "Whisper",
+    "word": "whisper",
+    "subject": "Language",
+    "date": "2027-01-02",
+    "zodiac": "Capricorn A (2026)",
+    "status": "Initial reading points",
+    "url": "https://vss365.now/research/whisper/",
+    "description": "A soft utterance or sound; investigate acoustic pressure, logarithmic measurement and signal detection.",
+    "etymology": "Old English hwisprian, meaning to murmur or speak softly, from an imitative Germanic root related to whistle.",
+    "sources": [
+      "https://www.oxfordlearnersdictionaries.com/definition/english/whisper_2",
+      "https://vocology.utah.edu/_resources/documents/a_short_tutorial_on_sl_titze.pdf"
+    ],
+    "pairs": [
+      [
+        "The wind whispered ancient secrets.",
+        "Moving air can generate acoustic pressure fluctuations."
+      ],
+      [
+        "Her whisper was louder than thunder.",
+        "The significance of a message is independent of its acoustic pressure."
+      ],
+      [
+        "Silence swallowed his whisper.",
+        "Detectability depends partly on the relationship between signal and background noise."
+      ]
+    ],
+    "usage": [
+      {
+        "label": "Noun",
+        "url": "/research/noun/",
+        "text": "A soft utterance or faint sound."
+      },
+      {
+        "label": "Verb",
+        "url": "/research/verb/",
+        "text": "To speak softly or make a faint sound."
+      }
+    ],
+    "shortIdeas": [
+      "The magnitude of a signal does not determine the significance of its message."
+    ],
+    "researchLinks": [
+      {
+        "label": "RLT research",
+        "url": "/research/rlt/",
+        "text": "Distinguish the reference-pressure convention, the written logarithmic expression, its derived relationships and recorded acoustic pressure."
+      },
+      {
+        "label": "Claim correspondence",
+        "url": "/research/verification/",
+        "text": "Specify RMS pressure, reference pressure and units; derive the decibel difference for a pressure ratio; independently record physical measurements."
+      },
+      {
+        "label": "#choir",
+        "url": "/research/choir/",
+        "text": "Acoustic superposition."
+      },
+      {
+        "label": "#glimmer",
+        "url": "/research/glimmer/",
+        "text": "Signal detection."
+      },
+      {
+        "label": "#hush",
+        "url": "/research/hush/",
+        "text": "Wave interference."
+      },
+      {
+        "label": "#tingle",
+        "url": "/research/tingle/",
+        "text": "Sensory response."
+      }
+    ],
+    "math": [
+      {
+        "title": "Sound pressure level",
+        "description": "Adjust the RMS acoustic pressure in air from 100 to 1,000 µPa. The sound pressure level is expressed relative to the conventional reference of 20 µPa. Doubling pressure increases the level by approximately 6.02 dB.",
+        "tex": "L_p=20\\log_{10}\\left(\\frac{p_{\\mathrm{rms}}}{p_0}\\right),\\qquad p_0=20\\,\\mu\\mathrm{Pa}",
+        "note": "Silent mathematical visualization; not an acoustic measurement or a model of perceived loudness. The graph starts at 100 µPa and 10 dB, distinct from the measurement reference of 20 µPa (0 dB). The plotted bounds illustrate the relationship and do not define the pressure range of all whispers.",
+        "model": "sound-pressure-level"
+      }
+    ]
+  },
+  {
     "id": "RLT-VSS-L-2027-01-01",
     "title": "Mayhem",
     "word": "mayhem",
