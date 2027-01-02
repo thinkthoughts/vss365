@@ -7,7 +7,7 @@ import { KERNELS } from './kernels.js';
 import { parseFormula } from './chemistry.js';
 
 export const SPEC_VERSION = 'vss.model-spec/1';
-export const RENDERERS = Object.freeze(['signal-noise', 'bent-path', 'attenuation', 'plot', 'reflection', 'rotation', 'composition', 'conversion', 'sinusoid', 'paired-orbit', 'generic']);
+export const RENDERERS = Object.freeze(['signal-noise', 'bent-path', 'attenuation', 'plot', 'reflection', 'rotation', 'composition', 'conversion', 'sinusoid', 'paired-orbit', 'sound-pressure-level', 'generic']);
 export const INPUT_KINDS = Object.freeze(['chemical-formula', 'label', 'text']);
 export const CLAIM_KINDS = Object.freeze(['convention', 'written-expression', 'proved-relationship', 'physical-record']);
 
@@ -40,6 +40,8 @@ export function validateModelSpec(spec) {
   if (!Object.hasOwn(KERNELS, spec.kernel)) e.push(`kernel "${spec.kernel}" is not a trusted kernel`);
   if (!RENDERERS.includes(spec.renderer)) e.push(`renderer "${spec.renderer}" is not a trusted renderer`);
   if (spec.renderer === 'paired-orbit' && spec.kernel !== 'logistic-map-sensitivity@1') e.push('paired-orbit requires the logistic-map-sensitivity kernel');
+  if (spec.renderer === 'sound-pressure-level' && spec.kernel !== 'sound-pressure-level@1') e.push('sound-pressure-level renderer requires the sound-pressure-level kernel');
+  if (spec.renderer === 'sound-pressure-level' && (!Array.isArray(spec.parameters) || !spec.parameters.some(p => p?.id === 'pressure' && p.min === 100 && p.max === 1000))) e.push('sound-pressure-level renderer requires pressure bounds 100–1000 µPa');
   if (!CLAIM_KINDS.includes(spec.claimKind)) e.push('claimKind must be one of ' + CLAIM_KINDS.join(', '));
   if (!isObj(spec.expression) || !isText(spec.expression.tex) || !isText(spec.expression.plain)) e.push('expression requires tex and plain text');
   else extraKeys(spec.expression, ['tex', 'plain'], 'expression', e);

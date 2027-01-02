@@ -36,6 +36,7 @@
     "claim-support-fraction.json",
     "constant-hazard-survival.json",
     "temporal-summation.json",
-    "logistic-map-sensitivity.json"
+    "logistic-map-sensitivity.json",
+    "sound-pressure-level.json"
   ]
 }

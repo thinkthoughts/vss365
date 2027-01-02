@@ -19,7 +19,7 @@ const steps = (min, max, step) => { const out = []; for (let i = 0; min + i * st
 test('all shipped specifications are valid and registered', () => {
   assert.deepEqual(registry.rejected, []);
   assert.deepEqual(registry.ids().sort(), ['acoustic-beats', 'binary-symmetric-channel', 'bragg-reflection', 'claim-support-fraction', 'coating-thickness', 'constant-hazard-survival', 'electric-field-orientation', 'exponential-attenuation', 'exponential-change', 'feedback-correction', 'gaussian-blur', 'gaussian-diffusion', 'geometric-deviation', 'ideal-gas-carbon', 'inverse-square', 'inverse-square-illumination', 'linear-relationship', 'logistic-map-sensitivity',
-    'mass-molar-concentration', 'molecular-composition', 'normal-distribution', 'oscillation', 'polynomial-extrapolation', 'ratio-scaling', 'reflection', 'resource-depletion', 'rotation', 'signal-detection', 'sinusoidal-intensity', 'sleep-homeostasis', 'surface-roughness', 'temporal-summation', 'thermal-equilibrium', 'unit-conversion', 'wave-interference', 'weighted-ore-grade']);
+    'mass-molar-concentration', 'molecular-composition', 'normal-distribution', 'oscillation', 'polynomial-extrapolation', 'ratio-scaling', 'reflection', 'resource-depletion', 'rotation', 'signal-detection', 'sinusoidal-intensity', 'sleep-homeostasis', 'sound-pressure-level', 'surface-roughness', 'temporal-summation', 'thermal-equilibrium', 'unit-conversion', 'wave-interference', 'weighted-ore-grade']);
   // Every kernel has a spec, and every spec file is listed in the index.
   assert.deepEqual(Object.keys(KERNELS).sort(), specs.map((s) => s.kernel).sort());
 });
@@ -399,3 +399,51 @@ test('tingle temporal summation: recurrence, geometric-series limit and interval
 
 
 test('mayhem logistic map: bounds, deterministic recurrence, coincident and separating trajectories',()=>{for(const r of steps(2.5,4,.01)){for(const deltaTicks of [0,1,10,100]){let first=.2,second=.2+deltaTicks/10000;for(let iteration=0;iteration<=30;iteration++){const o=registry.compute('logistic-map-sensitivity',{r,deltaTicks,iteration});close(o.first,first);close(o.second,second);close(o.separation,Math.abs(first-second));assert.ok(o.first>=0&&o.first<=1&&o.second>=0&&o.second<=1);if(deltaTicks===0)assert.equal(o.separation,0);first=r*first*(1-first);second=r*second*(1-second)}}}const o=registry.compute('logistic-map-sensitivity',{r:4,deltaTicks:1,iteration:13});close(o.first,.000246261540989,1e-6);assert.ok(o.separation>.7);const bad=structuredClone(registry.get('exponential-attenuation'));bad.renderer='paired-orbit';assert.ok(validateModelSpec(bad).some(x=>x.includes('paired-orbit')));});
+
+test('whisper: positive pressure, nonzero graph domain, doubling and monotonicity', () => {
+  const compute = pressure => registry.compute('sound-pressure-level', {pressure}).level;
+  close(compute(100), 13.979400086720377);
+  close(compute(200), 20);
+  close(compute(1000), 33.979400086720375);
+  for (const p of steps(100,1000,10)) {
+    const level = compute(p);
+    assert.ok(level > 10 && level < 35);
+    if (p < 1000) assert.ok(compute(p+10) > level);
+    if (p <= 500) close(compute(2*p)-level, 6.020599913279624);
+  }
+  for (const p of [0,20,90,1010]) assert.throws(() => compute(p));
+  const bad = structuredClone(registry.get('exponential-attenuation'));
+  bad.renderer = 'sound-pressure-level';
+  assert.ok(validateModelSpec(bad).some(x=>x.includes('sound-pressure-level')));
+});
+
+test('whisper shared renderer: nonzero axes and live marker', async () => {
+  const {renderModel} = await import('../../assets/models/render.js');
+  class Element {
+    constructor(tag) { this.tag=tag; this.children=[]; this.attributes={}; this.dataset={}; this.events={}; this.classList={add(){}}; }
+    append(...nodes) { this.children.push(...nodes); }
+    setAttribute(k,v) { this.attributes[k]=String(v); }
+    removeAttribute(k) { delete this.attributes[k]; }
+    addEventListener(k,v) { this.events[k]=v; }
+  }
+  const old=globalThis.document;
+  globalThis.document={createElement:t=>new Element(t),createElementNS:(_,t)=>new Element(t)};
+  try {
+    const host=new Element('div');
+    assert.ok(renderModel(registry,'sound-pressure-level',host));
+    const flatten=n=>[n,...n.children.flatMap(flatten)];
+    const all=flatten(host), svg=all.find(n=>n.tag==='svg');
+    const labels=svg.children.filter(n=>n.tag==='text').map(n=>n.textContent);
+    for(const label of ['100','1000','10','35','RMS acoustic pressure (µPa)','Sound pressure level (dB)']) assert.ok(labels.includes(label));
+    assert.ok(!labels.includes('0'));
+    const marker=svg.children.find(n=>n.tag==='circle');
+    const pressure=all.find(n=>n.dataset.param==='pressure');
+    const output=all.find(n=>n.dataset.output==='level');
+    close(+marker.attributes.cx,44+278/9);
+    assert.match(output.textContent,/20\.00 dB/);
+    pressure.value='1000';pressure.events.input();
+    close(+marker.attributes.cx,322);
+    close(+marker.attributes.cy,174-144*(33.979400086720375-10)/25);
+    assert.match(output.textContent,/33\.98 dB/);
+  } finally { if(old===undefined) delete globalThis.document; else globalThis.document=old; }
+});

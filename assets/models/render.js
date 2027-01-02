@@ -276,6 +276,19 @@ function draw(points,iteration){for(const [i,key] of ["first","second"].entries(
 
     return {svg,update(values){const points=Array.from({length:31},(_,iteration)=>registry.compute(spec.id,{...values,iteration}));draw(points,values.iteration);}};
   },
+  'sound-pressure-level'(spec, registry) {
+    const {svg,shape}=svgRoot("0 0 340 220","Sound pressure level from 100 to 1000 micropascals and 10 to 35 decibels");
+    const X=v=>44+278*(v-100)/900,Y=v=>174-144*(v-10)/25;
+    for(const v of [10,15,20,25,30,35]){shape("line",{x1:X(100),x2:X(1000),y1:Y(v),y2:Y(v),stroke:"currentColor","stroke-opacity":".15"});shape("text",{x:38,y:Y(v)+3,"text-anchor":"end","font-size":10,fill:"currentColor"},String(v));}
+    for(const v of [100,350,600,850,1000]){shape("line",{x1:X(v),x2:X(v),y1:Y(10),y2:Y(35),stroke:"currentColor","stroke-opacity":".1"});shape("text",{x:X(v),y:190,"text-anchor":"middle","font-size":10,fill:"currentColor"},String(v));}
+    shape("path",{d:"M44 30 V174 H322",fill:"none",stroke:"currentColor","stroke-opacity":".65"});
+    shape("text",{x:44,y:16,"font-size":11,fill:"currentColor"},"Sound pressure level (dB)");
+    shape("text",{x:183,y:211,"text-anchor":"middle","font-size":11,fill:"currentColor"},"RMS acoustic pressure (µPa)");
+    const level=pressure=>registry.compute(spec.id,{pressure}).level;
+    shape("path",{d:Array.from({length:91},(_,i)=>{const v=100+10*i;return (i?"L":"M")+X(v)+" "+Y(level(v))}).join(" "),fill:"none",stroke:PURPLE,"stroke-width":2.5});
+    const marker=shape("circle",{r:4.5,fill:PURPLE,stroke:"currentColor"});
+    return {svg,update({pressure},detail){marker.setAttribute("cx",X(pressure));marker.setAttribute("cy",Y(detail.level));}};
+  },
   generic: () => null,
 };
 

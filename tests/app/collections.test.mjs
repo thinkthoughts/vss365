@@ -15,6 +15,7 @@ import { createRegistry } from '../../assets/models/registry.js';
 const root = new URL('../../', import.meta.url);
 const read = (p) => JSON.parse(readFileSync(new URL(p, root), 'utf8'));
 const raw = read('research.json');
+const latestDaily = raw.filter(r => r.subject === 'Language' && (r.collection || 'daily') === 'daily').reduce((a,b) => a.date > b.date ? a : b);
 const config = read('collections.json');
 const schema = read('app/schemas/word-exploration.v1.schema.json');
 const registry = createRegistry(read('assets/models/specs/index.json').specs.map((f) => read('assets/models/specs/' + f)));
@@ -31,7 +32,7 @@ const withBeyond = () => [...structuredClone(raw), beyond('resonance', '2099-01-
 test('backward compatibility: existing records keep their origin and the daily word', () => {
   const { records, rejected } = normalizeRecords(structuredClone(raw));
   assert.deepEqual(rejected, []);
-  assert.equal(latest(records).word, 'flicker');
+  assert.equal(latest(records).word, latestDaily.word);
   assert.ok(records.filter((r) => r.subject === 'Language').every((r) => origin(r) === 'daily'));
   assert.deepEqual(records.filter((r) => origin(r) === 'other').map((r) => r.subject).sort(), ['Literacy', 'Verification']);
   assert.deepEqual(subjectsOf(records[0]), ['Language']);
@@ -39,7 +40,7 @@ test('backward compatibility: existing records keep their origin and the daily w
 
 test('daily word selection ignores newer independent research, including Language-subject Beyond words', () => {
   const { records } = normalizeRecords(withBeyond());
-  assert.equal(latest(records).word, 'flicker');
+  assert.equal(latest(records).word, latestDaily.word);
   assert.ok(dailyWords(records).every((r) => origin(r) === 'daily'));
   assert.deepEqual(beyondWords(records).map((r) => r.word), ['imagination', 'resonance', 'geometry']); // same date: alphabetical
   assert.equal(words(records).length, dailyWords(records).length + 3);

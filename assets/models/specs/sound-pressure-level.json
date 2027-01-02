@@ -1,0 +1,51 @@
+{
+  "specVersion": "vss.model-spec/1",
+  "id": "sound-pressure-level",
+  "version": "1.0.0",
+  "title": "Sound pressure level",
+  "kernel": "sound-pressure-level@1",
+  "renderer": "sound-pressure-level",
+  "claimKind": "written-expression",
+  "expression": {
+    "tex": "L_p=20\\log_{10}\\left(\\frac{p_{\\mathrm{rms}}}{p_0}\\right),\\qquad p_0=20\\,\\mu\\mathrm{Pa}",
+    "plain": "L_p = 20*log10(p_rms / p_0); p_0 = 20 µPa"
+  },
+  "parameters": [
+    {
+      "id": "pressure",
+      "symbol": "p_rms",
+      "label": "RMS acoustic pressure",
+      "unit": "µPa",
+      "integer": true,
+      "min": 100,
+      "max": 1000,
+      "step": 10,
+      "default": 200,
+      "interactive": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "level",
+      "label": "Sound pressure level",
+      "unit": "dB",
+      "scale": 1,
+      "digits": 2
+    }
+  ],
+  "assumptions": [
+    "RMS acoustic pressure in air, with pressure and reference both expressed in µPa; fixed conventional reference p₀ = 20 µPa."
+  ],
+  "limitations": [
+    "Silent mathematical visualization; not an acoustic measurement or a model of perceived loudness. The graph starts at 100 µPa and 10 dB, distinct from the measurement reference of 20 µPa (0 dB). The plotted bounds illustrate the relationship and do not define the pressure range of all whispers."
+  ],
+  "correspondence": [
+    {
+      "recordId": "RLT-VSS-L-2027-01-02",
+      "word": "whisper",
+      "path": "/research/whisper/",
+      "mathTitle": "Sound pressure level",
+      "legacyModelKey": "sound-pressure-level"
+    }
+  ]
+}
